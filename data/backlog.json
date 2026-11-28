@@ -312,9 +312,9 @@
     "tag": "deferred"
   },
   "BDX": {
-    "rpoUsd": 334000000,
-    "rpoYoYPct": -32.1,
-    "end": "2026-06-30",
+    "rpoUsd": 316000000,
+    "rpoYoYPct": -6,
+    "end": "2026-09-30",
     "tag": "deferred"
   },
   "EW": {
@@ -990,9 +990,9 @@
     "tag": "RPO"
   },
   "TGT": {
-    "rpoUsd": 959000000,
-    "rpoYoYPct": -4.6,
-    "end": "2026-08-01",
+    "rpoUsd": 910000000,
+    "rpoYoYPct": -1.5,
+    "end": "2026-10-31",
     "tag": "deferred"
   },
   "HUM": {
@@ -1320,9 +1320,9 @@
     "tag": "deferred"
   },
   "ADSK": {
-    "rpoUsd": 7430000000,
+    "rpoUsd": 7590000000,
     "rpoYoYPct": null,
-    "end": "2026-07-31",
+    "end": "2026-10-31",
     "tag": "RPO"
   },
   "BAX": {
@@ -1548,9 +1548,9 @@
     "tag": "RPO"
   },
   "J": {
-    "rpoUsd": 22200000000,
-    "rpoYoYPct": 46.1,
-    "end": "2026-06-26",
+    "rpoUsd": 22300000000,
+    "rpoYoYPct": 42,
+    "end": "2026-10-02",
     "tag": "RPO"
   },
   "JCI": {
@@ -2238,9 +2238,9 @@
     "tag": "deferred"
   },
   "CRWD": {
-    "rpoUsd": 10700000000,
-    "rpoYoYPct": 48.6,
-    "end": "2026-07-31",
+    "rpoUsd": 11700000000,
+    "rpoYoYPct": 48.1,
+    "end": "2026-10-31",
     "tag": "RPO"
   },
   "MDB": {
