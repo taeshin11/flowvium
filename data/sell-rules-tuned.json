@@ -1,8 +1,8 @@
 {
   "version": 2,
   "source": "initial-seed-with-guru-tech-fund",
-  "tunedAt": "2026-11-21T19:05:00.207Z",
-  "sampleSize": 2157,
+  "tunedAt": "2026-11-28T19:05:00.163Z",
+  "sampleSize": 2225,
   "note": "tune-sell-rules.mjs 가 매주 sell_outcomes 평가 후 임계값 자동 조정. 가격 + 기술 + 기본 + 구루 framework 통합. | 2026-06-06: micro_insider_selling 추가(매수·매도 대칭). | 2026-06-19: selflearn/guru 매도 갭 보강 3룰 추가(banListSell·marksEuphoria·druckTrendBreak).",
   "rules": [
     {
@@ -462,14 +462,14 @@
       "precisionPct": 47
     },
     "price_target_near": {
-      "n": 64,
-      "evaluated": 63,
-      "goodCall": 37,
+      "n": 65,
+      "evaluated": 64,
+      "goodCall": 40,
       "missedUpside": 9,
-      "neutral": 17,
-      "avgDelta": -10.8,
-      "deltaSum": -677.7000000000003,
-      "precisionPct": 59
+      "neutral": 15,
+      "avgDelta": -11,
+      "deltaSum": -704.3000000000002,
+      "precisionPct": 63
     },
     "rotation_profit": {
       "n": 2,
@@ -482,24 +482,24 @@
       "precisionPct": 0
     },
     "tech_200ma_breach": {
-      "n": 40,
-      "evaluated": 40,
+      "n": 41,
+      "evaluated": 41,
       "goodCall": 16,
-      "missedUpside": 11,
+      "missedUpside": 12,
       "neutral": 13,
-      "avgDelta": -0.9,
-      "deltaSum": -34.9,
-      "precisionPct": 40
+      "avgDelta": -1.3,
+      "deltaSum": -52.2,
+      "precisionPct": 39
     },
     "tech_dead_cross": {
-      "n": 10,
-      "evaluated": 9,
+      "n": 11,
+      "evaluated": 10,
       "goodCall": 5,
       "missedUpside": 2,
-      "neutral": 2,
-      "avgDelta": -7.6,
-      "deltaSum": -68.7,
-      "precisionPct": 56
+      "neutral": 3,
+      "avgDelta": -7.1,
+      "deltaSum": -70.60000000000001,
+      "precisionPct": 50
     },
     "fund_margin_decline": {
       "n": 5,
@@ -512,14 +512,14 @@
       "precisionPct": 20
     },
     "macro_high_risk": {
-      "n": 466,
-      "evaluated": 465,
-      "goodCall": 150,
-      "missedUpside": 85,
-      "neutral": 230,
-      "avgDelta": -2.1,
-      "deltaSum": -976.5999999999989,
-      "precisionPct": 32
+      "n": 532,
+      "evaluated": 531,
+      "goodCall": 173,
+      "missedUpside": 84,
+      "neutral": 274,
+      "avgDelta": -2.7,
+      "deltaSum": -1409.3000000000004,
+      "precisionPct": 33
     },
     "tech_volume_dry": {
       "n": 7,
@@ -558,18 +558,18 @@
       "missedUpside": 8,
       "neutral": 17,
       "avgDelta": -4.6,
-      "deltaSum": -200.60000000000005,
+      "deltaSum": -200.90000000000003,
       "precisionPct": 43
     },
     "guru_drucken_trend_break": {
-      "n": 131,
-      "evaluated": 131,
-      "goodCall": 42,
-      "missedUpside": 44,
-      "neutral": 45,
-      "avgDelta": 0,
-      "deltaSum": 1.500000000000016,
-      "precisionPct": 32
+      "n": 133,
+      "evaluated": 133,
+      "goodCall": 46,
+      "missedUpside": 43,
+      "neutral": 44,
+      "avgDelta": -0.5,
+      "deltaSum": -72.09999999999998,
+      "precisionPct": 35
     },
     "forensic_overextended_200ma": {
       "n": 7,
@@ -582,23 +582,23 @@
       "precisionPct": 86
     },
     "micro_region_bearish": {
-      "n": 87,
-      "evaluated": 87,
-      "goodCall": 35,
-      "missedUpside": 18,
-      "neutral": 34,
-      "avgDelta": -3.4,
-      "deltaSum": -295.1000000000001,
-      "precisionPct": 40
+      "n": 89,
+      "evaluated": 89,
+      "goodCall": 40,
+      "missedUpside": 14,
+      "neutral": 35,
+      "avgDelta": -4.4,
+      "deltaSum": -394.3,
+      "precisionPct": 45
     },
     "rotation_neutral": {
       "n": 30,
       "evaluated": 30,
       "goodCall": 4,
-      "missedUpside": 14,
-      "neutral": 12,
-      "avgDelta": 6.8,
-      "deltaSum": 204.30000000000007,
+      "missedUpside": 15,
+      "neutral": 11,
+      "avgDelta": 7.1,
+      "deltaSum": 213.10000000000008,
       "precisionPct": 13
     },
     "micro_kr_flow_exodus": {
@@ -736,9 +736,9 @@
       },
       {
         "id": "tech_dead_cross",
-        "fired": 15,
-        "evaluated": 14,
-        "edge": 0.23,
+        "fired": 16,
+        "evaluated": 15,
+        "edge": 0.2,
         "current": 9,
         "applied": 9,
         "proposed": 9,
@@ -746,9 +746,9 @@
       },
       {
         "id": "tech_200ma_breach",
-        "fired": 40,
-        "evaluated": 40,
-        "edge": -0.03,
+        "fired": 41,
+        "evaluated": 41,
+        "edge": -0.01,
         "current": 9,
         "applied": 9,
         "proposed": 9,
@@ -786,9 +786,9 @@
       },
       {
         "id": "price_target_near",
-        "fired": 139,
-        "evaluated": 133,
-        "edge": 0.46,
+        "fired": 140,
+        "evaluated": 134,
+        "edge": 0.49,
         "current": 7,
         "applied": 7,
         "proposed": 7,
@@ -856,9 +856,9 @@
       },
       {
         "id": "macro_high_risk",
-        "fired": 466,
-        "evaluated": 465,
-        "edge": -0.02,
+        "fired": 532,
+        "evaluated": 531,
+        "edge": 0.02,
         "current": 8,
         "applied": 8,
         "proposed": 8,
@@ -896,9 +896,9 @@
       },
       {
         "id": "micro_region_bearish",
-        "fired": 87,
-        "evaluated": 87,
-        "edge": 0.13,
+        "fired": 89,
+        "evaluated": 89,
+        "edge": 0.23,
         "current": 10,
         "applied": 10,
         "proposed": 10,
@@ -938,7 +938,7 @@
         "id": "rotation_neutral",
         "fired": 30,
         "evaluated": 30,
-        "edge": -0.7,
+        "edge": -0.72,
         "current": 2,
         "applied": 2,
         "proposed": 1,
@@ -986,9 +986,9 @@
       },
       {
         "id": "guru_drucken_trend_break",
-        "fired": 131,
-        "evaluated": 131,
-        "edge": -0.14,
+        "fired": 133,
+        "evaluated": 133,
+        "edge": -0.09,
         "current": 3,
         "applied": 3,
         "proposed": 3,
