@@ -1,10 +1,10 @@
 {
- "at": "2026-11-29T07:45:18.502Z",
+ "at": "2026-11-29T22:45:18.975Z",
  "protocol": "docs/prospective-study-protocol.md v0.3",
  "studyStartedAt": "2026-10-15T13:20:17.795Z",
- "ledgerLines": 219,
- "signals": 26818,
- "newSignals": 8579,
+ "ledgerLines": 222,
+ "signals": 27300,
+ "newSignals": 8739,
  "priceFetchFailed": 0,
  "note": "순초과 = 종목 - 기준지수 - 왕복비용(US 15bp·KR 40bp 가정). t 는 Newey-West(lag=h-1). 확증은 24주(20일) — 그 전 숫자는 방향만.",
  "byRoleMarketH": {
@@ -393,11 +393,11 @@
    "t": null
   },
   "control|us|1": {
-   "new": 4600,
+   "new": 4700,
    "ok": 4360,
    "stale": 0,
    "mismatch": 22,
-   "pending": 218,
+   "pending": 318,
    "noData": 0,
    "days": 44,
    "meanNet": 0.0009,
@@ -405,11 +405,11 @@
    "t": 1.08
   },
   "control|us|5": {
-   "new": 4600,
+   "new": 4700,
    "ok": 3663,
    "stale": 4,
    "mismatch": 22,
-   "pending": 911,
+   "pending": 1011,
    "noData": 0,
    "days": 37,
    "meanNet": 0.00958,
@@ -417,11 +417,11 @@
    "t": 2.87
   },
   "control|us|20": {
-   "new": 4600,
+   "new": 4700,
    "ok": 1584,
    "stale": 4,
    "mismatch": 22,
-   "pending": 2990,
+   "pending": 3090,
    "noData": 0,
    "days": 20,
    "meanNet": 0.02659,
@@ -429,11 +429,11 @@
    "t": 3.78
   },
   "control|us|60": {
-   "new": 4600,
+   "new": 4700,
    "ok": 0,
    "stale": 4,
    "mismatch": 22,
-   "pending": 4574,
+   "pending": 4674,
    "noData": 0,
    "days": 4,
    "meanNet": -0.01795,
@@ -441,11 +441,11 @@
    "t": null
   },
   "control|kr|1": {
-   "new": 2760,
+   "new": 2820,
    "ok": 2640,
    "stale": 0,
    "mismatch": 0,
-   "pending": 120,
+   "pending": 180,
    "noData": 0,
    "days": 44,
    "meanNet": -0.00216,
@@ -453,11 +453,11 @@
    "t": -1.27
   },
   "control|kr|5": {
-   "new": 2760,
+   "new": 2820,
    "ok": 2400,
    "stale": 0,
    "mismatch": 0,
-   "pending": 360,
+   "pending": 420,
    "noData": 0,
    "days": 40,
    "meanNet": 0.00141,
@@ -465,11 +465,11 @@
    "t": 0.19
   },
   "control|kr|20": {
-   "new": 2760,
+   "new": 2820,
    "ok": 1140,
    "stale": 0,
    "mismatch": 0,
-   "pending": 1620,
+   "pending": 1680,
    "noData": 0,
    "days": 19,
    "meanNet": 0.0097,
@@ -477,11 +477,11 @@
    "t": 0.64
   },
   "control|kr|60": {
-   "new": 2760,
+   "new": 2820,
    "ok": 0,
    "stale": 0,
    "mismatch": 0,
-   "pending": 2760,
+   "pending": 2820,
    "noData": 0,
    "days": 0,
    "meanNet": null,
