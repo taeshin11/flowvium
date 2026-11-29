@@ -25,4 +25,5 @@ const run3 = (thesis) => { const r = { thesis, macroAnalysis: '' }; attributePct
 t('[9] 11/22: KOSPI가 -5.2% 는 KOSPI 가 주어 — 무주석', () => assert.ok(!run3('휴장 중인 한국 시장도 KOSPI가 -5.2% 밀렸다.').includes('XLC')));
 t('[10] 코스피가 4,870으로 -5.2% 도 무주석', () => assert.ok(!run3('한국 시장도 코스피가 4,870으로 -5.2% 밀렸다.').includes('XLC')));
 t('[11] EM Equities 1주 -11.62% 는 그대로 주석', () => assert.ok(run3('공포 구간 · EM Equities 1주 -11.62% 이다.').includes('EEM·달러 기준')));
+t('[12] 11/13: 엔비디아(NVDA)가 하루 만에 -5.2% 는 무주석', () => assert.ok(!run3('엔비디아(NVDA)가 사임 소식에 하루 만에 -5.2% 급락했다.').includes('XLC')));
 if (fail) { console.log(`${fail}개 실패`); process.exit(1); } else console.log('모두 통과');

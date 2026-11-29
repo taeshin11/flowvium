@@ -218,7 +218,7 @@ export function attributePctSubjects(report, pool) {
       //   같은 마디(쉼표·가운뎃점까지)에 '지수명+조사' 가 있으면 그 지수가 주어다(11/22 'KOSPI가 -5.2%' 에 XLC 주석).
       let ccut = -1; for (const mm of before.matchAll(/·|,(?!\d)/g)) ccut = mm.index;   // 4,870 의 쉼표는 마디 끝이 아니다
       const clause = before.slice(Math.max(cut, ccut) + 1);
-      if (/[A-Z][A-Z0-9&]{1,6}(?:가|이|는|은|도)(?=\s|$)/.test(clause) || /(?:코스피|코스닥|닛케이|항셍|상하이|달러인덱스|비트코인)(?:가|이|는|은|도|지수)?(?=\s|$)/.test(clause)) return m;
+      if (/[A-Z][A-Z0-9&]{1,6}\)?(?:가|이|는|은|도)(?=\s|$)/.test(clause) || /(?:코스피|코스닥|닛케이|항셍|상하이|달러인덱스|비트코인)(?:가|이|는|은|도|지수)?(?=\s|$)/.test(clause)) return m;
       injected++; nFix++; annotated.add(tk);
       const koLabel = LABEL_KO[hits.find((h) => h.ticker === tk)?.label] ?? null;
       const anno = koLabel ? `(미국 상장 ${koLabel} ${tk}·달러 기준)` : `(${tk}·달러 기준)`;
