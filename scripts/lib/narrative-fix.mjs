@@ -211,6 +211,14 @@ export function attributePctSubjects(report, pool) {
       // 재무/거시 % 문맥 오탐 방지. 한국어 거시 지표 이름도 본다(11/26~27: 물가 4.08%·성장률 4.1% 에 XLRE 주석).
       if (/CPI|PCE|PPI|GDP|금리|확률|동결|YoY|매출|이익|마진|점유율|물가|인플레|성장률|실업률|고용/.test(win)) return m;
       if (str.slice(offset + m.length, offset + m.length + 20).includes('기준)')) return m; // 이미 주석됨
+      // 숫자 바로 앞에 주어가 붙어 있으면 무주어가 아니다(11/29 'VIX 23.8(-11.2%)' 에 EEM 주석):
+      //   '값(변화%)' 꼴은 앞 값의 변화, 'VIX -11.2%' 처럼 바로 앞 영문 지표명도 주어다.
+      const lead = str.slice(Math.max(0, offset - 16), offset);
+      if (/\d\s*\(\s*$/.test(lead) || /\b[A-Z][A-Z0-9&]{1,6}\s*$/.test(lead)) return m;
+      //   같은 마디(쉼표·가운뎃점까지)에 '지수명+조사' 가 있으면 그 지수가 주어다(11/22 'KOSPI가 -5.2%' 에 XLC 주석).
+      let ccut = -1; for (const mm of before.matchAll(/·|,(?!\d)/g)) ccut = mm.index;   // 4,870 의 쉼표는 마디 끝이 아니다
+      const clause = before.slice(Math.max(cut, ccut) + 1);
+      if (/[A-Z][A-Z0-9&]{1,6}(?:가|이|는|은|도)(?=\s|$)/.test(clause) || /(?:코스피|코스닥|닛케이|항셍|상하이|달러인덱스|비트코인)(?:가|이|는|은|도|지수)?(?=\s|$)/.test(clause)) return m;
       injected++; nFix++; annotated.add(tk);
       const koLabel = LABEL_KO[hits.find((h) => h.ticker === tk)?.label] ?? null;
       const anno = koLabel ? `(미국 상장 ${koLabel} ${tk}·달러 기준)` : `(${tk}·달러 기준)`;
