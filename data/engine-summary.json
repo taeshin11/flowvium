@@ -1,10 +1,10 @@
 {
- "at": "2026-11-28T22:45:17.739Z",
+ "at": "2026-11-29T07:45:18.502Z",
  "protocol": "docs/prospective-study-protocol.md v0.3",
  "studyStartedAt": "2026-10-15T13:20:17.795Z",
- "ledgerLines": 217,
- "signals": 26596,
- "newSignals": 8576,
+ "ledgerLines": 219,
+ "signals": 26818,
+ "newSignals": 8579,
  "priceFetchFailed": 0,
  "note": "순초과 = 종목 - 기준지수 - 왕복비용(US 15bp·KR 40bp 가정). t 는 Newey-West(lag=h-1). 확증은 24주(20일) — 그 전 숫자는 방향만.",
  "byRoleMarketH": {
@@ -345,11 +345,11 @@
    "t": null
   },
   "sell|us|1": {
-   "new": 101,
+   "new": 103,
    "ok": 100,
    "stale": 0,
    "mismatch": 0,
-   "pending": 1,
+   "pending": 3,
    "noData": 0,
    "days": 36,
    "meanNet": -0.00225,
@@ -357,11 +357,11 @@
    "t": -1.08
   },
   "sell|us|5": {
-   "new": 101,
+   "new": 103,
    "ok": 87,
    "stale": 0,
    "mismatch": 0,
-   "pending": 14,
+   "pending": 16,
    "noData": 0,
    "days": 31,
    "meanNet": -0.00648,
@@ -369,11 +369,11 @@
    "t": -1.06
   },
   "sell|us|20": {
-   "new": 101,
+   "new": 103,
    "ok": 52,
    "stale": 0,
    "mismatch": 0,
-   "pending": 49,
+   "pending": 51,
    "noData": 0,
    "days": 14,
    "meanNet": 0.00331,
@@ -381,11 +381,11 @@
    "t": 0.57
   },
   "sell|us|60": {
-   "new": 101,
+   "new": 103,
    "ok": 0,
    "stale": 0,
    "mismatch": 0,
-   "pending": 101,
+   "pending": 103,
    "noData": 0,
    "days": 0,
    "meanNet": null,
@@ -633,11 +633,11 @@
    "t": null
   },
   "judge_downgrade|us|1": {
-   "new": 25,
+   "new": 26,
    "ok": 25,
    "stale": 0,
    "mismatch": 0,
-   "pending": 0,
+   "pending": 1,
    "noData": 0,
    "days": 19,
    "meanNet": 0.00299,
@@ -645,11 +645,11 @@
    "t": 0.8
   },
   "judge_downgrade|us|5": {
-   "new": 25,
+   "new": 26,
    "ok": 23,
    "stale": 0,
    "mismatch": 0,
-   "pending": 2,
+   "pending": 3,
    "noData": 0,
    "days": 17,
    "meanNet": 0.00813,
@@ -657,11 +657,11 @@
    "t": 0.86
   },
   "judge_downgrade|us|20": {
-   "new": 25,
+   "new": 26,
    "ok": 12,
    "stale": 0,
    "mismatch": 0,
-   "pending": 13,
+   "pending": 14,
    "noData": 0,
    "days": 8,
    "meanNet": 0.02259,
@@ -669,11 +669,11 @@
    "t": null
   },
   "judge_downgrade|us|60": {
-   "new": 25,
+   "new": 26,
    "ok": 0,
    "stale": 0,
    "mismatch": 0,
-   "pending": 25,
+   "pending": 26,
    "noData": 0,
    "days": 0,
    "meanNet": null,
