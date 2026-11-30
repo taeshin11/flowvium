@@ -1,2358 +1,1768 @@
 {
-  "generatedAt": "2026-11-24T10:43:04.385Z",
+  "generatedAt": "2026-11-30T19:00:03.315Z",
   "source": "yahoo-screener",
   "screens": [
     "aggressive_small_caps",
     "small_cap_gainers"
   ],
-  "count": 469,
+  "count": 351,
   "tickers": [
     "OPEN",
-    "CAPR",
-    "JBLU",
-    "UAA",
-    "GENI",
     "FLNC",
-    "UAMY",
+    "JBLU",
     "VISN",
-    "FMC",
-    "CSIQ",
-    "UPST",
+    "GDRX",
+    "VNET",
     "COUR",
-    "INTR",
-    "AESI",
-    "IRWD",
-    "HE",
-    "EVH",
-    "NAT",
+    "CAPR",
+    "BMBL",
+    "GENI",
     "TROX",
-    "OI",
-    "ULCC",
-    "HNST",
-    "BCRX",
     "CWH",
-    "BTU",
-    "UA",
-    "TBLA",
-    "GLAS",
-    "YSS",
-    "KMT",
-    "SECZ",
-    "METC",
-    "EMPD",
-    "GO",
-    "MLCO",
-    "LADR",
-    "ARLO",
-    "EFC",
-    "ADEA",
-    "HAPN",
-    "NMRK",
-    "CIM",
+    "NAT",
+    "OI",
     "CTKB",
-    "KURA",
-    "UPBD",
+    "UAMY",
+    "MLCO",
+    "AESI",
+    "BCRX",
+    "GO",
+    "CSIQ",
+    "METC",
     "TRLV",
-    "FWRG",
-    "DOLE",
-    "CRI",
-    "CNDT",
-    "GAB",
-    "BKV",
-    "DSX",
-    "KRNT",
-    "FIP",
-    "ACCO",
-    "SB",
-    "EZPW",
-    "VET",
+    "FMC",
+    "HAPN",
+    "IRWD",
+    "UPST",
+    "KURA",
+    "YSS",
+    "GLAS",
+    "HE",
+    "TBLA",
+    "ULCC",
     "CARS",
-    "MLYS",
-    "CBLL",
-    "OLMA",
-    "ACP",
-    "ABX",
-    "TWI",
-    "PLAB",
-    "HOPE",
-    "KODK",
-    "LENZ",
-    "GOOS",
-    "NPKI",
-    "MOMO",
-    "CMTG",
-    "KREF",
-    "PERI",
-    "INVA",
-    "GPRK",
-    "NVRI",
-    "SSP",
-    "SENS",
-    "MFM",
-    "GOLD",
-    "AGRO",
-    "TUYA",
-    "DDL",
-    "AMSC",
-    "SMCIP",
-    "BHR",
-    "JBGS",
-    "KLC",
-    "CFFN",
-    "PSFE",
-    "OMCL",
-    "ASG",
-    "INSP",
-    "HLIO",
-    "TTEC",
-    "MAGN",
-    "ASC",
-    "NCMI",
-    "OPRA",
-    "HRZN",
-    "SNDA",
-    "GOOGM",
-    "BJRI",
-    "FLNG",
-    "AORT",
+    "HNST",
+    "ARLO",
     "ZVRA",
-    "FWRD",
-    "ZD",
-    "QNST",
-    "CNOB",
-    "FOXF",
-    "AOD",
-    "VLRS",
-    "AZTA",
-    "HIX",
+    "DOLE",
+    "EFC",
+    "TTEC",
+    "GOLD",
+    "SECZ",
+    "ADEA",
+    "VET",
     "BVS",
-    "JRVR",
-    "BGY",
-    "OPFI",
-    "SWBI",
+    "MOMO",
+    "KREF",
+    "UA",
+    "NMRK",
+    "ACCO",
+    "CMTG",
+    "RERE",
+    "TUYA",
+    "GOOS",
+    "OLMA",
+    "PLAB",
+    "BHR",
+    "LADR",
+    "CIM",
     "TCPC",
-    "LINC",
-    "DAKT",
-    "LPG",
+    "EVH",
+    "EZPW",
+    "PSFE",
+    "UPBD",
+    "CRF",
+    "GOOGM",
     "BDJ",
+    "FLNG",
+    "KMT",
     "OSBC",
-    "TRS",
-    "LOB",
-    "NVGS",
-    "LQDT",
-    "QUAD",
-    "WGO",
+    "EMBC",
     "VTEX",
-    "HCSG",
+    "JRVR",
+    "SSP",
+    "SNDA",
+    "TWI",
+    "AGRO",
+    "FWRG",
+    "DSX",
+    "LOB",
+    "AMSC",
+    "VLRS",
+    "CRI",
+    "HRZN",
     "NMCO",
+    "FIP",
     "GOOGN",
-    "SPWH",
+    "ASC",
+    "SB",
     "SD",
-    "PRGS",
-    "ACEL",
-    "PRLB",
-    "DSP",
-    "PEW",
     "CEPU",
-    "WIW",
-    "AEBI",
-    "ZBIO",
+    "NPKI",
+    "SWBI",
+    "MLYS",
+    "HOPE",
+    "BKV",
     "IFN",
+    "ABX",
     "CABO",
     "LU",
-    "CLDT",
-    "SENEA",
-    "RPC",
-    "ROOT",
-    "GTY",
-    "ANDE",
-    "TEN",
-    "WBTN",
-    "SJT",
-    "HSHP",
-    "KRT",
-    "PAL",
-    "RGR",
-    "CSTE",
-    "TYRA",
-    "SPXX",
-    "BHK",
-    "INSG",
-    "TK",
-    "SND",
-    "ETW",
-    "NXP",
-    "NTGR",
-    "ALLT",
-    "TYG",
-    "DRD",
+    "INVA",
+    "KRNT",
+    "OPRA",
+    "DSP",
+    "OPFI",
+    "NVGS",
+    "NIM",
+    "KLC",
+    "PERI",
+    "SENS",
+    "CFFN",
+    "GAB",
+    "LQDT",
+    "ACP",
+    "OMCL",
+    "ACEL",
+    "QNST",
+    "ZD",
+    "KODK",
+    "GPRK",
     "SAH",
-    "TEI",
-    "TSAT",
-    "HCKT",
-    "TREE",
-    "APOG",
-    "KALU",
-    "HCAT",
+    "ALLT",
+    "DDL",
+    "CLDT",
     "LOCO",
-    "HRTG",
+    "RPC",
+    "EIM",
+    "AOD",
     "BOC",
-    "MHF",
-    "AVK",
-    "JAKK",
-    "ETV",
-    "IGD",
-    "EHI",
-    "TBI",
-    "NFJ",
-    "TFIN",
-    "ZUMZ",
-    "HQH",
-    "DMLP",
-    "INGN",
-    "VINP",
-    "DBD",
-    "CARE",
-    "SRI",
-    "DCOM",
-    "GEOS",
-    "API",
-    "IA",
-    "CMPR",
-    "PKE",
-    "CASK",
-    "NCV",
-    "BOE",
-    "NCZ",
+    "PRLB",
+    "WBTN",
+    "FOXF",
+    "INSP",
+    "NCMI",
+    "ROOT",
+    "FWRD",
+    "HLIO",
+    "JBGS",
+    "AORT",
+    "ETW",
+    "TK",
+    "CSTE",
+    "EMPD",
+    "LINC",
     "PNTG",
+    "TRS",
+    "TREE",
+    "API",
+    "ASG",
+    "NTGR",
     "UVE",
-    "ISSC",
+    "CBLL",
     "DFIN",
-    "HTT",
-    "APEI",
-    "MTX",
-    "CYD",
-    "RIGL",
-    "GAIN",
-    "CNL",
-    "MCS",
-    "REX",
-    "LMNR",
-    "LEO",
-    "CCNE",
+    "GTY",
+    "PRGS",
+    "KRT",
+    "PEW",
+    "TYG",
+    "MAGN",
+    "TBI",
+    "HCSG",
+    "ANDE",
+    "WGO",
+    "LPG",
+    "ZBIO",
     "EQBK",
-    "CAC",
-    "RELL",
-    "SMP",
-    "GIC",
-    "PLOW",
-    "FSBC",
-    "NGL",
-    "CTS",
+    "NVRI",
+    "BJRI",
+    "DRD",
+    "CNL",
+    "HSHP",
+    "TYRA",
+    "TSAT",
+    "TEN",
+    "CNOB",
+    "NXP",
     "MCB",
     "HAFC",
-    "CPF",
-    "MMD",
-    "TRC",
-    "RNA",
-    "MOV",
-    "MSD",
-    "HVT",
-    "AFB",
-    "DCBO",
-    "TWFG",
+    "ETV",
+    "BGY",
+    "GAIN",
+    "QUAD",
+    "HIX",
+    "DAKT",
+    "DBD",
+    "SRI",
+    "IGD",
+    "LENZ",
+    "SJT",
+    "WIW",
+    "REX",
+    "SENEA",
+    "SPWH",
     "CII",
+    "JAKK",
+    "NPK",
+    "RNA",
+    "AVK",
+    "DCOM",
+    "APEI",
+    "PKE",
+    "CMPR",
+    "DCBO",
+    "BOE",
+    "BHK",
+    "GIC",
+    "CCNE",
+    "MOV",
+    "NWPX",
+    "HQH",
+    "CPF",
+    "IA",
+    "AEBI",
+    "PAL",
+    "LEGH",
+    "SND",
+    "MTLS",
     "GRC",
-    "IMKTA",
-    "AP",
-    "CSR",
-    "EVT",
-    "SBSI",
-    "GLP",
-    "ONIT",
+    "WHF",
+    "INSG",
+    "PMO",
+    "MCS",
+    "HCKT",
+    "MTX",
+    "RIGL",
+    "MFM",
+    "ADV",
+    "RBB",
+    "SPXX",
+    "SQNS",
+    "XBIT",
+    "HRTG",
+    "NCV",
+    "VINP",
+    "PLOW",
+    "TRC",
+    "SBI",
+    "MHF",
+    "AEF",
+    "AGD",
+    "TEI",
+    "CARE",
+    "FOA",
+    "LEO",
+    "ZUMZ",
+    "APOG",
+    "MCRI",
+    "RELL",
+    "CTS",
     "ETG",
-    "IMOS",
-    "PVL",
-    "BALY",
+    "NCZ",
+    "EHI",
+    "KALU",
+    "SLQT",
+    "CSR",
+    "GLO",
+    "SBSI",
+    "DAO",
+    "MYFW",
+    "CASK",
+    "HVT",
+    "NFJ",
+    "SCD",
+    "HTT",
+    "TFIN",
+    "SMCIP",
+    "GEOS",
+    "FSBC",
+    "SMBK",
+    "GABC",
+    "INGN",
+    "RGR",
+    "MSD",
+    "HBB",
     "RXRX",
+    "LAES",
+    "RDW",
+    "BBAI",
     "SMR",
     "FRMI",
     "MPT",
-    "TE",
-    "QS",
-    "VNET",
-    "LAES",
-    "PACB",
-    "RDW",
-    "WU",
-    "BORR",
-    "PSEC",
-    "DCH",
-    "RUN",
-    "EXK",
-    "ABR",
-    "INFQ",
-    "STUB",
-    "RXT",
-    "TMC",
-    "AMPX",
-    "JBI",
-    "CTMX",
+    "FINV",
     "BW",
-    "REAL",
-    "AI",
-    "SABR",
-    "NXH",
-    "ABSI",
-    "XRAY",
-    "HOS",
-    "EROK",
-    "BFLY",
-    "DDD",
-    "CMPS",
-    "GLOB",
-    "AUTL",
-    "CCCC",
-    "ADNT",
-    "RARE",
-    "CABA",
-    "VIR",
-    "STRC",
-    "MBC",
-    "CCOI",
-    "WOLF",
-    "SRPT",
-    "UTI",
-    "TIGR",
-    "EARN",
-    "GLUE",
-    "RLX",
-    "KC",
-    "IMSR",
-    "MNTN",
-    "SLDB",
-    "NNBR",
-    "BTGO",
-    "CDNL",
     "SANA",
-    "LBRT",
-    "HIMX",
-    "GCTS",
-    "VOYG",
+    "REAL",
+    "AMPX",
+    "SG",
+    "TRIP",
+    "ARCO",
     "AEVA",
-    "BV",
+    "AADX",
     "WGS",
-    "UPB",
-    "HSAI",
-    "REPL",
-    "ADTN",
-    "RSKD",
-    "UCTT",
-    "MRVI",
-    "CRSR",
-    "SMRT",
-    "ACCV",
-    "OMDA",
-    "PZZA",
-    "ECC",
-    "NABL",
-    "FTRE",
-    "QURE",
-    "QFIN",
-    "TDUP",
-    "NVCR",
-    "ALKT",
-    "SDGR",
-    "HLIT",
-    "RVLV",
-    "GILT",
-    "HLLY",
+    "DAVA",
+    "AVXL",
     "BKSY",
-    "XXI",
-    "WNC",
-    "SSYS",
-    "ECAT",
-    "COHU",
-    "CODI",
-    "FOSL",
-    "AVEX",
-    "ARVN",
-    "LEU",
+    "ANGX",
+    "PHAT",
+    "CDXS",
     "TNXP",
-    "BCYC",
-    "EVC",
-    "BAND",
-    "ERII",
-    "MGTX",
-    "ALXO",
-    "THRM",
-    "ADIG",
-    "VSTS",
-    "PAR",
-    "CBRL",
-    "ICHR",
-    "ZIP",
-    "PNNT",
-    "RYZ",
-    "HPP",
-    "ADCT",
-    "LUXE",
-    "ZYME",
-    "MGNX",
-    "VPG",
-    "GSIT",
-    "MX",
-    "NEXA",
-    "MEI",
-    "CMCO",
-    "CEVA",
-    "PRLD",
-    "GENB",
-    "XPOF",
-    "CRNT",
-    "OPRT",
-    "CSHR",
-    "CRNC",
-    "CHPT",
+    "EXFY",
+    "UCTT",
+    "GILT",
+    "ADTN",
+    "EVEX",
+    "GOTU",
+    "CMTL",
+    "CLNE",
+    "NNBR",
+    "SPIR",
     "AOSL",
-    "SEAT",
-    "AMBQ",
-    "PDFS",
-    "MATV",
-    "CMP",
-    "KLRA",
-    "NBXG",
-    "EVMN",
-    "IFRX",
-    "ROCK",
-    "AMRC",
-    "VRA",
-    "ALMR",
-    "ENTA",
-    "RRGB",
-    "ONT",
-    "AMPH",
-    "ALTG",
-    "ORN",
-    "OXM",
-    "ETJ",
-    "MEC",
-    "AMCX",
-    "FEAM",
-    "VLN",
-    "BSTZ",
+    "COHU",
+    "SIND",
+    "CEVA",
+    "ACCV",
+    "GSIT",
     "IAM",
-    "LOMA",
-    "NGVT",
-    "ASPE",
-    "SGHT",
-    "FTK",
-    "CGNT",
-    "EIKN",
-    "KLTR",
-    "OOMA",
-    "KNOP",
+    "PDFS",
+    "AMBQ",
+    "VPG",
     "ASYS",
-    "ADRX",
-    "TILE",
-    "GLOO",
-    "XNET",
-    "MTW",
-    "CPS",
-    "EPAC",
-    "SVCO",
-    "EAF",
-    "DSGN",
-    "NX",
-    "MTRX",
-    "NSSC",
-    "CTNM",
+    "BIRD",
     "NFE",
-    "RGP",
-    "HFRO",
-    "NXDT",
-    "EOS",
-    "RAIL",
-    "ASTE",
-    "MESO",
-    "BST"
+    "OM",
+    "ADRX",
+    "ETRA",
+    "AOMR",
+    "EDN",
+    "XRN",
+    "SILC",
+    "DMRC",
+    "FEAM",
+    "BLSM",
+    "CCIF",
+    "TSQ",
+    "SEER",
+    "YSG",
+    "AARD",
+    "WWB",
+    "VVVV",
+    "LYCA",
+    "IMOS",
+    "NXTC",
+    "TRXB",
+    "TEST",
+    "GEG",
+    "FENG",
+    "KF",
+    "FORTY",
+    "MTR",
+    "CORZW",
+    "CORZZ"
   ],
   "meta": {
     "OPEN": {
       "name": "Opendoor Technologies Inc",
-      "marketCap": 1181403392
-    },
-    "CAPR": {
-      "name": "Capricor Therapeutics, Inc.",
-      "marketCap": 111632856
-    },
-    "JBLU": {
-      "name": "JetBlue Airways Corporation",
-      "marketCap": 1369787264
-    },
-    "UAA": {
-      "name": "Under Armour, Inc.",
-      "marketCap": 1937250432
-    },
-    "GENI": {
-      "name": "Genius Sports Limited",
-      "marketCap": 1430678272
+      "marketCap": 1102333056
     },
     "FLNC": {
       "name": "Fluence Energy, Inc.",
-      "marketCap": 739718592
+      "marketCap": 975688704
     },
-    "UAMY": {
-      "name": "United States Antimony Corporat",
-      "marketCap": 356897376
+    "JBLU": {
+      "name": "JetBlue Airways Corporation",
+      "marketCap": 1428276736
     },
     "VISN": {
       "name": "Vistance Networks, Inc.",
-      "marketCap": 826553216
+      "marketCap": 835714560
     },
-    "FMC": {
-      "name": "FMC Corporation",
-      "marketCap": 640900608
+    "GDRX": {
+      "name": "GoodRx Holdings, Inc.",
+      "marketCap": 781655552
     },
-    "CSIQ": {
-      "name": "Canadian Solar Inc.",
-      "marketCap": 386332512
-    },
-    "UPST": {
-      "name": "Upstart Holdings, Inc.",
-      "marketCap": 1679468928
+    "VNET": {
+      "name": "VNET Group, Inc.",
+      "marketCap": 570466560
     },
     "COUR": {
       "name": "Coursera, Inc.",
-      "marketCap": 916945984
+      "marketCap": 934676992
     },
-    "INTR": {
-      "name": "Inter & Co. Inc.",
-      "marketCap": 1629294592
+    "CAPR": {
+      "name": "Capricor Therapeutics, Inc.",
+      "marketCap": 108435040
     },
-    "AESI": {
-      "name": "Atlas Energy Solutions Inc.",
-      "marketCap": 657603456
+    "BMBL": {
+      "name": "Bumble Inc.",
+      "marketCap": 933096832
     },
-    "IRWD": {
-      "name": "Ironwood Pharmaceuticals, Inc.",
-      "marketCap": 819476160
-    },
-    "HE": {
-      "name": "Hawaiian Electric Industries, I",
-      "marketCap": 1407733120
-    },
-    "EVH": {
-      "name": "Evolent Health, Inc",
-      "marketCap": 415097280
-    },
-    "NAT": {
-      "name": "Nordic American Tankers Limited",
-      "marketCap": 1357321728
+    "GENI": {
+      "name": "Genius Sports Limited",
+      "marketCap": 1557938944
     },
     "TROX": {
       "name": "Tronox Holdings plc",
-      "marketCap": 261915632
-    },
-    "OI": {
-      "name": "O-I Glass, Inc.",
-      "marketCap": 655796480
-    },
-    "ULCC": {
-      "name": "Frontier Group Holdings, Inc.",
-      "marketCap": 1976982528
-    },
-    "HNST": {
-      "name": "The Honest Company, Inc.",
-      "marketCap": 479972768
-    },
-    "BCRX": {
-      "name": "BioCryst Pharmaceuticals, Inc.",
-      "marketCap": 1911733504
+      "marketCap": 372910368
     },
     "CWH": {
       "name": "Camping World Holdings, Inc.",
-      "marketCap": 455799936
+      "marketCap": 484223456
     },
-    "BTU": {
-      "name": "Peabody Energy Corporation",
-      "marketCap": 1946743040
+    "NAT": {
+      "name": "Nordic American Tankers Limited",
+      "marketCap": 1362615424
     },
-    "UA": {
-      "name": "Under Armour, Inc.",
-      "marketCap": 1859932160
-    },
-    "TBLA": {
-      "name": "Taboola.com Ltd.",
-      "marketCap": 505919264
-    },
-    "GLAS": {
-      "name": "Glass House Brands Inc. Subordi",
-      "marketCap": 109103672
-    },
-    "YSS": {
-      "name": "York Space Systems Inc.",
-      "marketCap": 496184000
-    },
-    "KMT": {
-      "name": "Kennametal Inc.",
-      "marketCap": 1784937472
-    },
-    "SECZ": {
-      "name": "Securitize Corp.",
-      "marketCap": 1141482496
-    },
-    "METC": {
-      "name": "Ramaco Resources, Inc.",
-      "marketCap": 355988832
-    },
-    "EMPD": {
-      "name": "Empery Digital Inc.",
-      "marketCap": 55437212
-    },
-    "GO": {
-      "name": "Grocery Outlet Holding Corp.",
-      "marketCap": 1126018944
-    },
-    "MLCO": {
-      "name": "Melco Resorts & Entertainment L",
-      "marketCap": 1445978880
-    },
-    "LADR": {
-      "name": "Ladder Capital Corp",
-      "marketCap": 1049513344
-    },
-    "ARLO": {
-      "name": "Arlo Technologies, Inc.",
-      "marketCap": 1391453568
-    },
-    "EFC": {
-      "name": "Ellington Financial Inc.",
-      "marketCap": 1502643200
-    },
-    "ADEA": {
-      "name": "Adeia Inc.",
-      "marketCap": 1553975296
-    },
-    "HAPN": {
-      "name": "Happen, Inc.",
-      "marketCap": 1724582016
-    },
-    "NMRK": {
-      "name": "Newmark Group, Inc.",
-      "marketCap": 2491346944
-    },
-    "CIM": {
-      "name": "Chimera Investment Corporation",
-      "marketCap": 560873728
+    "OI": {
+      "name": "O-I Glass, Inc.",
+      "marketCap": 739695296
     },
     "CTKB": {
       "name": "Cytek Biosciences, Inc.",
-      "marketCap": 843556544
+      "marketCap": 850749696
     },
-    "KURA": {
-      "name": "Kura Oncology, Inc.",
-      "marketCap": 674389632
+    "UAMY": {
+      "name": "United States Antimony Corporat",
+      "marketCap": 339724480
     },
-    "UPBD": {
-      "name": "Upbound Group, Inc.",
-      "marketCap": 1550843392
+    "MLCO": {
+      "name": "Melco Resorts & Entertainment L",
+      "marketCap": 1583776384
+    },
+    "AESI": {
+      "name": "Atlas Energy Solutions Inc.",
+      "marketCap": 630673024
+    },
+    "BCRX": {
+      "name": "BioCryst Pharmaceuticals, Inc.",
+      "marketCap": 1913020032
+    },
+    "GO": {
+      "name": "Grocery Outlet Holding Corp.",
+      "marketCap": 1160726784
+    },
+    "CSIQ": {
+      "name": "Canadian Solar Inc.",
+      "marketCap": 345594464
+    },
+    "METC": {
+      "name": "Ramaco Resources, Inc.",
+      "marketCap": 406935328
     },
     "TRLV": {
       "name": "Trulieve Cannabis Corp. Subordi",
-      "marketCap": 1562985600
+      "marketCap": 1486201344
     },
-    "FWRG": {
-      "name": "First Watch Restaurant Group, I",
-      "marketCap": 747508288
+    "FMC": {
+      "name": "FMC Corporation",
+      "marketCap": 665012160
     },
-    "DOLE": {
-      "name": "Dole plc",
-      "marketCap": 1157151616
+    "HAPN": {
+      "name": "Happen, Inc.",
+      "marketCap": 1739558400
     },
-    "CRI": {
-      "name": "Carter's, Inc.",
-      "marketCap": 1303317632
+    "IRWD": {
+      "name": "Ironwood Pharmaceuticals, Inc.",
+      "marketCap": 878246720
     },
-    "CNDT": {
-      "name": "Conduent Incorporated",
-      "marketCap": 158795360
+    "UPST": {
+      "name": "Upstart Holdings, Inc.",
+      "marketCap": 1726450560
     },
-    "GAB": {
-      "name": "Gabelli Equity Trust, Inc. (The",
-      "marketCap": 1778705408
+    "KURA": {
+      "name": "Kura Oncology, Inc.",
+      "marketCap": 758918080
     },
-    "BKV": {
-      "name": "BKV Corporation",
-      "marketCap": 1886615040
+    "YSS": {
+      "name": "York Space Systems Inc.",
+      "marketCap": 585659776
     },
-    "DSX": {
-      "name": "Diana Shipping inc.",
-      "marketCap": 284907424
+    "GLAS": {
+      "name": "Glass House Brands Inc. Subordi",
+      "marketCap": 113107480
     },
-    "KRNT": {
-      "name": "Kornit Digital Ltd.",
-      "marketCap": 652662144
+    "HE": {
+      "name": "Hawaiian Electric Industries, I",
+      "marketCap": 1375778560
     },
-    "FIP": {
-      "name": "FTAI Infrastructure Inc.",
-      "marketCap": 417181536
+    "TBLA": {
+      "name": "Taboola.com Ltd.",
+      "marketCap": 552517120
     },
-    "ACCO": {
-      "name": "Acco Brands Corporation",
-      "marketCap": 501414400
-    },
-    "SB": {
-      "name": "Safe Bulkers, Inc",
-      "marketCap": 878834688
-    },
-    "EZPW": {
-      "name": "EZCORP, Inc.",
-      "marketCap": 1542910464
-    },
-    "VET": {
-      "name": "Vermilion Energy Inc.",
-      "marketCap": 1501888000
+    "ULCC": {
+      "name": "Frontier Group Holdings, Inc.",
+      "marketCap": 1823754880
     },
     "CARS": {
       "name": "Cars.com Inc.",
-      "marketCap": 646262528
+      "marketCap": 677508096
     },
-    "MLYS": {
-      "name": "Mineralys Therapeutics, Inc.",
-      "marketCap": 1253968512
+    "HNST": {
+      "name": "The Honest Company, Inc.",
+      "marketCap": 511061920
     },
-    "CBLL": {
-      "name": "CeriBell, Inc.",
-      "marketCap": 1137477376
+    "ARLO": {
+      "name": "Arlo Technologies, Inc.",
+      "marketCap": 1390915968
     },
-    "OLMA": {
-      "name": "Olema Oncology, Inc.",
-      "marketCap": 678072448
+    "ZVRA": {
+      "name": "Zevra Therapeutics, Inc.",
+      "marketCap": 546549952
     },
-    "ACP": {
-      "name": "Aberdeen Income Credit Strategi",
-      "marketCap": 521958016
+    "DOLE": {
+      "name": "Dole plc",
+      "marketCap": 1211964160
     },
-    "ABX": {
-      "name": "Abacus Global Management, Inc.",
-      "marketCap": 630367744
-    },
-    "TWI": {
-      "name": "Titan International, Inc. (DE)",
-      "marketCap": 286207072
-    },
-    "PLAB": {
-      "name": "Photronics, Inc.",
-      "marketCap": 1561655040
-    },
-    "HOPE": {
-      "name": "Hope Bancorp, Inc.",
-      "marketCap": 1561207936
-    },
-    "KODK": {
-      "name": "Eastman Kodak Company",
-      "marketCap": 802458048
-    },
-    "LENZ": {
-      "name": "LENZ Therapeutics, Inc.",
-      "marketCap": 88134744
-    },
-    "GOOS": {
-      "name": "Canada Goose Holdings Inc. Subo",
-      "marketCap": 719011904
-    },
-    "NPKI": {
-      "name": "NPK International Inc.",
-      "marketCap": 719221120
-    },
-    "MOMO": {
-      "name": "Hello Group Inc.",
-      "marketCap": 597524416
-    },
-    "CMTG": {
-      "name": "Claros Mortgage Trust, Inc.",
-      "marketCap": 187644336
-    },
-    "KREF": {
-      "name": "KKR Real Estate Finance Trust I",
-      "marketCap": 296846336
-    },
-    "PERI": {
-      "name": "Perion Network Ltd",
-      "marketCap": 361951200
-    },
-    "INVA": {
-      "name": "Innoviva, Inc.",
-      "marketCap": 1339885952
-    },
-    "GPRK": {
-      "name": "Geopark Ltd",
-      "marketCap": 945325056
-    },
-    "NVRI": {
-      "name": "Enviri Corporation",
-      "marketCap": 685923584
-    },
-    "SSP": {
-      "name": "E.W. Scripps Company (The)",
-      "marketCap": 270683776
-    },
-    "SENS": {
-      "name": "Senseonics Holdings, Inc.",
-      "marketCap": 459060672
-    },
-    "MFM": {
-      "name": "MFS Municipal Income Trust",
-      "marketCap": 205526272
-    },
-    "GOLD": {
-      "name": "Gold.com, Inc.",
-      "marketCap": 1109145600
-    },
-    "AGRO": {
-      "name": "Adecoagro S.A.",
-      "marketCap": 1144159872
-    },
-    "TUYA": {
-      "name": "Tuya Inc.",
-      "marketCap": 895247552
-    },
-    "DDL": {
-      "name": "Dingdong (Cayman) Limited",
-      "marketCap": 360784256
-    },
-    "AMSC": {
-      "name": "American Superconductor Corpora",
-      "marketCap": 1031608192
-    },
-    "SMCIP": {
-      "name": "Super Micro Computer, Inc. - De",
-      "marketCap": null
-    },
-    "BHR": {
-      "name": "Braemar Hotels & Resorts Inc.",
-      "marketCap": 104263952
-    },
-    "JBGS": {
-      "name": "JBG SMITH Properties",
-      "marketCap": 928571840
-    },
-    "KLC": {
-      "name": "KinderCare Learning Companies, ",
-      "marketCap": 132787928
-    },
-    "CFFN": {
-      "name": "Capitol Federal Financial, Inc.",
-      "marketCap": 998411712
-    },
-    "PSFE": {
-      "name": "Paysafe Limited",
-      "marketCap": 154271920
-    },
-    "OMCL": {
-      "name": "Omnicell, Inc.",
-      "marketCap": 1512316672
-    },
-    "ASG": {
-      "name": "Liberty All-Star Growth Fund, I",
-      "marketCap": 290552608
-    },
-    "INSP": {
-      "name": "Inspire Medical Systems, Inc.",
-      "marketCap": 1584736384
-    },
-    "HLIO": {
-      "name": "Helios Technologies, Inc.",
-      "marketCap": 1507893632
+    "EFC": {
+      "name": "Ellington Financial Inc.",
+      "marketCap": 1512678784
     },
     "TTEC": {
       "name": "TTEC Holdings, Inc.",
-      "marketCap": 133828064
+      "marketCap": 180988864
     },
-    "MAGN": {
-      "name": "Magnera Corporation",
-      "marketCap": 483976992
+    "GOLD": {
+      "name": "Gold.com, Inc.",
+      "marketCap": 1162503424
     },
-    "ASC": {
-      "name": "Ardmore Shipping Corporation",
-      "marketCap": 721798272
+    "SECZ": {
+      "name": "Securitize Corp.",
+      "marketCap": 1095692288
     },
-    "NCMI": {
-      "name": "National CineMedia, Inc.",
-      "marketCap": 140637376
+    "ADEA": {
+      "name": "Adeia Inc.",
+      "marketCap": 1743807488
     },
-    "OPRA": {
-      "name": "Opera Limited",
-      "marketCap": 1171224448
+    "VET": {
+      "name": "Vermilion Energy Inc.",
+      "marketCap": 1647988992
     },
-    "HRZN": {
-      "name": "Horizon Technology Finance Corp",
-      "marketCap": 210384400
+    "BVS": {
+      "name": "Bioventus Inc.",
+      "marketCap": 705969216
     },
-    "SNDA": {
-      "name": "Sonida Senior Living, Inc.",
-      "marketCap": 1614836992
+    "MOMO": {
+      "name": "Hello Group Inc.",
+      "marketCap": 610451648
+    },
+    "KREF": {
+      "name": "KKR Real Estate Finance Trust I",
+      "marketCap": 298852064
+    },
+    "UA": {
+      "name": "Under Armour, Inc.",
+      "marketCap": 1960875392
+    },
+    "NMRK": {
+      "name": "Newmark Group, Inc.",
+      "marketCap": 2705447168
+    },
+    "ACCO": {
+      "name": "Acco Brands Corporation",
+      "marketCap": 507878304
+    },
+    "CMTG": {
+      "name": "Claros Mortgage Trust, Inc.",
+      "marketCap": 198225776
+    },
+    "RERE": {
+      "name": "ATRenew Inc.",
+      "marketCap": 920294592
+    },
+    "TUYA": {
+      "name": "Tuya Inc.",
+      "marketCap": 944302144
+    },
+    "GOOS": {
+      "name": "Canada Goose Holdings Inc. Subo",
+      "marketCap": 747753536
+    },
+    "OLMA": {
+      "name": "Olema Oncology, Inc.",
+      "marketCap": 728446080
+    },
+    "PLAB": {
+      "name": "Photronics, Inc.",
+      "marketCap": 1597053312
+    },
+    "BHR": {
+      "name": "Braemar Hotels & Resorts Inc.",
+      "marketCap": 135469712
+    },
+    "LADR": {
+      "name": "Ladder Capital Corp",
+      "marketCap": 1095500416
+    },
+    "CIM": {
+      "name": "Chimera Investment Corporation",
+      "marketCap": 578453312
+    },
+    "TCPC": {
+      "name": "BlackRock TCP Capital Corp.",
+      "marketCap": 350713600
+    },
+    "EVH": {
+      "name": "Evolent Health, Inc",
+      "marketCap": 441111552
+    },
+    "EZPW": {
+      "name": "EZCORP, Inc.",
+      "marketCap": 1468679040
+    },
+    "PSFE": {
+      "name": "Paysafe Limited",
+      "marketCap": 154533392
+    },
+    "UPBD": {
+      "name": "Upbound Group, Inc.",
+      "marketCap": 1680391168
+    },
+    "CRF": {
+      "name": "33138",
+      "marketCap": 927085760
     },
     "GOOGM": {
       "name": "Alphabet Inc. - Depositary Shar",
       "marketCap": null
     },
-    "BJRI": {
-      "name": "BJ's Restaurants, Inc.",
-      "marketCap": 1333701504
+    "BDJ": {
+      "name": "Blackrock Enhanced Equity Divid",
+      "marketCap": 1710506496
     },
     "FLNG": {
       "name": "FLEX LNG Ltd.",
-      "marketCap": 1286316800
+      "marketCap": 1261434240
     },
-    "AORT": {
-      "name": "Artivion, Inc.",
-      "marketCap": 939203136
-    },
-    "ZVRA": {
-      "name": "Zevra Therapeutics, Inc.",
-      "marketCap": 551012800
-    },
-    "FWRD": {
-      "name": "Forward Air Corporation",
-      "marketCap": 636572800
-    },
-    "ZD": {
-      "name": "Ziff Davis, Inc.",
-      "marketCap": 1639886976
-    },
-    "QNST": {
-      "name": "QuinStreet, Inc.",
-      "marketCap": 1045023040
-    },
-    "CNOB": {
-      "name": "ConnectOne Bancorp, Inc.",
-      "marketCap": 1547276160
-    },
-    "FOXF": {
-      "name": "Fox Factory Holding Corp.",
-      "marketCap": 734717504
-    },
-    "AOD": {
-      "name": "Aberdeen Total Dynamic Dividend",
-      "marketCap": 1000875584
-    },
-    "VLRS": {
-      "name": "Controladora Vuela Compania de ",
-      "marketCap": 979385728
-    },
-    "AZTA": {
-      "name": "Azenta, Inc.",
-      "marketCap": 1995150336
-    },
-    "HIX": {
-      "name": "Western Asset High Income Fund ",
-      "marketCap": 297230048
-    },
-    "BVS": {
-      "name": "Bioventus Inc.",
-      "marketCap": 684742144
-    },
-    "JRVR": {
-      "name": "James River Group Holdings, Inc",
-      "marketCap": 117703808
-    },
-    "BGY": {
-      "name": "Blackrock Enhanced Internationa",
-      "marketCap": 463946016
-    },
-    "OPFI": {
-      "name": "OppFi Inc.",
-      "marketCap": 828665792
-    },
-    "SWBI": {
-      "name": "Smith & Wesson Brands, Inc.",
-      "marketCap": 844111616
-    },
-    "TCPC": {
-      "name": "BlackRock TCP Capital Corp.",
-      "marketCap": 348196544
-    },
-    "LINC": {
-      "name": "Lincoln Educational Services Co",
-      "marketCap": 658417216
-    },
-    "DAKT": {
-      "name": "Daktronics, Inc.",
-      "marketCap": 882019200
-    },
-    "LPG": {
-      "name": "Dorian LPG Ltd.",
-      "marketCap": 1969436544
-    },
-    "BDJ": {
-      "name": "Blackrock Enhanced Equity Divid",
-      "marketCap": 1624352256
+    "KMT": {
+      "name": "Kennametal Inc.",
+      "marketCap": 1787687680
     },
     "OSBC": {
       "name": "Old Second Bancorp, Inc.",
-      "marketCap": 1209320704
+      "marketCap": 1219950464
     },
-    "TRS": {
-      "name": "TriMas Corporation",
-      "marketCap": 1338009600
-    },
-    "LOB": {
-      "name": "Live Oak Bancshares, Inc.",
-      "marketCap": 1513773696
-    },
-    "NVGS": {
-      "name": "Navigator Holdings Ltd.",
-      "marketCap": 1214811776
-    },
-    "LQDT": {
-      "name": "Liquidity Services, Inc.",
-      "marketCap": 1036105536
-    },
-    "QUAD": {
-      "name": "Quad Graphics, Inc",
-      "marketCap": 359996448
-    },
-    "WGO": {
-      "name": "Winnebago Industries, Inc.",
-      "marketCap": 905260416
+    "EMBC": {
+      "name": "Embecta Corp.",
+      "marketCap": 417786080
     },
     "VTEX": {
       "name": "VTEX",
-      "marketCap": 547305472
+      "marketCap": 579883200
     },
-    "HCSG": {
-      "name": "Healthcare Services Group, Inc.",
-      "marketCap": 1689171712
+    "JRVR": {
+      "name": "James River Group Holdings, Inc",
+      "marketCap": 131578520
+    },
+    "SSP": {
+      "name": "E.W. Scripps Company (The)",
+      "marketCap": 341842880
+    },
+    "SNDA": {
+      "name": "Sonida Senior Living, Inc.",
+      "marketCap": 1722918656
+    },
+    "TWI": {
+      "name": "Titan International, Inc. (DE)",
+      "marketCap": 306881184
+    },
+    "AGRO": {
+      "name": "Adecoagro S.A.",
+      "marketCap": 1196101632
+    },
+    "FWRG": {
+      "name": "First Watch Restaurant Group, I",
+      "marketCap": 799975872
+    },
+    "DSX": {
+      "name": "Diana Shipping inc.",
+      "marketCap": 321789408
+    },
+    "LOB": {
+      "name": "Live Oak Bancshares, Inc.",
+      "marketCap": 1517484032
+    },
+    "AMSC": {
+      "name": "American Superconductor Corpora",
+      "marketCap": 1162921344
+    },
+    "VLRS": {
+      "name": "Controladora Vuela Compania de ",
+      "marketCap": 952372096
+    },
+    "CRI": {
+      "name": "Carter's, Inc.",
+      "marketCap": 1321700480
+    },
+    "HRZN": {
+      "name": "Horizon Technology Finance Corp",
+      "marketCap": 223411296
     },
     "NMCO": {
       "name": "Nuveen Municipal Credit Opportunities Fund",
-      "marketCap": 515419296
+      "marketCap": 520484096
+    },
+    "FIP": {
+      "name": "FTAI Infrastructure Inc.",
+      "marketCap": 496954176
     },
     "GOOGN": {
       "name": "Alphabet Inc. - Depositary Shar",
       "marketCap": null
     },
-    "SPWH": {
-      "name": "Sportsman's Warehouse Holdings,",
-      "marketCap": 47361172
+    "ASC": {
+      "name": "Ardmore Shipping Corporation",
+      "marketCap": 739343424
+    },
+    "SB": {
+      "name": "Safe Bulkers, Inc",
+      "marketCap": 906725248
     },
     "SD": {
       "name": "SandRidge Energy, Inc.",
-      "marketCap": 434522976
-    },
-    "PRGS": {
-      "name": "Progress Software Corporation",
-      "marketCap": 1657039744
-    },
-    "ACEL": {
-      "name": "Accel Entertainment, Inc.",
-      "marketCap": 1074514688
-    },
-    "PRLB": {
-      "name": "Proto Labs, Inc.",
-      "marketCap": 1467642880
-    },
-    "DSP": {
-      "name": "Viant Technology Inc.",
-      "marketCap": 715868224
-    },
-    "PEW": {
-      "name": "GrabAGun Digital Holdings Inc.",
-      "marketCap": 37286740
+      "marketCap": 452893856
     },
     "CEPU": {
       "name": "Central Puerto S.A.",
-      "marketCap": 1546238848
+      "marketCap": 1641944064
     },
-    "WIW": {
-      "name": "Western Asset Inflation-Linked ",
-      "marketCap": 480295456
+    "NPKI": {
+      "name": "NPK International Inc.",
+      "marketCap": 728033088
     },
-    "AEBI": {
-      "name": "Aebi Schmidt Holding AG",
-      "marketCap": 747046272
+    "SWBI": {
+      "name": "Smith & Wesson Brands, Inc.",
+      "marketCap": 812888128
     },
-    "ZBIO": {
-      "name": "Zenas BioPharma, Inc.",
-      "marketCap": 1676455808
+    "MLYS": {
+      "name": "Mineralys Therapeutics, Inc.",
+      "marketCap": 1391232000
+    },
+    "HOPE": {
+      "name": "Hope Bancorp, Inc.",
+      "marketCap": 1571428608
+    },
+    "BKV": {
+      "name": "BKV Corporation",
+      "marketCap": 1951410048
     },
     "IFN": {
       "name": "India Fund, Inc. (The)",
-      "marketCap": 482031680
+      "marketCap": 498922272
+    },
+    "ABX": {
+      "name": "Abacus Global Management, Inc.",
+      "marketCap": 611310144
     },
     "CABO": {
       "name": "Cable One, Inc.",
-      "marketCap": 11416794
+      "marketCap": 16530081
     },
     "LU": {
       "name": "Lufax Holding Ltd",
-      "marketCap": 561614400
+      "marketCap": 616649088
+    },
+    "INVA": {
+      "name": "Innoviva, Inc.",
+      "marketCap": 1329934464
+    },
+    "KRNT": {
+      "name": "Kornit Digital Ltd.",
+      "marketCap": 658247808
+    },
+    "OPRA": {
+      "name": "Opera Limited",
+      "marketCap": 1204265600
+    },
+    "DSP": {
+      "name": "Viant Technology Inc.",
+      "marketCap": 768640576
+    },
+    "OPFI": {
+      "name": "OppFi Inc.",
+      "marketCap": 875977152
+    },
+    "NVGS": {
+      "name": "Navigator Holdings Ltd.",
+      "marketCap": 1211770240
+    },
+    "NIM": {
+      "name": "Nuveen Select Maturities Munici",
+      "marketCap": 108534328
+    },
+    "KLC": {
+      "name": "KinderCare Learning Companies, ",
+      "marketCap": 149979216
+    },
+    "PERI": {
+      "name": "Perion Network Ltd",
+      "marketCap": 367307424
+    },
+    "SENS": {
+      "name": "Senseonics Holdings, Inc.",
+      "marketCap": 474125280
+    },
+    "CFFN": {
+      "name": "Capitol Federal Financial, Inc.",
+      "marketCap": 991145792
+    },
+    "GAB": {
+      "name": "Gabelli Equity Trust, Inc. (The",
+      "marketCap": 1830624384
+    },
+    "LQDT": {
+      "name": "Liquidity Services, Inc.",
+      "marketCap": 1062785088
+    },
+    "ACP": {
+      "name": "Aberdeen Income Credit Strategi",
+      "marketCap": 526976832
+    },
+    "OMCL": {
+      "name": "Omnicell, Inc.",
+      "marketCap": 1622014720
+    },
+    "ACEL": {
+      "name": "Accel Entertainment, Inc.",
+      "marketCap": 1099391488
+    },
+    "QNST": {
+      "name": "QuinStreet, Inc.",
+      "marketCap": 1093722112
+    },
+    "ZD": {
+      "name": "Ziff Davis, Inc.",
+      "marketCap": 1651654784
+    },
+    "KODK": {
+      "name": "Eastman Kodak Company",
+      "marketCap": 806872512
+    },
+    "GPRK": {
+      "name": "Geopark Ltd",
+      "marketCap": 958172032
+    },
+    "SAH": {
+      "name": "Sonic Automotive, Inc.",
+      "marketCap": 1899021184
+    },
+    "ALLT": {
+      "name": "Allot Ltd.",
+      "marketCap": 418090240
+    },
+    "DDL": {
+      "name": "Dingdong (Cayman) Limited",
+      "marketCap": 340011808
     },
     "CLDT": {
       "name": "Chatham Lodging Trust (REIT)",
-      "marketCap": 772261248
+      "marketCap": 770429760
     },
-    "SENEA": {
-      "name": "Seneca Foods Corp.",
-      "marketCap": 1198984832
+    "LOCO": {
+      "name": "El Pollo Loco Holdings, Inc.",
+      "marketCap": 461434144
     },
     "RPC": {
       "name": "Ridgepost Capital, Inc.",
-      "marketCap": 1163959680
+      "marketCap": 1221040896
     },
-    "ROOT": {
-      "name": "Root, Inc.",
-      "marketCap": 606474560
+    "EIM": {
+      "name": "100401",
+      "marketCap": 463124000
     },
-    "GTY": {
-      "name": "Getty Realty Corporation",
-      "marketCap": 1923094272
+    "AOD": {
+      "name": "Aberdeen Total Dynamic Dividend",
+      "marketCap": 1039370752
     },
-    "ANDE": {
-      "name": "The Andersons, Inc.",
-      "marketCap": 1524239616
+    "BOC": {
+      "name": "Boston Omaha Corporation",
+      "marketCap": 425505760
     },
-    "TEN": {
-      "name": "Tsakos Energy Navigation Ltd",
-      "marketCap": 1330736256
+    "PRLB": {
+      "name": "Proto Labs, Inc.",
+      "marketCap": 1529948416
     },
     "WBTN": {
       "name": "WEBTOON Entertainment Inc.",
-      "marketCap": 1102564224
+      "marketCap": 1173850752
     },
-    "SJT": {
-      "name": "San Juan Basin Royalty Trust",
-      "marketCap": 195756928
+    "FOXF": {
+      "name": "Fox Factory Holding Corp.",
+      "marketCap": 742283264
     },
-    "HSHP": {
-      "name": "Himalaya Shipping Ltd.",
-      "marketCap": 721229312
+    "INSP": {
+      "name": "Inspire Medical Systems, Inc.",
+      "marketCap": 1546356224
     },
-    "KRT": {
-      "name": "Karat Packaging Inc.",
-      "marketCap": 601327104
+    "NCMI": {
+      "name": "National CineMedia, Inc.",
+      "marketCap": 136861872
     },
-    "PAL": {
-      "name": "Proficient Auto Logistics, Inc.",
-      "marketCap": 81946528
+    "ROOT": {
+      "name": "Root, Inc.",
+      "marketCap": 631161984
     },
-    "RGR": {
-      "name": "Sturm, Ruger & Company, Inc.",
-      "marketCap": 835503040
+    "FWRD": {
+      "name": "Forward Air Corporation",
+      "marketCap": 655136640
     },
-    "CSTE": {
-      "name": "Caesarstone Ltd.",
-      "marketCap": 35626932
+    "HLIO": {
+      "name": "Helios Technologies, Inc.",
+      "marketCap": 1485358464
     },
-    "TYRA": {
-      "name": "Tyra Biosciences, Inc.",
-      "marketCap": 1437611904
+    "JBGS": {
+      "name": "JBG SMITH Properties",
+      "marketCap": 966690560
     },
-    "SPXX": {
-      "name": "Nuveen S&P 500 Dynamic Overwrit",
-      "marketCap": 311533504
-    },
-    "BHK": {
-      "name": "Blackrock Core Bond Trust Black",
-      "marketCap": 602350016
-    },
-    "INSG": {
-      "name": "Inseego Corp.",
-      "marketCap": 64334376
-    },
-    "TK": {
-      "name": "Teekay Corporation Ltd.",
-      "marketCap": 1172433536
-    },
-    "SND": {
-      "name": "Smart Sand, Inc.",
-      "marketCap": 209719264
+    "AORT": {
+      "name": "Artivion, Inc.",
+      "marketCap": 931396736
     },
     "ETW": {
       "name": "Eaton Vance Corporation Eaton V",
-      "marketCap": 966520256
+      "marketCap": 996384704
+    },
+    "TK": {
+      "name": "Teekay Corporation Ltd.",
+      "marketCap": 1168049024
+    },
+    "CSTE": {
+      "name": "Caesarstone Ltd.",
+      "marketCap": 41507108
+    },
+    "EMPD": {
+      "name": "Empery Digital Inc.",
+      "marketCap": 74010504
+    },
+    "LINC": {
+      "name": "Lincoln Educational Services Co",
+      "marketCap": 693816000
+    },
+    "PNTG": {
+      "name": "The Pennant Group, Inc.",
+      "marketCap": 1235605120
+    },
+    "TRS": {
+      "name": "TriMas Corporation",
+      "marketCap": 1342243840
+    },
+    "TREE": {
+      "name": "LendingTree, Inc.",
+      "marketCap": 548846848
+    },
+    "API": {
+      "name": "Agora, Inc.",
+      "marketCap": 285778272
+    },
+    "ASG": {
+      "name": "Liberty All-Star Growth Fund, I",
+      "marketCap": 301703200
+    },
+    "NTGR": {
+      "name": "NETGEAR, Inc.",
+      "marketCap": 517452832
+    },
+    "UVE": {
+      "name": "UNIVERSAL INSURANCE HOLDINGS IN",
+      "marketCap": 1312397824
+    },
+    "CBLL": {
+      "name": "CeriBell, Inc.",
+      "marketCap": 1135147264
+    },
+    "DFIN": {
+      "name": "Donnelley Financial Solutions, ",
+      "marketCap": 1587099008
+    },
+    "GTY": {
+      "name": "Getty Realty Corporation",
+      "marketCap": 1939875200
+    },
+    "PRGS": {
+      "name": "Progress Software Corporation",
+      "marketCap": 1747371648
+    },
+    "KRT": {
+      "name": "Karat Packaging Inc.",
+      "marketCap": 670941824
+    },
+    "PEW": {
+      "name": "GrabAGun Digital Holdings Inc.",
+      "marketCap": 39950080
+    },
+    "TYG": {
+      "name": "Tortoise Energy Infrastructure ",
+      "marketCap": 899921984
+    },
+    "MAGN": {
+      "name": "Magnera Corporation",
+      "marketCap": 477165472
+    },
+    "TBI": {
+      "name": "TrueBlue, Inc.",
+      "marketCap": 351332416
+    },
+    "HCSG": {
+      "name": "Healthcare Services Group, Inc.",
+      "marketCap": 1703332480
+    },
+    "ANDE": {
+      "name": "The Andersons, Inc.",
+      "marketCap": 1436380288
+    },
+    "WGO": {
+      "name": "Winnebago Industries, Inc.",
+      "marketCap": 914372800
+    },
+    "LPG": {
+      "name": "Dorian LPG Ltd.",
+      "marketCap": 1972873600
+    },
+    "ZBIO": {
+      "name": "Zenas BioPharma, Inc.",
+      "marketCap": 1740543744
+    },
+    "EQBK": {
+      "name": "Equity Bancshares, Inc.",
+      "marketCap": 975477696
+    },
+    "NVRI": {
+      "name": "Enviri Corporation",
+      "marketCap": 685077760
+    },
+    "BJRI": {
+      "name": "BJ's Restaurants, Inc.",
+      "marketCap": 1404985472
+    },
+    "DRD": {
+      "name": "DRDGOLD Limited",
+      "marketCap": 1851754624
+    },
+    "CNL": {
+      "name": "Collective Mining Ltd.",
+      "marketCap": 962640640
+    },
+    "HSHP": {
+      "name": "Himalaya Shipping Ltd.",
+      "marketCap": 750946432
+    },
+    "TYRA": {
+      "name": "Tyra Biosciences, Inc.",
+      "marketCap": 1538472704
+    },
+    "TSAT": {
+      "name": "Telesat Corporation",
+      "marketCap": 2316040960
+    },
+    "TEN": {
+      "name": "Tsakos Energy Navigation Ltd",
+      "marketCap": 1391593984
+    },
+    "CNOB": {
+      "name": "ConnectOne Bancorp, Inc.",
+      "marketCap": 1567886336
     },
     "NXP": {
       "name": "Nuveen Select Tax Free Income P",
       "marketCap": 824245504
     },
-    "NTGR": {
-      "name": "NETGEAR, Inc.",
-      "marketCap": 504326176
-    },
-    "ALLT": {
-      "name": "Allot Ltd.",
-      "marketCap": 376675648
-    },
-    "TYG": {
-      "name": "Tortoise Energy Infrastructure ",
-      "marketCap": 862075968
-    },
-    "DRD": {
-      "name": "DRDGOLD Limited",
-      "marketCap": 1820913664
-    },
-    "SAH": {
-      "name": "Sonic Automotive, Inc.",
-      "marketCap": 1908664064
-    },
-    "TEI": {
-      "name": "Templeton Emerging Markets Inco",
-      "marketCap": 272507968
-    },
-    "TSAT": {
-      "name": "Telesat Corporation",
-      "marketCap": 2030621568
-    },
-    "HCKT": {
-      "name": "The Hackett Group, Inc.",
-      "marketCap": 312039392
-    },
-    "TREE": {
-      "name": "LendingTree, Inc.",
-      "marketCap": 510084864
-    },
-    "APOG": {
-      "name": "Apogee Enterprises, Inc.",
-      "marketCap": 948033344
-    },
-    "KALU": {
-      "name": "Kaiser Aluminum Corporation",
-      "marketCap": 1620600704
-    },
-    "HCAT": {
-      "name": "Health Catalyst, Inc",
-      "marketCap": 99002096
-    },
-    "LOCO": {
-      "name": "El Pollo Loco Holdings, Inc.",
-      "marketCap": 465060352
-    },
-    "HRTG": {
-      "name": "Heritage Insurance Holdings, In",
-      "marketCap": 964238848
-    },
-    "BOC": {
-      "name": "Boston Omaha Corporation",
-      "marketCap": 404947776
-    },
-    "MHF": {
-      "name": "Western Asset Municipal High In",
-      "marketCap": 136898752
-    },
-    "AVK": {
-      "name": "Advent Claymore Convertible Sec",
-      "marketCap": 447668288
-    },
-    "JAKK": {
-      "name": "JAKKS Pacific, Inc.",
-      "marketCap": 396720960
-    },
-    "ETV": {
-      "name": "Eaton Vance Corporation Eaton V",
-      "marketCap": 1566846336
-    },
-    "IGD": {
-      "name": "Voya Global Equity Dividend and",
-      "marketCap": 482487936
-    },
-    "EHI": {
-      "name": "Western Asset Global High Incom",
-      "marketCap": 155134672
-    },
-    "TBI": {
-      "name": "TrueBlue, Inc.",
-      "marketCap": 357276896
-    },
-    "NFJ": {
-      "name": "AllianzGI NFJ Dividend, Interes",
-      "marketCap": 1249671296
-    },
-    "TFIN": {
-      "name": "Triumph Financial, Inc.",
-      "marketCap": 1360177024
-    },
-    "ZUMZ": {
-      "name": "Zumiez Inc.",
-      "marketCap": 209569488
-    },
-    "HQH": {
-      "name": "Tekla Healthcare Investors",
-      "marketCap": 1131262464
-    },
-    "DMLP": {
-      "name": "Dorchester Minerals, L.P.",
-      "marketCap": 1299563520
-    },
-    "INGN": {
-      "name": "Inogen, Inc",
-      "marketCap": 139111136
-    },
-    "VINP": {
-      "name": "Vinci Compass Investments Ltd.",
-      "marketCap": 563987648
-    },
-    "DBD": {
-      "name": "Diebold Nixdorf Incorporated",
-      "marketCap": 1772683648
-    },
-    "CARE": {
-      "name": "Carter Bankshares, Inc.",
-      "marketCap": 624609664
-    },
-    "SRI": {
-      "name": "Stoneridge, Inc.",
-      "marketCap": 121635960
-    },
-    "DCOM": {
-      "name": "Dime Commercial Bancshares, Inc",
-      "marketCap": 1739998720
-    },
-    "GEOS": {
-      "name": "Geospace Technologies Corporati",
-      "marketCap": 31304160
-    },
-    "API": {
-      "name": "Agora, Inc.",
-      "marketCap": 264640832
-    },
-    "IA": {
-      "name": "Innovative Solutions and Suppor",
-      "marketCap": 333461568
-    },
-    "CMPR": {
-      "name": "Cimpress PLC",
-      "marketCap": 1333225856
-    },
-    "PKE": {
-      "name": "Park Aerospace Corp.",
-      "marketCap": 519496544
-    },
-    "CASK": {
-      "name": "Sempreon, Inc.",
-      "marketCap": 353460832
-    },
-    "NCV": {
-      "name": "AllianzGI Convertible & Income ",
-      "marketCap": 307496064
-    },
-    "BOE": {
-      "name": "Blackrock Enhanced Global Divid",
-      "marketCap": 587693312
-    },
-    "NCZ": {
-      "name": "AllianzGI Convertible & Income ",
-      "marketCap": 235197696
-    },
-    "PNTG": {
-      "name": "The Pennant Group, Inc.",
-      "marketCap": 1240875136
-    },
-    "UVE": {
-      "name": "UNIVERSAL INSURANCE HOLDINGS IN",
-      "marketCap": 1363864448
-    },
-    "ISSC": {
-      "name": "Innovative Solutions and Suppor",
-      "marketCap": 443541504
-    },
-    "DFIN": {
-      "name": "Donnelley Financial Solutions, ",
-      "marketCap": 1595866240
-    },
-    "HTT": {
-      "name": "High Templar Tech Limited",
-      "marketCap": 215844064
-    },
-    "APEI": {
-      "name": "American Public Education, Inc.",
-      "marketCap": 754434752
-    },
-    "MTX": {
-      "name": "Minerals Technologies Inc.",
-      "marketCap": 1863162880
-    },
-    "CYD": {
-      "name": "China Yuchai International Limi",
-      "marketCap": 755243840
-    },
-    "RIGL": {
-      "name": "Rigel Pharmaceuticals, Inc.",
-      "marketCap": 790482240
-    },
-    "GAIN": {
-      "name": "Gladstone Investment Corporatio",
-      "marketCap": 549941376
-    },
-    "CNL": {
-      "name": "Collective Mining Ltd.",
-      "marketCap": 938434944
-    },
-    "MCS": {
-      "name": "Marcus Corporation (The)",
-      "marketCap": 811801600
-    },
-    "REX": {
-      "name": "REX American Resources Corporat",
-      "marketCap": 1137924480
-    },
-    "LMNR": {
-      "name": "Limoneira Co",
-      "marketCap": 180594800
-    },
-    "LEO": {
-      "name": "Dreyfus Strategic Municipals, I",
-      "marketCap": 365647328
-    },
-    "CCNE": {
-      "name": "CNB Financial Corporation",
-      "marketCap": 1000476224
-    },
-    "EQBK": {
-      "name": "Equity Bancshares, Inc.",
-      "marketCap": 973004416
-    },
-    "CAC": {
-      "name": "Camden National Corporation",
-      "marketCap": 972323328
-    },
-    "RELL": {
-      "name": "Richardson Electronics, Ltd.",
-      "marketCap": 252160800
-    },
-    "SMP": {
-      "name": "Standard Motor Products, Inc.",
-      "marketCap": 996891648
-    },
-    "GIC": {
-      "name": "Global Industrial Company",
-      "marketCap": 1667804288
-    },
-    "PLOW": {
-      "name": "Douglas Dynamics, Inc.",
-      "marketCap": 861235328
-    },
-    "FSBC": {
-      "name": "Five Star Bancorp",
-      "marketCap": 1023196224
-    },
-    "NGL": {
-      "name": "NGL ENERGY PARTNERS LP",
-      "marketCap": 1701208320
-    },
-    "CTS": {
-      "name": "CTS Corporation",
-      "marketCap": 1675089536
-    },
     "MCB": {
       "name": "Metropolitan Bank Holding Corp.",
-      "marketCap": 1122472064
+      "marketCap": 1150424064
     },
     "HAFC": {
       "name": "Hanmi Financial Corporation",
-      "marketCap": 912896960
+      "marketCap": 921448000
     },
-    "CPF": {
-      "name": "Central Pacific Financial Corp ",
-      "marketCap": 950830528
+    "ETV": {
+      "name": "Eaton Vance Corporation Eaton V",
+      "marketCap": 1615719808
     },
-    "MMD": {
-      "name": "MainStay MacKay DefinedTerm Mun",
-      "marketCap": 259344240
+    "BGY": {
+      "name": "Blackrock Enhanced Internationa",
+      "marketCap": 486146528
     },
-    "TRC": {
-      "name": "Tejon Ranch Co",
-      "marketCap": 442010016
+    "GAIN": {
+      "name": "Gladstone Investment Corporatio",
+      "marketCap": 564476416
     },
-    "RNA": {
-      "name": "Atrium Therapeutics, Inc.",
-      "marketCap": 151647712
+    "QUAD": {
+      "name": "Quad Graphics, Inc",
+      "marketCap": 371707776
     },
-    "MOV": {
-      "name": "Movado Group Inc.",
-      "marketCap": 674499136
+    "HIX": {
+      "name": "Western Asset High Income Fund ",
+      "marketCap": 303985280
     },
-    "MSD": {
-      "name": "Morgan Stanley Emerging Markets",
-      "marketCap": 133121848
+    "DAKT": {
+      "name": "Daktronics, Inc.",
+      "marketCap": 884904704
     },
-    "HVT": {
-      "name": "Haverty Furniture Companies, In",
-      "marketCap": 392082816
+    "DBD": {
+      "name": "Diebold Nixdorf Incorporated",
+      "marketCap": 1818696960
     },
-    "AFB": {
-      "name": "AllianceBernstein National Muni",
-      "marketCap": 284574848
+    "SRI": {
+      "name": "Stoneridge, Inc.",
+      "marketCap": 118923408
     },
-    "DCBO": {
-      "name": "Docebo Inc.",
-      "marketCap": 722559488
+    "IGD": {
+      "name": "Voya Global Equity Dividend and",
+      "marketCap": 509328800
     },
-    "TWFG": {
-      "name": "TWFG, Inc.",
-      "marketCap": 327729792
+    "LENZ": {
+      "name": "LENZ Therapeutics, Inc.",
+      "marketCap": 99289048
+    },
+    "SJT": {
+      "name": "San Juan Basin Royalty Trust",
+      "marketCap": 227917008
+    },
+    "WIW": {
+      "name": "Western Asset Inflation-Linked ",
+      "marketCap": 479377696
+    },
+    "REX": {
+      "name": "REX American Resources Corporat",
+      "marketCap": 1133279872
+    },
+    "SENEA": {
+      "name": "Seneca Foods Corp.",
+      "marketCap": 1195769088
+    },
+    "SPWH": {
+      "name": "Sportsman's Warehouse Holdings,",
+      "marketCap": 50492488
     },
     "CII": {
       "name": "BlackRock Enhanced Large Cap Co",
-      "marketCap": 964549632
+      "marketCap": 1002572288
+    },
+    "JAKK": {
+      "name": "JAKKS Pacific, Inc.",
+      "marketCap": 381227680
+    },
+    "NPK": {
+      "name": "National Presto Industries, Inc",
+      "marketCap": 1154515328
+    },
+    "RNA": {
+      "name": "Atrium Therapeutics, Inc.",
+      "marketCap": 151539840
+    },
+    "AVK": {
+      "name": "Advent Claymore Convertible Sec",
+      "marketCap": 457822464
+    },
+    "DCOM": {
+      "name": "Dime Commercial Bancshares, Inc",
+      "marketCap": 1765361792
+    },
+    "APEI": {
+      "name": "American Public Education, Inc.",
+      "marketCap": 762717312
+    },
+    "PKE": {
+      "name": "Park Aerospace Corp.",
+      "marketCap": 534147328
+    },
+    "CMPR": {
+      "name": "Cimpress PLC",
+      "marketCap": 1384437504
+    },
+    "DCBO": {
+      "name": "Docebo Inc.",
+      "marketCap": 812973056
+    },
+    "BOE": {
+      "name": "Blackrock Enhanced Global Divid",
+      "marketCap": 609794368
+    },
+    "BHK": {
+      "name": "Blackrock Core Bond Trust Black",
+      "marketCap": 606683456
+    },
+    "GIC": {
+      "name": "Global Industrial Company",
+      "marketCap": 1715172096
+    },
+    "CCNE": {
+      "name": "CNB Financial Corporation",
+      "marketCap": 999735872
+    },
+    "MOV": {
+      "name": "Movado Group Inc.",
+      "marketCap": 645057408
+    },
+    "NWPX": {
+      "name": "NWPX Infrastructure, Inc.",
+      "marketCap": 854277440
+    },
+    "HQH": {
+      "name": "Tekla Healthcare Investors",
+      "marketCap": 1204468480
+    },
+    "CPF": {
+      "name": "Central Pacific Financial Corp ",
+      "marketCap": 946505152
+    },
+    "IA": {
+      "name": "Innovative Solutions and Suppor",
+      "marketCap": 348854848
+    },
+    "AEBI": {
+      "name": "Aebi Schmidt Holding AG",
+      "marketCap": 751700736
+    },
+    "PAL": {
+      "name": "Proficient Auto Logistics, Inc.",
+      "marketCap": 84472280
+    },
+    "LEGH": {
+      "name": "Legacy Housing Corporation",
+      "marketCap": 709329152
+    },
+    "SND": {
+      "name": "Smart Sand, Inc.",
+      "marketCap": 200360208
+    },
+    "MTLS": {
+      "name": "Materialise NV",
+      "marketCap": 356189088
     },
     "GRC": {
       "name": "Gorman-Rupp Company (The)",
-      "marketCap": 1792463360
+      "marketCap": 1849245184
     },
-    "IMKTA": {
-      "name": "Ingles Markets, Incorporated",
-      "marketCap": 1603695232
+    "WHF": {
+      "name": "WhiteHorse Finance, Inc.",
+      "marketCap": 174711104
     },
-    "AP": {
-      "name": "Ampco-Pittsburgh Corporation",
-      "marketCap": 142338464
+    "INSG": {
+      "name": "Inseego Corp.",
+      "marketCap": 66183064
     },
-    "CSR": {
-      "name": "D/B/A Centerspace",
-      "marketCap": 1906181632
+    "PMO": {
+      "name": "Putnam Municipal Opportunities ",
+      "marketCap": 284791360
     },
-    "EVT": {
-      "name": "Eaton Vance Tax Advantaged Divi",
-      "marketCap": 1941094144
+    "MCS": {
+      "name": "Marcus Corporation (The)",
+      "marketCap": 817087168
     },
-    "SBSI": {
-      "name": "Southside Bancshares, Inc.",
-      "marketCap": 984570944
+    "HCKT": {
+      "name": "The Hackett Group, Inc.",
+      "marketCap": 329402464
     },
-    "GLP": {
-      "name": "Global Partners LP",
-      "marketCap": 1388812672
+    "MTX": {
+      "name": "Minerals Technologies Inc.",
+      "marketCap": 1894075776
     },
-    "ONIT": {
-      "name": "Onity Group Inc.",
-      "marketCap": 208528816
+    "RIGL": {
+      "name": "Rigel Pharmaceuticals, Inc.",
+      "marketCap": 861282944
+    },
+    "MFM": {
+      "name": "MFS Municipal Income Trust",
+      "marketCap": 209645056
+    },
+    "ADV": {
+      "name": "Advantage Solutions Inc.",
+      "marketCap": 358492640
+    },
+    "RBB": {
+      "name": "RBB Bancorp",
+      "marketCap": 414142880
+    },
+    "SPXX": {
+      "name": "Nuveen S&P 500 Dynamic Overwrit",
+      "marketCap": 317645536
+    },
+    "SQNS": {
+      "name": "Sequans Communications S.A.",
+      "marketCap": 33781448
+    },
+    "XBIT": {
+      "name": "XBiotech Inc.",
+      "marketCap": 62194972
+    },
+    "HRTG": {
+      "name": "Heritage Insurance Holdings, In",
+      "marketCap": 935643584
+    },
+    "NCV": {
+      "name": "AllianzGI Convertible & Income ",
+      "marketCap": 310659136
+    },
+    "VINP": {
+      "name": "Vinci Compass Investments Ltd.",
+      "marketCap": 640195584
+    },
+    "PLOW": {
+      "name": "Douglas Dynamics, Inc.",
+      "marketCap": 882235456
+    },
+    "TRC": {
+      "name": "Tejon Ranch Co",
+      "marketCap": 452283008
+    },
+    "SBI": {
+      "name": "Western Asset Intermediate Muni",
+      "marketCap": 100125272
+    },
+    "MHF": {
+      "name": "Western Asset Municipal High In",
+      "marketCap": 140230096
+    },
+    "AEF": {
+      "name": "27762",
+      "marketCap": 320345216
+    },
+    "AGD": {
+      "name": "\"abrdn Global Dynamic Dividend ",
+      "marketCap": 285869696
+    },
+    "TEI": {
+      "name": "Templeton Emerging Markets Inco",
+      "marketCap": 281953632
+    },
+    "CARE": {
+      "name": "Carter Bankshares, Inc.",
+      "marketCap": 629175040
+    },
+    "FOA": {
+      "name": "Finance of America Companies In",
+      "marketCap": 168358928
+    },
+    "LEO": {
+      "name": "Dreyfus Strategic Municipals, I",
+      "marketCap": 370942048
+    },
+    "ZUMZ": {
+      "name": "Zumiez Inc.",
+      "marketCap": 222293888
+    },
+    "APOG": {
+      "name": "Apogee Enterprises, Inc.",
+      "marketCap": 985854400
+    },
+    "MCRI": {
+      "name": "Monarch Casino & Resort, Inc.",
+      "marketCap": 1878761344
+    },
+    "RELL": {
+      "name": "Richardson Electronics, Ltd.",
+      "marketCap": 242490896
+    },
+    "CTS": {
+      "name": "CTS Corporation",
+      "marketCap": 1692758144
     },
     "ETG": {
       "name": "Eaton Vance Tax-Advantaged Glob",
-      "marketCap": 1653895680
+      "marketCap": 1711900288
     },
-    "IMOS": {
-      "name": "ChipMOS TECHNOLOGIES INC.",
-      "marketCap": 1456205440
+    "NCZ": {
+      "name": "AllianzGI Convertible & Income ",
+      "marketCap": 240145216
     },
-    "PVL": {
-      "name": "Permianville Royalty Trust",
-      "marketCap": 60390000
+    "EHI": {
+      "name": "Western Asset Global High Incom",
+      "marketCap": 157292016
     },
-    "BALY": {
-      "name": "Bally's Corporation",
-      "marketCap": 492233152
+    "KALU": {
+      "name": "Kaiser Aluminum Corporation",
+      "marketCap": 1620927744
+    },
+    "SLQT": {
+      "name": "SelectQuote, Inc.",
+      "marketCap": 67344512
+    },
+    "CSR": {
+      "name": "D/B/A Centerspace",
+      "marketCap": 1955518080
+    },
+    "GLO": {
+      "name": "Clough Global Opportunities Fun",
+      "marketCap": 228799296
+    },
+    "SBSI": {
+      "name": "Southside Bancshares, Inc.",
+      "marketCap": 977721280
+    },
+    "DAO": {
+      "name": "Youdao, Inc.",
+      "marketCap": 1993487232
+    },
+    "MYFW": {
+      "name": "First Western Financial, Inc.",
+      "marketCap": 298635936
+    },
+    "CASK": {
+      "name": "Sempreon, Inc.",
+      "marketCap": 362350912
+    },
+    "HVT": {
+      "name": "Haverty Furniture Companies, In",
+      "marketCap": 395784736
+    },
+    "NFJ": {
+      "name": "AllianzGI NFJ Dividend, Interes",
+      "marketCap": 1293428736
+    },
+    "SCD": {
+      "name": "LMP Capital and Income Fund Inc",
+      "marketCap": 341933888
+    },
+    "HTT": {
+      "name": "High Templar Tech Limited",
+      "marketCap": 218173312
+    },
+    "TFIN": {
+      "name": "Triumph Financial, Inc.",
+      "marketCap": 1325490816
+    },
+    "SMCIP": {
+      "name": "Super Micro Computer, Inc. - De",
+      "marketCap": null
+    },
+    "GEOS": {
+      "name": "Geospace Technologies Corporati",
+      "marketCap": 30334904
+    },
+    "FSBC": {
+      "name": "Five Star Bancorp",
+      "marketCap": 1031661504
+    },
+    "SMBK": {
+      "name": "SmartFinancial, Inc.",
+      "marketCap": 788651776
+    },
+    "GABC": {
+      "name": "German American Bancorp, Inc.",
+      "marketCap": 1800781952
+    },
+    "INGN": {
+      "name": "Inogen, Inc",
+      "marketCap": 137681024
+    },
+    "RGR": {
+      "name": "Sturm, Ruger & Company, Inc.",
+      "marketCap": 811375808
+    },
+    "MSD": {
+      "name": "Morgan Stanley Emerging Markets",
+      "marketCap": 135549600
+    },
+    "HBB": {
+      "name": "Hamilton Beach Brands Holding C",
+      "marketCap": 400889248
     },
     "RXRX": {
       "name": "Recursion Pharmaceuticals, Inc.",
-      "marketCap": 1661275392
-    },
-    "SMR": {
-      "name": "NuScale Power Corporation",
-      "marketCap": 1449211008
-    },
-    "FRMI": {
-      "name": "Fermi Inc.",
-      "marketCap": 1358602240
-    },
-    "MPT": {
-      "name": "Medical Properties Trust, Inc.",
-      "marketCap": 1107131904
-    },
-    "TE": {
-      "name": "T1 Energy Inc.",
-      "marketCap": 374826208
-    },
-    "QS": {
-      "name": "QuantumScape Corporation",
-      "marketCap": 1822632320
-    },
-    "VNET": {
-      "name": "VNET Group, Inc.",
-      "marketCap": 724492544
+      "marketCap": 1792182656
     },
     "LAES": {
       "name": "SEALSQ Corp",
-      "marketCap": 228304512
-    },
-    "PACB": {
-      "name": "Pacific Biosciences of Californ",
-      "marketCap": 558903936
+      "marketCap": 385755904
     },
     "RDW": {
       "name": "Redwire Corporation",
-      "marketCap": 1606408064
+      "marketCap": 1690231424
     },
-    "WU": {
-      "name": "Western Union Company (The)",
-      "marketCap": 1947227520
+    "BBAI": {
+      "name": "BigBear.ai, Inc.",
+      "marketCap": 902608000
     },
-    "BORR": {
-      "name": "Borr Drilling Limited",
-      "marketCap": 1180574464
+    "SMR": {
+      "name": "NuScale Power Corporation",
+      "marketCap": 1500626816
     },
-    "PSEC": {
-      "name": "Prospect Capital Corporation",
-      "marketCap": 751935488
+    "FRMI": {
+      "name": "Fermi Inc.",
+      "marketCap": 1413593344
     },
-    "DCH": {
-      "name": "Dauch Corporation",
-      "marketCap": 957660096
+    "MPT": {
+      "name": "Medical Properties Trust, Inc.",
+      "marketCap": 1213016064
     },
-    "RUN": {
-      "name": "Sunrun Inc.",
-      "marketCap": 1684046208
-    },
-    "EXK": {
-      "name": "Endeavour Silver Corporation",
-      "marketCap": 1815873152
-    },
-    "ABR": {
-      "name": "Arbor Realty Trust",
-      "marketCap": 226391936
-    },
-    "INFQ": {
-      "name": "Infleqtion, Inc.",
-      "marketCap": 1527166848
-    },
-    "STUB": {
-      "name": "StubHub Holdings, Inc.",
-      "marketCap": 1837380480
-    },
-    "RXT": {
-      "name": "Rackspace Technology, Inc.",
-      "marketCap": 543195904
-    },
-    "TMC": {
-      "name": "TMC the metals company Inc.",
-      "marketCap": 928228416
-    },
-    "AMPX": {
-      "name": "Amprius Technologies, Inc.",
-      "marketCap": 901858240
-    },
-    "JBI": {
-      "name": "Janus International Group, Inc.",
-      "marketCap": 477407808
-    },
-    "CTMX": {
-      "name": "CytomX Therapeutics, Inc.",
-      "marketCap": 468710624
+    "FINV": {
+      "name": "FinVolution Group",
+      "marketCap": 635092864
     },
     "BW": {
       "name": "Babcock & Wilcox Enterprises, I",
-      "marketCap": 603600896
-    },
-    "REAL": {
-      "name": "The RealReal, Inc.",
-      "marketCap": 1464130944
-    },
-    "AI": {
-      "name": "C3.ai, Inc.",
-      "marketCap": 1601367424
-    },
-    "SABR": {
-      "name": "Sabre Corporation",
-      "marketCap": 698554496
-    },
-    "NXH": {
-      "name": "Neighborhood Intelligence, Inc.",
-      "marketCap": 139721856
-    },
-    "ABSI": {
-      "name": "Absci Corporation",
-      "marketCap": 1464884352
-    },
-    "XRAY": {
-      "name": "DENTSPLY SIRONA Inc.",
-      "marketCap": 1738365824
-    },
-    "HOS": {
-      "name": "Hornbeck Offshore Services, Inc",
-      "marketCap": 1158688768
-    },
-    "EROK": {
-      "name": "EagleRock Land, LLC",
-      "marketCap": 2790845184
-    },
-    "BFLY": {
-      "name": "Butterfly Network, Inc.",
-      "marketCap": 1535231488
-    },
-    "DDD": {
-      "name": "3D Systems Corporation",
-      "marketCap": 277368896
-    },
-    "CMPS": {
-      "name": "COMPASS Pathways Plc - American",
-      "marketCap": 1210206464
-    },
-    "GLOB": {
-      "name": "Globant S.A.",
-      "marketCap": 1967692416
-    },
-    "AUTL": {
-      "name": "Autolus Therapeutics plc",
-      "marketCap": 269003744
-    },
-    "CCCC": {
-      "name": "C4 Therapeutics, Inc.",
-      "marketCap": 351930880
-    },
-    "ADNT": {
-      "name": "Adient plc",
-      "marketCap": 1143550976
-    },
-    "RARE": {
-      "name": "Ultragenyx Pharmaceutical Inc.",
-      "marketCap": 1775517184
-    },
-    "CABA": {
-      "name": "Cabaletta Bio, Inc.",
-      "marketCap": 220034784
-    },
-    "VIR": {
-      "name": "Vir Biotechnology, Inc.",
-      "marketCap": 1682024960
-    },
-    "STRC": {
-      "name": "Strategy Inc - Variable Rate Se",
-      "marketCap": null
-    },
-    "MBC": {
-      "name": "MasterBrand, Inc.",
-      "marketCap": 1286416768
-    },
-    "CCOI": {
-      "name": "Cogent Communications Holdings,",
-      "marketCap": 163852432
-    },
-    "WOLF": {
-      "name": "Wolfspeed, Inc.",
-      "marketCap": 1107537408
-    },
-    "SRPT": {
-      "name": "Sarepta Therapeutics, Inc.",
-      "marketCap": 1539906688
-    },
-    "UTI": {
-      "name": "Universal Technical Institute I",
-      "marketCap": 1057349824
-    },
-    "TIGR": {
-      "name": "UP Fintech Holding Limited",
-      "marketCap": 696001536
-    },
-    "EARN": {
-      "name": "Ellington Credit Company",
-      "marketCap": 106896000
-    },
-    "GLUE": {
-      "name": "Monte Rosa Therapeutics, Inc.",
-      "marketCap": 810067072
-    },
-    "RLX": {
-      "name": "RLX Technology Inc.",
-      "marketCap": 1894494592
-    },
-    "KC": {
-      "name": "Kingsoft Cloud Holdings Limited",
-      "marketCap": 1799211776
-    },
-    "IMSR": {
-      "name": "Terrestrial Energy Inc.",
-      "marketCap": 240593680
-    },
-    "MNTN": {
-      "name": "MNTN, Inc.",
-      "marketCap": 353937952
-    },
-    "SLDB": {
-      "name": "Solid Biosciences Inc.",
-      "marketCap": 736629504
-    },
-    "NNBR": {
-      "name": "NN, Inc.",
-      "marketCap": 265296192
-    },
-    "BTGO": {
-      "name": "BitGo Holdings, Inc.",
-      "marketCap": 470837856
-    },
-    "CDNL": {
-      "name": "Cardinal Infrastructure Group I",
-      "marketCap": 116697976
+      "marketCap": 619600000
     },
     "SANA": {
       "name": "Sana Biotechnology, Inc.",
-      "marketCap": 524361152
+      "marketCap": 617607488
     },
-    "LBRT": {
-      "name": "Liberty Energy Inc.",
-      "marketCap": 1904443904
+    "REAL": {
+      "name": "The RealReal, Inc.",
+      "marketCap": 1519628288
     },
-    "HIMX": {
-      "name": "Himax Technologies, Inc.",
-      "marketCap": 1370987776
+    "AMPX": {
+      "name": "Amprius Technologies, Inc.",
+      "marketCap": 1005241984
     },
-    "GCTS": {
-      "name": "GCT Semiconductor Holding, Inc.",
-      "marketCap": 104199216
+    "SG": {
+      "name": "Sweetgreen, Inc.",
+      "marketCap": 1445439872
     },
-    "VOYG": {
-      "name": "Voyager Technologies, Inc.",
-      "marketCap": 1223338240
+    "TRIP": {
+      "name": "TripAdvisor, Inc.",
+      "marketCap": 908331264
+    },
+    "ARCO": {
+      "name": "Arcos Dorados Holdings Inc.",
+      "marketCap": 1583132800
     },
     "AEVA": {
       "name": "Aeva Technologies, Inc.",
-      "marketCap": 642346688
+      "marketCap": 686031872
     },
-    "BV": {
-      "name": "BrightView Holdings, Inc.",
-      "marketCap": 783408000
+    "AADX": {
+      "name": "Applied Aerospace & Defense, In",
+      "marketCap": 1382596096
     },
     "WGS": {
       "name": "GeneDx Holdings Corp.",
-      "marketCap": 1488134272
+      "marketCap": 1608174080
     },
-    "UPB": {
-      "name": "Upstream Bio, Inc.",
-      "marketCap": 100304848
+    "DAVA": {
+      "name": "Endava plc",
+      "marketCap": 92738968
     },
-    "HSAI": {
-      "name": "Hesai Group",
-      "marketCap": 1990533120
-    },
-    "REPL": {
-      "name": "Replimune Group, Inc.",
-      "marketCap": 1987016320
-    },
-    "ADTN": {
-      "name": "ADTRAN Holdings, Inc.",
-      "marketCap": 361026496
-    },
-    "RSKD": {
-      "name": "Riskified Ltd.",
-      "marketCap": 1349427456
-    },
-    "UCTT": {
-      "name": "Ultra Clean Holdings, Inc.",
-      "marketCap": 1974759552
-    },
-    "MRVI": {
-      "name": "Maravai LifeSciences Holdings, ",
-      "marketCap": 1918346496
-    },
-    "CRSR": {
-      "name": "Corsair Gaming, Inc.",
-      "marketCap": 1333966336
-    },
-    "SMRT": {
-      "name": "SmartRent, Inc.",
-      "marketCap": 298010784
-    },
-    "ACCV": {
-      "name": "Accelevation Holdings Corp.",
-      "marketCap": 2394552576
-    },
-    "OMDA": {
-      "name": "Omada Health, Inc.",
-      "marketCap": 777332672
-    },
-    "PZZA": {
-      "name": "Papa John's International, Inc.",
-      "marketCap": 634818240
-    },
-    "ECC": {
-      "name": "Eagle Point Credit Company Inc.",
-      "marketCap": 340131744
-    },
-    "NABL": {
-      "name": "N-able, Inc.",
-      "marketCap": 894200768
-    },
-    "FTRE": {
-      "name": "Fortrea Holdings Inc.",
-      "marketCap": 1966669952
-    },
-    "QURE": {
-      "name": "uniQure N.V.",
-      "marketCap": 1438548096
-    },
-    "QFIN": {
-      "name": "Qfin Holdings, Inc.",
-      "marketCap": 572655168
-    },
-    "TDUP": {
-      "name": "ThredUp Inc.",
-      "marketCap": 204985104
-    },
-    "NVCR": {
-      "name": "NovoCure Limited",
-      "marketCap": 1328165248
-    },
-    "ALKT": {
-      "name": "Alkami Technology, Inc.",
-      "marketCap": 1427944576
-    },
-    "SDGR": {
-      "name": "Schrodinger, Inc.",
-      "marketCap": 1831898112
-    },
-    "HLIT": {
-      "name": "Harmonic Inc.",
-      "marketCap": 1112110464
-    },
-    "RVLV": {
-      "name": "Revolve Group, Inc.",
-      "marketCap": 1378544512
-    },
-    "GILT": {
-      "name": "Gilat Satellite Networks Ltd.",
-      "marketCap": 385918592
-    },
-    "HLLY": {
-      "name": "Holley Inc.",
-      "marketCap": 300468320
+    "AVXL": {
+      "name": "Anavex Life Sciences Corp.",
+      "marketCap": 96404712
     },
     "BKSY": {
       "name": "BlackSky Technology Inc.",
-      "marketCap": 723390080
+      "marketCap": 757915520
     },
-    "XXI": {
-      "name": "Twenty One Capital, Inc.",
-      "marketCap": 2801460992
+    "ANGX": {
+      "name": "Angel Studios, Inc.",
+      "marketCap": 909824640
     },
-    "WNC": {
-      "name": "Wabash National Corporation",
-      "marketCap": 429793248
+    "PHAT": {
+      "name": "Phathom Pharmaceuticals, Inc.",
+      "marketCap": 501975136
     },
-    "SSYS": {
-      "name": "Stratasys, Ltd.",
-      "marketCap": 468644128
-    },
-    "ECAT": {
-      "name": "BlackRock ESG Capital Allocation Term Trust",
-      "marketCap": 1215502720
-    },
-    "COHU": {
-      "name": "Cohu, Inc.",
-      "marketCap": 1988162432
-    },
-    "CODI": {
-      "name": "D/B/A Compass Diversified Holdi",
-      "marketCap": 1012676160
-    },
-    "FOSL": {
-      "name": "Fossil Group, Inc.",
-      "marketCap": 461111744
-    },
-    "AVEX": {
-      "name": "AEVEX Corp.",
-      "marketCap": 838675008
-    },
-    "ARVN": {
-      "name": "Arvinas, Inc.",
-      "marketCap": 459049920
-    },
-    "LEU": {
-      "name": "Centrus Energy Corp.",
-      "marketCap": 1789887616
+    "CDXS": {
+      "name": "Codexis, Inc.",
+      "marketCap": 122749232
     },
     "TNXP": {
       "name": "Tonix Pharmaceuticals Holding C",
-      "marketCap": 49550364
+      "marketCap": 58100232
     },
-    "BCYC": {
-      "name": "Bicycle Therapeutics plc",
-      "marketCap": 213785968
+    "EXFY": {
+      "name": "Expensify, Inc.",
+      "marketCap": 160302784
     },
-    "EVC": {
-      "name": "Entravision Communications Corp",
-      "marketCap": 846283776
+    "UCTT": {
+      "name": "Ultra Clean Holdings, Inc.",
+      "marketCap": 1840711040
     },
-    "BAND": {
-      "name": "Bandwidth Inc.",
-      "marketCap": 1260362368
+    "GILT": {
+      "name": "Gilat Satellite Networks Ltd.",
+      "marketCap": 410568064
     },
-    "ERII": {
-      "name": "Energy Recovery, Inc.",
-      "marketCap": 348235488
+    "ADTN": {
+      "name": "ADTRAN Holdings, Inc.",
+      "marketCap": 389142560
     },
-    "MGTX": {
-      "name": "MeiraGTx Holdings plc",
-      "marketCap": 835596160
+    "EVEX": {
+      "name": "Eve Holding, Inc.",
+      "marketCap": 472215872
     },
-    "ALXO": {
-      "name": "ALX Oncology Holdings Inc.",
-      "marketCap": 149958496
+    "GOTU": {
+      "name": "Gaotu Techedu Inc.",
+      "marketCap": 504998592
     },
-    "THRM": {
-      "name": "Gentherm Inc",
-      "marketCap": 1570409984
+    "CMTL": {
+      "name": "Comtech Telecommunications Corp",
+      "marketCap": 31256604
     },
-    "ADIG": {
-      "name": "ADI Global Distribution Inc.",
-      "marketCap": 730380672
+    "CLNE": {
+      "name": "Clean Energy Fuels Corp.",
+      "marketCap": 339564032
     },
-    "VSTS": {
-      "name": "Vestis Corporation",
-      "marketCap": 1907070336
+    "NNBR": {
+      "name": "NN, Inc.",
+      "marketCap": 272795744
     },
-    "PAR": {
-      "name": "PAR Technology Corporation",
-      "marketCap": 910981504
+    "SPIR": {
+      "name": "Spire Global, Inc.",
+      "marketCap": 333720320
     },
-    "CBRL": {
-      "name": "Cracker Barrel Old Country Stor",
-      "marketCap": 1672408832
+    "AOSL": {
+      "name": "Alpha and Omega Semiconductor L",
+      "marketCap": 811819648
     },
-    "ICHR": {
-      "name": "Ichor Holdings",
-      "marketCap": 1187411200
+    "COHU": {
+      "name": "Cohu, Inc.",
+      "marketCap": 1957149056
     },
-    "ZIP": {
-      "name": "ZipRecruiter, Inc.",
-      "marketCap": 496549792
+    "SIND": {
+      "name": "Sinda Ltd.",
+      "marketCap": 1697474432
     },
-    "PNNT": {
-      "name": "PennantPark Investment Corporat",
-      "marketCap": 186746832
+    "CEVA": {
+      "name": "CEVA, Inc.",
+      "marketCap": 702341504
     },
-    "RYZ": {
-      "name": "Ryerson Holding Corporation",
-      "marketCap": 1441149056
-    },
-    "HPP": {
-      "name": "Hudson Pacific Properties, Inc.",
-      "marketCap": 431979168
-    },
-    "ADCT": {
-      "name": "ADC Therapeutics SA",
-      "marketCap": 191300176
-    },
-    "LUXE": {
-      "name": "LuxExperience B.V.",
-      "marketCap": 1517140096
-    },
-    "ZYME": {
-      "name": "Zymeworks Inc.",
-      "marketCap": 1938881280
-    },
-    "MGNX": {
-      "name": "MacroGenics, Inc.",
-      "marketCap": 138043328
-    },
-    "VPG": {
-      "name": "Vishay Precision Group, Inc.",
-      "marketCap": 617535168
+    "ACCV": {
+      "name": "Accelevation Holdings Corp.",
+      "marketCap": 2602629120
     },
     "GSIT": {
       "name": "GSI Technology, Inc.",
       "marketCap": 109532880
     },
-    "MX": {
-      "name": "Magnachip Semiconductor Corpora",
-      "marketCap": 89039760
-    },
-    "NEXA": {
-      "name": "Nexa Resources S.A.",
-      "marketCap": 1377361536
-    },
-    "MEI": {
-      "name": "Methode Electronics, Inc.",
-      "marketCap": 402432640
-    },
-    "CMCO": {
-      "name": "Columbus McKinnon Corporation",
-      "marketCap": 539769728
-    },
-    "CEVA": {
-      "name": "CEVA, Inc.",
-      "marketCap": 726589632
-    },
-    "PRLD": {
-      "name": "Prelude Therapeutics Incorporat",
-      "marketCap": 280247328
-    },
-    "GENB": {
-      "name": "Generate Biomedicines, Inc.",
-      "marketCap": 1318076928
-    },
-    "XPOF": {
-      "name": "Xponential Fitness, Inc.",
-      "marketCap": 189182848
-    },
-    "CRNT": {
-      "name": "Ceragon Networks Ltd.",
-      "marketCap": 204924736
-    },
-    "OPRT": {
-      "name": "Oportun Financial Corporation",
-      "marketCap": 499044448
-    },
-    "CSHR": {
-      "name": "CoinShares PLC",
-      "marketCap": 498129184
-    },
-    "CRNC": {
-      "name": "Cerence Inc.",
-      "marketCap": 298519680
-    },
-    "CHPT": {
-      "name": "ChargePoint Holdings, Inc.",
-      "marketCap": 247291488
-    },
-    "AOSL": {
-      "name": "Alpha and Omega Semiconductor L",
-      "marketCap": 744218496
-    },
-    "SEAT": {
-      "name": "Vivid Seats Inc.",
-      "marketCap": 18791900
-    },
-    "AMBQ": {
-      "name": "Ambiq Micro, Inc.",
-      "marketCap": 1119141632
+    "IAM": {
+      "name": "Iambic Therapeutics, Inc.",
+      "marketCap": 837014016
     },
     "PDFS": {
       "name": "PDF Solutions, Inc.",
-      "marketCap": 1493165440
+      "marketCap": 1545557376
     },
-    "MATV": {
-      "name": "Mativ Holdings, Inc.",
-      "marketCap": 611527296
+    "AMBQ": {
+      "name": "Ambiq Micro, Inc.",
+      "marketCap": 1093265536
     },
-    "CMP": {
-      "name": "Compass Minerals Intl Inc",
-      "marketCap": 853471104
-    },
-    "KLRA": {
-      "name": "Kailera Therapeutics, Inc.",
-      "marketCap": 1512758016
-    },
-    "NBXG": {
-      "name": "Neuberger Berman Income Funds - Neuberger Next Generation Connectivity Fund Inc.",
-      "marketCap": 1061704960
-    },
-    "EVMN": {
-      "name": "Evommune, Inc.",
-      "marketCap": 315912928
-    },
-    "IFRX": {
-      "name": "InflaRx N.V.",
-      "marketCap": 169473456
-    },
-    "ROCK": {
-      "name": "Gibraltar Industries, Inc.",
-      "marketCap": 843365056
-    },
-    "AMRC": {
-      "name": "Ameresco, Inc.",
-      "marketCap": 1170043648
-    },
-    "VRA": {
-      "name": "Vera Bradley, Inc.",
-      "marketCap": 155492560
-    },
-    "ALMR": {
-      "name": "Alamar Biosciences, Inc.",
-      "marketCap": 1942012160
-    },
-    "ENTA": {
-      "name": "Enanta Pharmaceuticals, Inc.",
-      "marketCap": 235020064
-    },
-    "RRGB": {
-      "name": "Red Robin Gourmet Burgers, Inc.",
-      "marketCap": 120971696
-    },
-    "ONT": {
-      "name": "Onterris, Inc.",
-      "marketCap": 809148160
-    },
-    "AMPH": {
-      "name": "Amphastar Pharmaceuticals, Inc.",
-      "marketCap": 1266655232
-    },
-    "ALTG": {
-      "name": "Alta Equipment Group Inc.",
-      "marketCap": 151361216
-    },
-    "ORN": {
-      "name": "Orion Group Holdings, Inc.",
-      "marketCap": 294372960
-    },
-    "OXM": {
-      "name": "Oxford Industries, Inc.",
-      "marketCap": 399021216
-    },
-    "ETJ": {
-      "name": "Eaton Vance Risk-Managed Divers",
-      "marketCap": 518896768
-    },
-    "MEC": {
-      "name": "Mayville Engineering Company, I",
-      "marketCap": 324628352
-    },
-    "AMCX": {
-      "name": "AMC Global Media Inc.",
-      "marketCap": 378254464
-    },
-    "FEAM": {
-      "name": "5E Advanced Materials, Inc.",
-      "marketCap": 86861024
-    },
-    "VLN": {
-      "name": "Valens Semiconductor Ltd.",
-      "marketCap": 141791344
-    },
-    "BSTZ": {
-      "name": "BlackRock Science and Technolog",
-      "marketCap": 1645047552
-    },
-    "IAM": {
-      "name": "Iambic Therapeutics, Inc.",
-      "marketCap": 711011968
-    },
-    "LOMA": {
-      "name": "Loma Negra Compania Industrial ",
-      "marketCap": 972082944
-    },
-    "NGVT": {
-      "name": "Ingevity Corporation",
-      "marketCap": 1929217152
-    },
-    "ASPE": {
-      "name": "Aspen Neuroscience, Inc.",
-      "marketCap": 379475744
-    },
-    "SGHT": {
-      "name": "Sight Sciences, Inc.",
-      "marketCap": 604143488
-    },
-    "FTK": {
-      "name": "Flotek Industries, Inc.",
-      "marketCap": 834476160
-    },
-    "CGNT": {
-      "name": "Cognyte Software Ltd.",
-      "marketCap": 573777536
-    },
-    "EIKN": {
-      "name": "Eikon Therapeutics, Inc.",
-      "marketCap": 277974688
-    },
-    "KLTR": {
-      "name": "Kaltura, Inc.",
-      "marketCap": 189521200
-    },
-    "OOMA": {
-      "name": "Ooma, Inc.",
-      "marketCap": 492108000
-    },
-    "KNOP": {
-      "name": "KNOT Offshore Partners LP",
-      "marketCap": 313395904
+    "VPG": {
+      "name": "Vishay Precision Group, Inc.",
+      "marketCap": 662025408
     },
     "ASYS": {
       "name": "Amtech Systems, Inc.",
-      "marketCap": 208521472
+      "marketCap": 218501072
     },
-    "ADRX": {
-      "name": "ADARx Pharmaceuticals, Inc.",
-      "marketCap": 1522238208
-    },
-    "TILE": {
-      "name": "Interface, Inc.",
-      "marketCap": 1809154304
-    },
-    "GLOO": {
-      "name": "Gloo Holdings, Inc.",
-      "marketCap": 221268688
-    },
-    "XNET": {
-      "name": "Xunlei Limited",
-      "marketCap": 198623072
-    },
-    "MTW": {
-      "name": "Manitowoc Company, Inc. (The)",
-      "marketCap": 809518400
-    },
-    "CPS": {
-      "name": "Cooper-Standard Holdings Inc.",
-      "marketCap": 333570400
-    },
-    "EPAC": {
-      "name": "Enerpac Tool Group Corp.",
-      "marketCap": 1973216512
-    },
-    "SVCO": {
-      "name": "Silvaco Group, Inc.",
-      "marketCap": 256134864
-    },
-    "EAF": {
-      "name": "GrafTech International Ltd.",
-      "marketCap": 215717744
-    },
-    "DSGN": {
-      "name": "Design Therapeutics, Inc.",
-      "marketCap": 607704256
-    },
-    "NX": {
-      "name": "Quanex Building Products Corpor",
-      "marketCap": 857866560
-    },
-    "MTRX": {
-      "name": "Matrix Service Company",
-      "marketCap": 233282960
-    },
-    "NSSC": {
-      "name": "NAPCO Security Technologies, In",
-      "marketCap": 1086644992
-    },
-    "CTNM": {
-      "name": "Contineum Therapeutics, Inc.",
-      "marketCap": 361638144
+    "BIRD": {
+      "name": "Smartbird, Inc.",
+      "marketCap": 14142577
     },
     "NFE": {
       "name": "New Fortress Energy Inc.",
-      "marketCap": 67571232
+      "marketCap": 87809968
     },
-    "RGP": {
-      "name": "Resources Connection, Inc.",
-      "marketCap": 89876376
+    "OM": {
+      "name": "Outset Medical, Inc.",
+      "marketCap": 65487908
     },
-    "HFRO": {
-      "name": "Highland Floating Rate Opportun",
-      "marketCap": 292657984
+    "ADRX": {
+      "name": "ADARx Pharmaceuticals, Inc.",
+      "marketCap": 1655114496
     },
-    "NXDT": {
-      "name": "NexPoint Diversified Real Estat",
-      "marketCap": 170695328
+    "ETRA": {
+      "name": "Electra Therapeutics, Inc.",
+      "marketCap": 667331008
     },
-    "EOS": {
-      "name": "Eaton Vance Enhance Equity Inco",
-      "marketCap": 1017802752
+    "AOMR": {
+      "name": "Angel Oak Mortgage REIT, Inc.",
+      "marketCap": 133356480
     },
-    "RAIL": {
-      "name": "Freightcar America, Inc.",
-      "marketCap": 148232448
+    "EDN": {
+      "name": "Empresa Distribuidora Y Comerci",
+      "marketCap": 640824256
     },
-    "ASTE": {
-      "name": "Astec Industries, Inc.",
-      "marketCap": 855598528
+    "XRN": {
+      "name": "Chiron Real Estate Inc.",
+      "marketCap": 466617280
     },
-    "MESO": {
-      "name": "Mesoblast Limited",
-      "marketCap": 1492032512
+    "SILC": {
+      "name": "Silicom Ltd",
+      "marketCap": 183923552
     },
-    "BST": {
-      "name": "BlackRock Science and Technolog",
-      "marketCap": 1472476032
+    "DMRC": {
+      "name": "Digimarc Corporation",
+      "marketCap": 158099504
+    },
+    "FEAM": {
+      "name": "5E Advanced Materials, Inc.",
+      "marketCap": 99269744
+    },
+    "BLSM": {
+      "name": "BlossomHill Therapeutics, Inc.",
+      "marketCap": 528265184
+    },
+    "CCIF": {
+      "name": "Carlyle Credit Income Fund",
+      "marketCap": 30127484
+    },
+    "TSQ": {
+      "name": "Townsquare Media, Inc.",
+      "marketCap": 20973034
+    },
+    "SEER": {
+      "name": "Seer, Inc.",
+      "marketCap": 102420104
+    },
+    "YSG": {
+      "name": "Yatsen Holding Limited",
+      "marketCap": 194134528
+    },
+    "AARD": {
+      "name": "Aardvark Therapeutics, Inc.",
+      "marketCap": 24737138
+    },
+    "WWB": {
+      "name": "WINDWARD BIO GROUP AG",
+      "marketCap": 1668320256
+    },
+    "VVVV": {
+      "name": "vVARDIS Holding AG",
+      "marketCap": 962180480
+    },
+    "LYCA": {
+      "name": "Lycia Therapeutics, Inc.",
+      "marketCap": 1970944640
+    },
+    "IMOS": {
+      "name": "ChipMOS TECHNOLOGIES INC.",
+      "marketCap": 1555824000
+    },
+    "NXTC": {
+      "name": "NextCure, Inc.",
+      "marketCap": 32030266
+    },
+    "TRXB": {
+      "name": "TRex Bio, Inc.",
+      "marketCap": 342012096
+    },
+    "TEST": {
+      "name": "YieldMax TSLA Performance & Dis",
+      "marketCap": null
+    },
+    "GEG": {
+      "name": "Great Elm Group, Inc.",
+      "marketCap": 62005452
+    },
+    "FENG": {
+      "name": "Phoenix New Media Limited",
+      "marketCap": 15314940
+    },
+    "KF": {
+      "name": "Korea Fund, Inc. (The) New",
+      "marketCap": 220641952
+    },
+    "FORTY": {
+      "name": "Formula Systems (1985) Ltd.",
+      "marketCap": 1912232960
+    },
+    "MTR": {
+      "name": "Mesa Royalty Trust",
+      "marketCap": 4232585
+    },
+    "CORZW": {
+      "name": "Core Scientific, Inc.",
+      "marketCap": null
+    },
+    "CORZZ": {
+      "name": "Core Scientific, Inc. - Tranche",
+      "marketCap": null
     }
   }
 }
