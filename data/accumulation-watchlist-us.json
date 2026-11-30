@@ -1,25 +1,26 @@
 {
-  "generatedAt": "2026-11-30T13:00:37.219Z",
+  "generatedAt": "2026-11-30T22:43:16.495Z",
   "universe": "US",
-  "scanned": 469,
-  "count": 5,
+  "scanned": 351,
+  "count": 6,
   "strongCount": 0,
-  "watchCount": 5,
+  "watchCount": 6,
   "officialFewAccount": 0,
   "watchlist": [
     {
-      "ticker": "EROK",
-      "name": "EagleRock Land, LLC",
+      "ticker": "FORTY",
+      "name": "Formula Systems (1985) Ltd.",
       "tier": "watch",
-      "score": 28,
+      "score": 33,
       "coFire": 2,
       "lead": [
-        "거래량 추세 4.0× 상승(지속 매집)",
-        "거래량 9.3× 급증(가격 평탄)"
+        "거래량 추세 2.2× 상승(지속 매집)",
+        "흡수 매집봉 2개(대량거래·변동폭 억제)",
+        "아래꼬리 매집 4개(저가 매수받침)"
       ],
-      "runup20dPct": 7.8,
-      "runup5dPct": 8.3,
-      "medDollarVolUsd": 4501434,
+      "runup20dPct": 2.3,
+      "runup5dPct": 13.8,
+      "medDollarVolUsd": 22300,
       "smartAccum": false,
       "official": null
     },
@@ -34,58 +35,73 @@
         "종가 일중 상단 60%",
         "아래꼬리 매집 4개(저가 매수받침)"
       ],
-      "runup20dPct": 8.7,
-      "runup5dPct": 6.8,
-      "medDollarVolUsd": 16201282,
+      "runup20dPct": 3.4,
+      "runup5dPct": 4.3,
+      "medDollarVolUsd": 16289882,
       "smartAccum": false,
       "official": null
     },
     {
-      "ticker": "JBI",
-      "name": "Janus International Group, Inc.",
+      "ticker": "NIM",
+      "name": "Nuveen Select Maturities Munici",
       "tier": "watch",
       "score": 23,
       "coFire": 2,
       "lead": [
-        "거래량 추세 1.6× 상승",
-        "종가 일중 상단 60%",
-        "아래꼬리 매집 4개(저가 매수받침)"
+        "거래량 추세 2.3× 상승(지속 매집)",
+        "거래량 3.4× 급증(가격 평탄)"
       ],
-      "runup20dPct": -14,
-      "runup5dPct": 10.7,
-      "medDollarVolUsd": 9596412,
+      "runup20dPct": -6.6,
+      "runup5dPct": -1.4,
+      "medDollarVolUsd": 290157,
       "smartAccum": false,
       "official": null
     },
     {
-      "ticker": "TIGR",
-      "name": "UP Fintech Holding Limited",
+      "ticker": "NCV",
+      "name": "AllianzGI Convertible & Income ",
+      "tier": "watch",
+      "score": 23,
+      "coFire": 2,
+      "lead": [
+        "거래량 추세 2.3× 상승(지속 매집)",
+        "거래량 2.6× 급증(가격 평탄)"
+      ],
+      "runup20dPct": -8.9,
+      "runup5dPct": 2.9,
+      "medDollarVolUsd": 1113298,
+      "smartAccum": false,
+      "official": null
+    },
+    {
+      "ticker": "NCZ",
+      "name": "AllianzGI Convertible & Income ",
+      "tier": "watch",
+      "score": 23,
+      "coFire": 2,
+      "lead": [
+        "거래량 추세 2.3× 상승(지속 매집)",
+        "거래량 2.6× 급증(가격 평탄)"
+      ],
+      "runup20dPct": -10.1,
+      "runup5dPct": 3.8,
+      "medDollarVolUsd": 689877,
+      "smartAccum": false,
+      "official": null
+    },
+    {
+      "ticker": "FINV",
+      "name": "FinVolution Group",
       "tier": "watch",
       "score": 23,
       "coFire": 2,
       "lead": [
         "거래량 추세 2.4× 상승(지속 매집)",
-        "거래량 3.0× 급증(가격 평탄)"
+        "거래량 2.6× 급증(가격 평탄)"
       ],
-      "runup20dPct": 7.1,
-      "runup5dPct": 14.4,
-      "medDollarVolUsd": 8830094,
-      "smartAccum": false,
-      "official": null
-    },
-    {
-      "ticker": "KNOP",
-      "name": "KNOT Offshore Partners LP",
-      "tier": "watch",
-      "score": 23,
-      "coFire": 2,
-      "lead": [
-        "거래량 추세 2.6× 상승(지속 매집)",
-        "거래량 3.7× 급증(가격 평탄)"
-      ],
-      "runup20dPct": -8.8,
-      "runup5dPct": 12.8,
-      "medDollarVolUsd": 510984,
+      "runup20dPct": -2.1,
+      "runup5dPct": 11.7,
+      "medDollarVolUsd": 2601300,
       "smartAccum": false,
       "official": null
     }
