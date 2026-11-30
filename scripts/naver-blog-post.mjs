@@ -194,7 +194,9 @@ async function postOne(ctx, { key, title, html, md, tags, logNo: editNo = null, 
     if (DRY) { log(`${key}: 발행 직전까지 확인(--dry-run) — 카테고리 ${chosen}`); return {}; }
 
     await panel.locator('button[class*=confirm_btn]').first().click();
-    await page.waitForURL((u) => postedLogNo(u.href) != null, { timeout: 60000 });
+    // 11/30: 발행을 눌렀는데 글 주소로 안 넘어가고 60초가 지났다 — 무엇이 막았는지(확인 창·인증 등) 화면을 남기고 그대로 실패한다.
+    await page.waitForURL((u) => postedLogNo(u.href) != null, { timeout: 60000 })
+      .catch(async (e) => { await shot('publish-stuck'); log(`발행 뒤 주소: ${page.url().slice(0, 120)}`); throw e; });
     const logNo = postedLogNo(page.url());
     const url = `https://blog.naver.com/${blogId}/${logNo}`;
     // 되읽기: 글 화면(PostView)에 제목이 실제로 보여야 올라간 것으로 친다.
