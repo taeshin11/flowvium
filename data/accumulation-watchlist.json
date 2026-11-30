@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-11-30T07:20:25.325Z",
+  "generatedAt": "2026-11-30T22:20:23.782Z",
   "universe": "KOSDAQ",
   "scanned": 224,
-  "count": 3,
+  "count": 2,
   "strongCount": 0,
-  "watchCount": 3,
+  "watchCount": 2,
   "officialFewAccount": 0,
   "watchlist": [
     {
@@ -14,32 +14,14 @@
       "score": 41,
       "coFire": 2,
       "lead": [
-        "거래량 추세 2.4× 상승(지속 매집)",
-        "거래량 2.6× 급증(가격 평탄)",
+        "거래량 추세 2.5× 상승(지속 매집)",
+        "거래량 2.8× 급증(가격 평탄)",
         "아래꼬리 매집 3개(저가 매수받침)",
         "세력 매집(기관·외인 순매수)"
       ],
       "runup20dPct": -4.7,
       "runup5dPct": 7.6,
       "medDollarVolUsd": 2604504,
-      "smartAccum": true,
-      "official": null
-    },
-    {
-      "ticker": "048530.KQ",
-      "name": "인트론바이오",
-      "tier": "watch",
-      "score": 38,
-      "coFire": 2,
-      "lead": [
-        "변동성 수축(coiling) — 돌파 압축",
-        "종가 일중 상단 70%(강한 매수 흡수)",
-        "아래꼬리 매집 4개(저가 매수받침)",
-        "세력 매집(기관·외인 순매수)"
-      ],
-      "runup20dPct": -8.8,
-      "runup5dPct": 5.8,
-      "medDollarVolUsd": 146782,
       "smartAccum": true,
       "official": null
     },
