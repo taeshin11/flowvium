@@ -30,6 +30,7 @@ import { NAVER_CATEGORY as CATEGORY, naverHtml, tagsFor, pickFiles, postedLogNo 
 import { prepareCardImages } from './lib/blog-cards.mjs';
 import { pickBlogShort, relinkVideo } from './lib/blog-video.mjs';
 import { openDb } from './lib/db.mjs';
+import { chromeUA } from './lib/studio-ua.mjs';
 const shortsRows = () => openDb().prepare('SELECT video_id, topic, published_at FROM shorts_published WHERE retracted_at IS NULL ORDER BY published_at DESC LIMIT 200').all();
 
 const PROFILE = join(ROOT, 'secrets/naver-profile');
@@ -62,7 +63,8 @@ const todo = arg('file')
 if (!todo.length) { log('올릴 새 글이 없다'); process.exit(0); }
 
 mkdirSync(SHOTS, { recursive: true });
-const ctx = await chromium.launchPersistentContext(PROFILE, { headless: true, channel: 'chrome', viewport: { width: 1300, height: 1000 }, locale: 'ko-KR' });
+// 12/01: 로그인 때(보이는 크롬)와 같은 UA — 헤드리스 표시가 붙으면 다른 기기로 보일 수 있다(lib/studio-ua chromeUA).
+const ctx = await chromium.launchPersistentContext(PROFILE, { headless: true, channel: 'chrome', viewport: { width: 1300, height: 1000 }, locale: 'ko-KR', userAgent: chromeUA() });
 await ctx.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: 'https://blog.naver.com' });
 let failed = 0;
 try {
