@@ -1006,7 +1006,7 @@ Finnhub 무료 티어 연동, `/earnings` 페이지 신설. 블룸버그 EE 대�
 | # | 경로 | 목적 | 상태 | 소스 | 캐시 TTL |
 |---|------|------|------|------|----------|
 | E1 | `/api/fear-greed` | 공포탐욕지수 (11개국 + 9개 자산) | ✅ live | CNN + composite | Redis 4h |
-| E2 | `/api/capital-flows` | ETF 자금흐름 (ret1w/4w/13w) | ✅ live | Twelve Data → Yahoo v7 spark batch → Finnhub candle 3단계 폴백 | Redis 4h |
+| E2 | `/api/capital-flows` | ETF 자금흐름 (ret1w/4w/13w = 달력 7/28/91일, asOf·staleTickers) | ✅ live | Twelve Data → Yahoo v7 spark batch → Nasdaq historical → Finnhub candle 폴백 (2026-12-01 봉 날짜 보존) | Redis 10h |
 | E3 | `/api/macro-indicators` | 거시경제 지표 (CPI/PCE/NFP 등) | 💾 cached | Finnhub macro events | Redis 6h |
 | E4 | `/api/fedwatch` | CME FedWatch 금리 확률 | ✅ live | CME Group 파싱 | Redis 1h |
 | E5 | `/api/credit-balance` | 신용잔고 7개국 | 💾 cached | 정적+FRED 혼합 | Redis 12h |

@@ -4074,6 +4074,13 @@ function buildCtxSummary(ctx) {
       };
       flows += ` | Countries(최근 1w 순): 강세 ${sorted.slice(0, 3).map(fmtC).join(', ')} / 약세 ${sorted.slice(-2).map(fmtC).join(', ')}`;
     }
+    // 2026-12-01: 기준일을 붙인다 — Nasdaq 일봉 지연으로 11/25 종가 수익률이 12/1 리포트에 '1주'로 실렸다.
+    //   1w=7일·4w=28일·13w=91일(달력). 기준일이 늦은 종목은 따로 밝힌다.
+    if (flows && cap?.asOf) {
+      const md = (d) => `${+d.slice(5, 7)}/${+d.slice(8, 10)}`;
+      const late = Object.entries(cap.staleTickers ?? {}).map(([t, d]) => `${t} ${md(d)}`);
+      flows = `[ETF 수익률 기준: ${md(cap.asOf)} 미국 종가${late.length ? ` · 늦은 종목 ${late.join(', ')}` : ''}] ${flows}`;
+    }
   } catch { /* ignore */ }
 
   // Institutional: 13F + insider

@@ -1,6 +1,7 @@
 import { logger, loggedRedisSet} from '@/lib/logger';
 import { YAHOO_HEADERS } from '@/lib/yahoo-finance';
 import { logRotationSignals, getEffectiveThresholds } from '@/lib/signal-accuracy';
+import { calendarReturn, staleTickers } from '@/lib/period-return.mjs';
 /**
  * /api/capital-flows
  *
@@ -91,9 +92,23 @@ const COUNTRIES = [
 ];
 
 // ── Data fetchers ─────────────────────────────────────────────────────────────
+// 2026-12-01: 모든 원천이 종가와 함께 봉 날짜(YYYY-MM-DD)를 돌려준다 — 기간 수익률을 달력으로 재고
+// (휴장 주간 5봉 ≠ 1주) 원천이 늦은 날(Nasdaq 11/27 봉 지연)을 asOf·staleTickers 로 드러내기 위해.
+type Series = { closes: number[]; dates: string[] };
+const ymd = (ms: number) => new Date(ms).toISOString().slice(0, 10);
+/** 종가·시각 배열에서 null 을 같은 자리끼리 걸러 Series 로 */
+function zipSeries(closes: (number | null | undefined)[], stamps: (number | null | undefined)[], toDate: (s: number) => string): Series {
+  const out: Series = { closes: [], dates: [] };
+  for (let i = 0; i < closes.length; i++) {
+    const c = closes[i], s = stamps[i];
+    if (c == null || isNaN(c) || s == null) continue;
+    out.closes.push(c); out.dates.push(toDate(s));
+  }
+  return out;
+}
 
 // ── Source 0: Nasdaq public historical API (no auth, works from Vercel) ──────
-async function fetchPricesNasdaq(ticker: string): Promise<number[]> {
+async function fetchPricesNasdaq(ticker: string): Promise<Series> {
   const to = new Date().toISOString().slice(0, 10);
   const fromDate = new Date(Date.now() - 180 * 86400 * 1000).toISOString().slice(0, 10);
   // DESC+reverse: get most-recent 120 rows, then chronological order
@@ -106,30 +121,38 @@ async function fetchPricesNasdaq(ticker: string): Promise<number[]> {
   });
   if (!res.ok) throw new Error(`Nasdaq HTTP ${res.status}`);
   const data = await res.json();
-  const rows = (data?.data?.tradesTable?.rows ?? []) as Array<{ close: string }>;
-  const closes = rows
-    .map(r => parseFloat((r.close ?? '').replace(',', '')))
-    .filter(v => !isNaN(v) && v > 0)
-    .reverse(); // DESC → ASC (oldest first) so pctReturn indexes work correctly
-  if (closes.length < 20) throw new Error(`Nasdaq: insufficient data (${closes.length} rows)`);
-  return closes;
+  const rows = (data?.data?.tradesTable?.rows ?? []) as Array<{ close: string; date: string }>;
+  const out: Series = { closes: [], dates: [] };
+  for (const r of [...rows].reverse()) { // DESC → ASC (oldest first) so pctReturn indexes work correctly
+    const v = parseFloat((r.close ?? '').replace(/[$,]/g, ''));
+    const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(r.date ?? '');
+    if (isNaN(v) || v <= 0 || !m) continue;
+    out.closes.push(v); out.dates.push(`${m[3]}-${m[1]}-${m[2]}`);
+  }
+  if (out.closes.length < 20) throw new Error(`Nasdaq: insufficient data (${out.closes.length} rows)`);
+  return out;
 }
 
 // ── Source 1: Twelve Data (real-time, 800 calls/day free) ─────────────────────
-async function fetchPricesTwelve(ticker: string, apiKey: string): Promise<number[]> {
+async function fetchPricesTwelve(ticker: string, apiKey: string): Promise<Series> {
   const url = `https://api.twelvedata.com/time_series?symbol=${ticker}&interval=1day&outputsize=120&apikey=${apiKey}`;
   const res = await fetch(url, { signal: AbortSignal.timeout(5000), cache: 'no-store' }); // 5s: reduce cold-start waste when Twelve is slow
   if (!res.ok) throw new Error(`Twelve HTTP ${res.status}`);
   const data = await res.json();
   if (data.status === 'error') throw new Error(data.message);
-  const values: Array<{ close: string }> = data?.values ?? [];
-  const prices = values.reverse().map((v) => parseFloat(v.close)).filter((v) => !isNaN(v));
-  if (prices.length < 20) throw new Error('Twelve: insufficient data');
-  return prices;
+  const values: Array<{ close: string; datetime: string }> = data?.values ?? [];
+  const out: Series = { closes: [], dates: [] };
+  for (const v of [...values].reverse()) {
+    const c = parseFloat(v.close);
+    if (isNaN(c) || !/^\d{4}-\d{2}-\d{2}/.test(v.datetime ?? '')) continue;
+    out.closes.push(c); out.dates.push(v.datetime.slice(0, 10));
+  }
+  if (out.closes.length < 20) throw new Error('Twelve: insufficient data');
+  return out;
 }
 
 // ── Source 2b: Finnhub candle (free 60rpm, FINNHUB_KEY required) ─────────────
-async function fetchPricesFinnhub(ticker: string, finnhubKey: string): Promise<number[]> {
+async function fetchPricesFinnhub(ticker: string, finnhubKey: string): Promise<Series> {
   const to = Math.floor(Date.now() / 1000);
   const from = to - 130 * 86400; // 130 calendar days → ~90 trading days
   const url = `https://finnhub.io/api/v1/stock/candle?symbol=${encodeURIComponent(ticker)}&resolution=D&from=${from}&to=${to}&token=${finnhubKey}`;
@@ -137,13 +160,13 @@ async function fetchPricesFinnhub(ticker: string, finnhubKey: string): Promise<n
   if (!res.ok) throw new Error(`Finnhub HTTP ${res.status}`);
   const data = await res.json();
   if (data.s !== 'ok') throw new Error(`Finnhub status: ${data.s}`);
-  const closes: number[] = data.c ?? [];
-  if (closes.length < 20) throw new Error('Finnhub: insufficient data');
-  return closes;
+  const out = zipSeries(data.c ?? [], data.t ?? [], (t) => ymd(t * 1000));
+  if (out.closes.length < 20) throw new Error('Finnhub: insufficient data');
+  return out;
 }
 
 // ── Source 3: Yahoo Finance (15-min delay, no key, primary fallback) ──────────
-async function fetchPricesYahoo(ticker: string): Promise<number[]> {
+async function fetchPricesYahoo(ticker: string): Promise<Series> {
   const url = `https://query1.finance.yahoo.com/v8/finance/chart/${ticker}?interval=1d&range=120d`;
   const res = await fetch(url, {
     headers: YAHOO_HEADERS,
@@ -152,15 +175,15 @@ async function fetchPricesYahoo(ticker: string): Promise<number[]> {
   });
   if (!res.ok) throw new Error(`Yahoo HTTP ${res.status}`);
   const data = await res.json();
-  const closes: number[] = data?.chart?.result?.[0]?.indicators?.quote?.[0]?.close ?? [];
-  const prices = closes.filter((v) => v != null && !isNaN(v));
-  if (prices.length < 20) throw new Error('Yahoo: insufficient data');
-  return prices;
+  const r0 = data?.chart?.result?.[0];
+  const out = zipSeries(r0?.indicators?.quote?.[0]?.close ?? [], r0?.timestamp ?? [], (t) => ymd(t * 1000));
+  if (out.closes.length < 20) throw new Error('Yahoo: insufficient data');
+  return out;
 }
 
 // ── Source 2b: Yahoo Finance spark batch (up to 20 symbols per request) ──────
 // Returns a map of ticker → closes[]. Missing/failed tickers are omitted.
-async function fetchPricesBatchYahoo(tickers: string[]): Promise<Record<string, number[]>> {
+async function fetchPricesBatchYahoo(tickers: string[]): Promise<Record<string, Series>> {
   if (tickers.length === 0) return {};
   const url = `https://query1.finance.yahoo.com/v7/finance/spark?symbols=${tickers.join(',')}&range=6mo&interval=1d`;
   const res = await fetch(url, {
@@ -170,28 +193,15 @@ async function fetchPricesBatchYahoo(tickers: string[]): Promise<Record<string, 
   });
   if (!res.ok) throw new Error(`Yahoo spark HTTP ${res.status}`);
   const data = await res.json();
-  const results: Array<{ symbol: string; response?: Array<{ indicators?: { quote?: Array<{ close?: (number | null)[] }> } }> }>
+  const results: Array<{ symbol: string; response?: Array<{ timestamp?: number[]; indicators?: { quote?: Array<{ close?: (number | null)[] }> } }> }>
     = data?.spark?.result ?? [];
-  const out: Record<string, number[]> = {};
+  const out: Record<string, Series> = {};
   for (const r of results) {
-    const closes = r.response?.[0]?.indicators?.quote?.[0]?.close ?? [];
-    const prices = closes.filter((v): v is number => v != null && !isNaN(v));
-    if (prices.length >= 20) out[r.symbol] = prices;
+    const r0 = r.response?.[0];
+    const series = zipSeries(r0?.indicators?.quote?.[0]?.close ?? [], r0?.timestamp ?? [], (t) => ymd(t * 1000));
+    if (series.closes.length >= 20) out[r.symbol] = series;
   }
   return out;
-}
-
-// ── Cascade: Twelve → Yahoo (individual) ─────────────────────────────────────
-async function fetchPrices(ticker: string, twelveKey: string | null): Promise<{ prices: number[]; source: string }> {
-  if (twelveKey) {
-    try { return { prices: await fetchPricesTwelve(ticker, twelveKey), source: 'twelve' }; }
-    catch (e) { logger.warn('capital-flows', 'twelve_failed', { ticker, error: e }); }
-  }
-  try { return { prices: await fetchPricesYahoo(ticker), source: 'yahoo' }; }
-  catch (e) {
-    logger.error('capital-flows', 'all_sources_failed', { ticker, error: e });
-    return { prices: [], source: 'failed' };
-  }
 }
 
 // ── Batch fetch: split tickers into ≤20 chunks, fetch in parallel ─────────────
@@ -199,8 +209,10 @@ async function fetchAllPrices(
   allTickers: string[],
   twelveKey: string | null,
   finnhubKey: string | null,
-): Promise<{ priceMap: Record<string, number[]>; sourceCount: Record<string, number> }> {
+): Promise<{ priceMap: Record<string, number[]>; dateMap: Record<string, string[]>; sourceCount: Record<string, number> }> {
   const priceMap: Record<string, number[]> = {};
+  const dateMap: Record<string, string[]> = {};
+  const put = (t: string, s: Series) => { priceMap[t] = s.closes; dateMap[t] = s.dates; };
   const sourceCount: Record<string, number> = {};
 
   if (twelveKey) {
@@ -208,7 +220,7 @@ async function fetchAllPrices(
     await Promise.all(
       allTickers.map(async (ticker) => {
         try {
-          priceMap[ticker] = await fetchPricesTwelve(ticker, twelveKey);
+          put(ticker, await fetchPricesTwelve(ticker, twelveKey));
           sourceCount['twelve'] = (sourceCount['twelve'] ?? 0) + 1;
         } catch (e) {
           logger.warn('capital-flows', 'twelve_failed', { ticker, error: e });
@@ -222,17 +234,17 @@ async function fetchAllPrices(
       // Twelve Data mostly succeeded — fill missing slots with individual Yahoo
       const failed = allTickers.filter(t => !(priceMap[t]?.length > 0));
       await Promise.all(failed.map(async t => {
-        try { priceMap[t] = await fetchPricesYahoo(t); sourceCount['yahoo'] = (sourceCount['yahoo'] ?? 0) + 1; }
+        try { put(t, await fetchPricesYahoo(t)); sourceCount['yahoo'] = (sourceCount['yahoo'] ?? 0) + 1; }
         catch { priceMap[t] = []; sourceCount['failed'] = (sourceCount['failed'] ?? 0) + 1; }
       }));
-      return { priceMap, sourceCount };
+      return { priceMap, dateMap, sourceCount };
     }
 
     // Twelve Data mostly failed (rate-limit / key exhausted) — fall through to Yahoo batch.
     // 41 concurrent individual Yahoo calls would trigger rate-block; batch is safer.
     logger.warn('capital-flows', 'twelve_mass_failure_batch_fallback', { success: twelveSuccess, total: allTickers.length });
     // Reset priceMap for Yahoo batch re-population
-    for (const t of allTickers) delete priceMap[t];
+    for (const t of allTickers) { delete priceMap[t]; delete dateMap[t]; }
     sourceCount['twelve'] = 0;
   }
 
@@ -255,7 +267,7 @@ async function fetchAllPrices(
       const batchTickers = batches[i];
       for (const ticker of batchTickers) {
         if (r.value[ticker]) {
-          priceMap[ticker] = r.value[ticker];
+          put(ticker, r.value[ticker]);
           sourceCount['yahoo'] = (sourceCount['yahoo'] ?? 0) + 1;
         } else {
           failed.push(ticker);
@@ -283,7 +295,7 @@ async function fetchAllPrices(
       );
       for (const r of settled) {
         if (r.status === 'fulfilled' && r.value) {
-          priceMap[r.value.ticker] = r.value.prices;
+          put(r.value.ticker, r.value.prices);
           sourceCount['nasdaq'] = (sourceCount['nasdaq'] ?? 0) + 1;
         }
       }
@@ -303,7 +315,7 @@ async function fetchAllPrices(
     logger.warn('capital-flows', 'yahoo_batch_failed_finnhub_fallback', { failed: stillFailed.length });
     await Promise.all(stillFailed.map(async (ticker) => {
       try {
-        priceMap[ticker] = await fetchPricesFinnhub(ticker, finnhubKey);
+        put(ticker, await fetchPricesFinnhub(ticker, finnhubKey));
         sourceCount['finnhub'] = (sourceCount['finnhub'] ?? 0) + 1;
       } catch {
         priceMap[ticker] = [];
@@ -317,7 +329,7 @@ async function fetchAllPrices(
     }
   }
 
-  return { priceMap, sourceCount };
+  return { priceMap, dateMap, sourceCount };
 }
 
 // ── Analytics ─────────────────────────────────────────────────────────────────
@@ -524,7 +536,15 @@ export async function GET(req: Request) {
     ...SECTORS.map((s) => s.ticker),
   ]));
 
-  const { priceMap, sourceCount } = await fetchAllPrices(allTickers, twelveKey, finnhubKey);
+  const { priceMap, dateMap, sourceCount } = await fetchAllPrices(allTickers, twelveKey, finnhubKey);
+  // 기간 수익률: 봉 날짜가 있으면 달력(1주=7일·4주=28일·13주=91일), 없을 때만 봉 개수.
+  const periodRet = (t: string, calDays: number, bars: number): number | null => {
+    const p = priceMap[t] ?? [], d = dateMap[t] ?? [];
+    return d.length && d.length === p.length ? calendarReturn(p, d, calDays) : pctReturn(p, bars);
+  };
+  const rets = (t: string) => ({ ret1w: periodRet(t, 7, 5), ret4w: periodRet(t, 28, 20), ret13w: periodRet(t, 91, 65) });
+  const freshness = staleTickers(dateMap);
+  if (Object.keys(freshness.stale).length) logger.warn('capital-flows', 'stale_bars', { asOf: freshness.asOf, stale: freshness.stale });
 
   // Describe which sources actually provided data
   const sourceSummary = Object.entries(sourceCount)
@@ -542,9 +562,7 @@ export async function GET(req: Request) {
       flag: asset.flag,
       group: asset.group,
       ticker: asset.ticker,
-      ret1w:  pctReturn(prices, 5),
-      ret4w:  pctReturn(prices, 20),
-      ret13w: pctReturn(prices, 65),
+      ...rets(asset.ticker),
       sparkline,
     };
   }).filter((r) => r.ret4w != null || r.ret13w != null);
@@ -554,8 +572,6 @@ export async function GET(req: Request) {
 
   const flow = detectRotation(results, priceMap, thresholds);
 
-  const gldPrices = priceMap['GLD'] ?? [];
-  const uupPrices = priceMap['UUP'] ?? [];
 
   function goldSignal(g: number | null, d: number | null): string {
     if (g == null || d == null) return 'mixed';
@@ -564,27 +580,24 @@ export async function GET(req: Request) {
 
   const goldVsDollar = {
     // 1w
-    goldRet1w:  pctReturn(gldPrices, 5),
-    dollarRet1w: pctReturn(uupPrices, 5),
-    signal1w: goldSignal(pctReturn(gldPrices, 5), pctReturn(uupPrices, 5)),
+    goldRet1w:  periodRet('GLD', 7, 5),
+    dollarRet1w: periodRet('UUP', 7, 5),
+    signal1w: goldSignal(periodRet('GLD', 7, 5), periodRet('UUP', 7, 5)),
     // 4w
-    goldRet4w:  pctReturn(gldPrices, 20),
-    dollarRet4w: pctReturn(uupPrices, 20),
-    signal4w: goldSignal(pctReturn(gldPrices, 20), pctReturn(uupPrices, 20)),
+    goldRet4w:  periodRet('GLD', 28, 20),
+    dollarRet4w: periodRet('UUP', 28, 20),
+    signal4w: goldSignal(periodRet('GLD', 28, 20), periodRet('UUP', 28, 20)),
     // 13w
-    goldRet13w:  pctReturn(gldPrices, 65),
-    dollarRet13w: pctReturn(uupPrices, 65),
-    signal13w: goldSignal(pctReturn(gldPrices, 65), pctReturn(uupPrices, 65)),
+    goldRet13w:  periodRet('GLD', 91, 65),
+    dollarRet13w: periodRet('UUP', 91, 65),
+    signal13w: goldSignal(periodRet('GLD', 91, 65), periodRet('UUP', 91, 65)),
   };
 
   // ── Country flows ─────────────────────────────────────────────────────────
   const countryResults = COUNTRIES.map((c) => {
-    const prices = priceMap[c.ticker] ?? [];
     return {
       id: c.id, label: c.label, flag: c.flag, ticker: c.ticker,
-      ret1w:  pctReturn(prices, 5),
-      ret4w:  pctReturn(prices, 20),
-      ret13w: pctReturn(prices, 65),
+      ...rets(c.ticker),
     };
   }).filter((r) => r.ret4w != null || r.ret13w != null);
 
@@ -621,23 +634,17 @@ export async function GET(req: Request) {
 
   // ── Smart Beta factor performance ─────────────────────────────────────────
   const factorPerformance = FACTORS.map(f => {
-    const prices = priceMap[f.ticker] ?? [];
     return {
       id: f.id, label: f.label, flag: f.flag, ticker: f.ticker, desc: f.desc,
-      ret1w:  pctReturn(prices, 5),
-      ret4w:  pctReturn(prices, 20),
-      ret13w: pctReturn(prices, 65),
+      ...rets(f.ticker),
     };
   }).filter(f => f.ret4w != null || f.ret13w != null);
 
   // ── US Sector performance ─────────────────────────────────────────────────
   const sectorPerformance = SECTORS.map(s => {
-    const prices = priceMap[s.ticker] ?? [];
     return {
       id: s.id, label: s.label, flag: s.flag, ticker: s.ticker,
-      ret1w:  pctReturn(prices, 5),
-      ret4w:  pctReturn(prices, 20),
-      ret13w: pctReturn(prices, 65),
+      ...rets(s.ticker),
     };
   }).filter(s => s.ret4w != null || s.ret13w != null);
 
@@ -647,6 +654,10 @@ export async function GET(req: Request) {
     // top-level source: 한 자산이라도 fetch 됐으면 'live', 모두 실패면 'stale'(stale fallback) 또는 'empty'
     source: results.length > 0 ? 'live' : (staleResult ? 'stale' : 'empty'),
     assetCount: results.length,
+    // 2026-12-01: 가격 기준일(가장 최근 봉)과 그보다 늦은 종목 — 원천 지연을 숨기지 않는다
+    asOf: freshness.asOf,
+    staleTickers: freshness.stale,
+    periodBasis: 'calendar' as const,
     updatedAt: new Date().toISOString(),
   };
 
