@@ -1,49 +1,15 @@
 {
-  "generatedAt": "2026-12-01T13:00:28.125Z",
+  "generatedAt": "2026-12-01T22:43:13.300Z",
   "universe": "US",
   "scanned": 351,
-  "count": 7,
+  "count": 5,
   "strongCount": 0,
-  "watchCount": 7,
+  "watchCount": 5,
   "officialFewAccount": 0,
   "watchlist": [
     {
-      "ticker": "FORTY",
-      "name": "Formula Systems (1985) Ltd.",
-      "tier": "watch",
-      "score": 33,
-      "coFire": 2,
-      "lead": [
-        "거래량 추세 2.3× 상승(지속 매집)",
-        "흡수 매집봉 2개(대량거래·변동폭 억제)",
-        "아래꼬리 매집 4개(저가 매수받침)"
-      ],
-      "runup20dPct": 2.3,
-      "runup5dPct": 13.8,
-      "medDollarVolUsd": 22300,
-      "smartAccum": false,
-      "official": null
-    },
-    {
-      "ticker": "WGO",
-      "name": "Winnebago Industries, Inc.",
-      "tier": "watch",
-      "score": 24,
-      "coFire": 2,
-      "lead": [
-        "변동성 수축(coiling) — 돌파 압축",
-        "종가 일중 상단 60%",
-        "아래꼬리 매집 4개(저가 매수받침)"
-      ],
-      "runup20dPct": 3.4,
-      "runup5dPct": 4.3,
-      "medDollarVolUsd": 16289882,
-      "smartAccum": false,
-      "official": null
-    },
-    {
-      "ticker": "SBI",
-      "name": "Western Asset Intermediate Muni",
+      "ticker": "CASK",
+      "name": "Sempreon, Inc.",
       "tier": "watch",
       "score": 24,
       "coFire": 2,
@@ -52,9 +18,9 @@
         "종가 일중 상단 60%",
         "아래꼬리 매집 3개(저가 매수받침)"
       ],
-      "runup20dPct": -1.8,
-      "runup5dPct": 1.6,
-      "medDollarVolUsd": 505121,
+      "runup20dPct": -0.6,
+      "runup5dPct": 0.8,
+      "medDollarVolUsd": 3562272,
       "smartAccum": false,
       "official": null
     },
@@ -65,44 +31,29 @@
       "score": 23,
       "coFire": 2,
       "lead": [
-        "거래량 추세 2.3× 상승(지속 매집)",
-        "거래량 3.4× 급증(가격 평탄)"
+        "거래량 추세 2.7× 상승(지속 매집)",
+        "거래량 3.9× 급증(가격 평탄)"
       ],
-      "runup20dPct": -6.6,
-      "runup5dPct": -1.4,
-      "medDollarVolUsd": 290157,
+      "runup20dPct": -6.2,
+      "runup5dPct": -1.8,
+      "medDollarVolUsd": 291264,
       "smartAccum": false,
       "official": null
     },
     {
-      "ticker": "NCV",
-      "name": "AllianzGI Convertible & Income ",
+      "ticker": "MAGN",
+      "name": "Magnera Corporation",
       "tier": "watch",
       "score": 23,
       "coFire": 2,
       "lead": [
-        "거래량 추세 2.3× 상승(지속 매집)",
-        "거래량 2.6× 급증(가격 평탄)"
+        "거래량 추세 1.5× 상승",
+        "종가 일중 상단 60%",
+        "아래꼬리 매집 3개(저가 매수받침)"
       ],
-      "runup20dPct": -8.9,
-      "runup5dPct": 2.9,
-      "medDollarVolUsd": 1113298,
-      "smartAccum": false,
-      "official": null
-    },
-    {
-      "ticker": "NCZ",
-      "name": "AllianzGI Convertible & Income ",
-      "tier": "watch",
-      "score": 23,
-      "coFire": 2,
-      "lead": [
-        "거래량 추세 2.3× 상승(지속 매집)",
-        "거래량 2.6× 급증(가격 평탄)"
-      ],
-      "runup20dPct": -10.1,
-      "runup5dPct": 3.8,
-      "medDollarVolUsd": 689877,
+      "runup20dPct": 11.9,
+      "runup5dPct": -1,
+      "medDollarVolUsd": 4340430,
       "smartAccum": false,
       "official": null
     },
@@ -113,12 +64,28 @@
       "score": 23,
       "coFire": 2,
       "lead": [
-        "거래량 추세 2.4× 상승(지속 매집)",
+        "거래량 추세 2.3× 상승(지속 매집)",
         "거래량 2.6× 급증(가격 평탄)"
       ],
-      "runup20dPct": -2.1,
-      "runup5dPct": 11.7,
-      "medDollarVolUsd": 2601300,
+      "runup20dPct": -4.8,
+      "runup5dPct": 12,
+      "medDollarVolUsd": 2585771,
+      "smartAccum": false,
+      "official": null
+    },
+    {
+      "ticker": "GEG",
+      "name": "Great Elm Group, Inc.",
+      "tier": "watch",
+      "score": 23,
+      "coFire": 2,
+      "lead": [
+        "거래량 추세 3.5× 상승(지속 매집)",
+        "거래량 2.5× 급증(가격 평탄)"
+      ],
+      "runup20dPct": -14.2,
+      "runup5dPct": -9.6,
+      "medDollarVolUsd": 10212,
       "smartAccum": false,
       "official": null
     }
