@@ -1,59 +1,59 @@
 {
-  "generatedAt": "2026-12-02T13:00:27.883Z",
+  "generatedAt": "2026-12-02T22:43:33.222Z",
   "universe": "US",
   "scanned": 351,
   "count": 5,
-  "strongCount": 0,
-  "watchCount": 5,
+  "strongCount": 1,
+  "watchCount": 4,
   "officialFewAccount": 0,
   "watchlist": [
     {
-      "ticker": "CASK",
-      "name": "Sempreon, Inc.",
-      "tier": "watch",
-      "score": 24,
-      "coFire": 2,
+      "ticker": "NIM",
+      "name": "Nuveen Select Maturities Munici",
+      "tier": "strong",
+      "score": 33,
+      "coFire": 3,
       "lead": [
-        "변동성 수축(coiling) — 돌파 압축",
-        "종가 일중 상단 60%",
-        "아래꼬리 매집 3개(저가 매수받침)"
+        "거래량 추세 2.5× 상승(지속 매집)",
+        "거래량 3.5× 급증(가격 평탄)",
+        "변동성 수축(coiling) — 돌파 압축"
       ],
-      "runup20dPct": -0.6,
-      "runup5dPct": 0.8,
-      "medDollarVolUsd": 3562272,
+      "runup20dPct": -5.9,
+      "runup5dPct": -0.3,
+      "medDollarVolUsd": 299052,
       "smartAccum": false,
       "official": null
     },
     {
-      "ticker": "NIM",
-      "name": "Nuveen Select Maturities Munici",
+      "ticker": "DDL",
+      "name": "Dingdong (Cayman) Limited",
       "tier": "watch",
       "score": 23,
       "coFire": 2,
       "lead": [
-        "거래량 추세 2.7× 상승(지속 매집)",
-        "거래량 3.9× 급증(가격 평탄)"
+        "거래량 추세 2.5× 상승(지속 매집)",
+        "거래량 3.5× 급증(가격 평탄)"
       ],
-      "runup20dPct": -6.2,
+      "runup20dPct": -12.3,
       "runup5dPct": -1.8,
-      "medDollarVolUsd": 291264,
+      "medDollarVolUsd": 486486,
       "smartAccum": false,
       "official": null
     },
     {
-      "ticker": "MAGN",
-      "name": "Magnera Corporation",
+      "ticker": "CII",
+      "name": "BlackRock Enhanced Large Cap Co",
       "tier": "watch",
       "score": 23,
       "coFire": 2,
       "lead": [
         "거래량 추세 1.5× 상승",
         "종가 일중 상단 60%",
-        "아래꼬리 매집 3개(저가 매수받침)"
+        "아래꼬리 매집 4개(저가 매수받침)"
       ],
-      "runup20dPct": 11.9,
-      "runup5dPct": -1,
-      "medDollarVolUsd": 4340430,
+      "runup20dPct": -0.7,
+      "runup5dPct": 5.9,
+      "medDollarVolUsd": 1656578,
       "smartAccum": false,
       "official": null
     },
@@ -64,12 +64,12 @@
       "score": 23,
       "coFire": 2,
       "lead": [
-        "거래량 추세 2.3× 상승(지속 매집)",
-        "거래량 2.6× 급증(가격 평탄)"
+        "거래량 추세 2.2× 상승(지속 매집)",
+        "거래량 2.7× 급증(가격 평탄)"
       ],
-      "runup20dPct": -4.8,
-      "runup5dPct": 12,
-      "medDollarVolUsd": 2585771,
+      "runup20dPct": -12.1,
+      "runup5dPct": 2.8,
+      "medDollarVolUsd": 2443305,
       "smartAccum": false,
       "official": null
     },
@@ -80,11 +80,11 @@
       "score": 23,
       "coFire": 2,
       "lead": [
-        "거래량 추세 3.5× 상승(지속 매집)",
-        "거래량 2.5× 급증(가격 평탄)"
+        "거래량 추세 4.4× 상승(지속 매집)",
+        "거래량 3.1× 급증(가격 평탄)"
       ],
-      "runup20dPct": -14.2,
-      "runup5dPct": -9.6,
+      "runup20dPct": -10.7,
+      "runup5dPct": -6.3,
       "medDollarVolUsd": 10212,
       "smartAccum": false,
       "official": null
