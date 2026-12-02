@@ -1,10 +1,29 @@
 {
-  "generatedAt": "2026-12-01T22:20:22.810Z",
+  "generatedAt": "2026-12-02T07:20:23.780Z",
   "universe": "KOSDAQ",
   "scanned": 224,
-  "count": 0,
+  "count": 1,
   "strongCount": 0,
-  "watchCount": 0,
+  "watchCount": 1,
   "officialFewAccount": 0,
-  "watchlist": []
+  "watchlist": [
+    {
+      "ticker": "027830.KQ",
+      "name": "대성창투",
+      "tier": "watch",
+      "score": 40,
+      "coFire": 2,
+      "lead": [
+        "거래량 추세 2.2× 상승(지속 매집)",
+        "종가 일중 상단 60%",
+        "아래꼬리 매집 3개(저가 매수받침)",
+        "세력 매집(기관·외인 순매수)"
+      ],
+      "runup20dPct": -10.1,
+      "runup5dPct": 8.4,
+      "medDollarVolUsd": 35499,
+      "smartAccum": true,
+      "official": null
+    }
+  ]
 }
