@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-03T13:00:28.603Z",
+  "generatedAt": "2026-12-03T22:43:19.934Z",
   "universe": "US",
   "scanned": 351,
   "count": 5,
@@ -8,34 +8,70 @@
   "officialFewAccount": 0,
   "watchlist": [
     {
-      "ticker": "NIM",
-      "name": "Nuveen Select Maturities Munici",
+      "ticker": "DDL",
+      "name": "Dingdong (Cayman) Limited",
       "tier": "watch",
-      "score": 23,
+      "score": 31,
       "coFire": 2,
       "lead": [
         "거래량 추세 2.5× 상승(지속 매집)",
-        "거래량 3.5× 급증(가격 평탄)"
+        "거래량 3.4× 급증(가격 평탄)",
+        "아래꼬리 매집 3개(저가 매수받침)"
       ],
-      "runup20dPct": -5.9,
-      "runup5dPct": -0.3,
-      "medDollarVolUsd": 299052,
+      "runup20dPct": -13.8,
+      "runup5dPct": 0,
+      "medDollarVolUsd": 493950,
       "smartAccum": false,
       "official": null
     },
     {
-      "ticker": "DDL",
-      "name": "Dingdong (Cayman) Limited",
+      "ticker": "EMBC",
+      "name": "Embecta Corp.",
       "tier": "watch",
-      "score": 23,
+      "score": 30,
       "coFire": 2,
       "lead": [
-        "거래량 추세 2.5× 상승(지속 매집)",
-        "거래량 3.5× 급증(가격 평탄)"
+        "거래량 추세 2.1× 상승(지속 매집)",
+        "종가 일중 상단 60%",
+        "아래꼬리 매집 4개(저가 매수받침)"
       ],
-      "runup20dPct": -12.3,
-      "runup5dPct": -1.8,
-      "medDollarVolUsd": 486486,
+      "runup20dPct": 10.7,
+      "runup5dPct": -8.8,
+      "medDollarVolUsd": 5203558,
+      "smartAccum": false,
+      "official": null
+    },
+    {
+      "ticker": "PERI",
+      "name": "Perion Network Ltd",
+      "tier": "watch",
+      "score": 24,
+      "coFire": 2,
+      "lead": [
+        "변동성 수축(coiling) — 돌파 압축",
+        "종가 일중 상단 60%",
+        "아래꼬리 매집 5개(저가 매수받침)"
+      ],
+      "runup20dPct": -1.9,
+      "runup5dPct": -0.3,
+      "medDollarVolUsd": 2856330,
+      "smartAccum": false,
+      "official": null
+    },
+    {
+      "ticker": "RGR",
+      "name": "Sturm, Ruger & Company, Inc.",
+      "tier": "watch",
+      "score": 24,
+      "coFire": 2,
+      "lead": [
+        "변동성 수축(coiling) — 돌파 압축",
+        "종가 일중 상단 60%",
+        "아래꼬리 매집 5개(저가 매수받침)"
+      ],
+      "runup20dPct": 5.3,
+      "runup5dPct": 3.9,
+      "medDollarVolUsd": 12658761,
       "smartAccum": false,
       "official": null
     },
@@ -46,45 +82,13 @@
       "score": 23,
       "coFire": 2,
       "lead": [
-        "거래량 추세 1.5× 상승",
+        "거래량 추세 1.6× 상승",
         "종가 일중 상단 60%",
         "아래꼬리 매집 4개(저가 매수받침)"
       ],
-      "runup20dPct": -0.7,
-      "runup5dPct": 5.9,
+      "runup20dPct": -2.3,
+      "runup5dPct": 4.3,
       "medDollarVolUsd": 1656578,
-      "smartAccum": false,
-      "official": null
-    },
-    {
-      "ticker": "FINV",
-      "name": "FinVolution Group",
-      "tier": "watch",
-      "score": 23,
-      "coFire": 2,
-      "lead": [
-        "거래량 추세 2.2× 상승(지속 매집)",
-        "거래량 2.7× 급증(가격 평탄)"
-      ],
-      "runup20dPct": -12.1,
-      "runup5dPct": 2.8,
-      "medDollarVolUsd": 2443305,
-      "smartAccum": false,
-      "official": null
-    },
-    {
-      "ticker": "GEG",
-      "name": "Great Elm Group, Inc.",
-      "tier": "watch",
-      "score": 23,
-      "coFire": 2,
-      "lead": [
-        "거래량 추세 4.4× 상승(지속 매집)",
-        "거래량 3.1× 급증(가격 평탄)"
-      ],
-      "runup20dPct": -10.7,
-      "runup5dPct": -6.3,
-      "medDollarVolUsd": 10212,
       "smartAccum": false,
       "official": null
     }
