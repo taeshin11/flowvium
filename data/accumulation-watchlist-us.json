@@ -1,22 +1,21 @@
 {
-  "generatedAt": "2026-12-02T22:43:33.222Z",
+  "generatedAt": "2026-12-03T13:00:28.603Z",
   "universe": "US",
   "scanned": 351,
   "count": 5,
-  "strongCount": 1,
-  "watchCount": 4,
+  "strongCount": 0,
+  "watchCount": 5,
   "officialFewAccount": 0,
   "watchlist": [
     {
       "ticker": "NIM",
       "name": "Nuveen Select Maturities Munici",
-      "tier": "strong",
-      "score": 33,
-      "coFire": 3,
+      "tier": "watch",
+      "score": 23,
+      "coFire": 2,
       "lead": [
         "거래량 추세 2.5× 상승(지속 매집)",
-        "거래량 3.5× 급증(가격 평탄)",
-        "변동성 수축(coiling) — 돌파 압축"
+        "거래량 3.5× 급증(가격 평탄)"
       ],
       "runup20dPct": -5.9,
       "runup5dPct": -0.3,
