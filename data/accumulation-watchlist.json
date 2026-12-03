@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-12-03T07:20:25.726Z",
+  "generatedAt": "2026-12-03T22:20:24.557Z",
   "universe": "KOSDAQ",
   "scanned": 224,
-  "count": 1,
+  "count": 3,
   "strongCount": 1,
-  "watchCount": 0,
+  "watchCount": 2,
   "officialFewAccount": 0,
   "watchlist": [
     {
@@ -22,6 +22,42 @@
       "runup20dPct": -7.8,
       "runup5dPct": 14.7,
       "medDollarVolUsd": 35956,
+      "smartAccum": true,
+      "official": null
+    },
+    {
+      "ticker": "039200.KQ",
+      "name": "오스코텍",
+      "tier": "watch",
+      "score": 34,
+      "coFire": 2,
+      "lead": [
+        "거래량 추세 1.8× 상승",
+        "거래량 2.6× 급증(가격 평탄)",
+        "아래꼬리 매집 3개(저가 매수받침)",
+        "세력 매집(기관·외인 순매수)"
+      ],
+      "runup20dPct": -10.5,
+      "runup5dPct": -4.3,
+      "medDollarVolUsd": 2897690,
+      "smartAccum": true,
+      "official": null
+    },
+    {
+      "ticker": "094970.KQ",
+      "name": "제이엠티",
+      "tier": "watch",
+      "score": 33,
+      "coFire": 2,
+      "lead": [
+        "거래량 추세 1.7× 상승",
+        "종가 일중 상단 60%",
+        "아래꼬리 매집 4개(저가 매수받침)",
+        "세력 매집(기관·외인 순매수)"
+      ],
+      "runup20dPct": -4.7,
+      "runup5dPct": 14.8,
+      "medDollarVolUsd": 143987,
       "smartAccum": true,
       "official": null
     }
