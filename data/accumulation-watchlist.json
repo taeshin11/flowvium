@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-12-03T22:20:24.557Z",
+  "generatedAt": "2026-12-04T07:20:24.387Z",
   "universe": "KOSDAQ",
   "scanned": 224,
-  "count": 3,
+  "count": 4,
   "strongCount": 1,
-  "watchCount": 2,
+  "watchCount": 3,
   "officialFewAccount": 0,
   "watchlist": [
     {
@@ -14,32 +14,14 @@
       "score": 44,
       "coFire": 2,
       "lead": [
-        "거래량 추세 2.3× 상승(지속 매집)",
+        "거래량 추세 2.2× 상승(지속 매집)",
         "종가 일중 상단 70%(강한 매수 흡수)",
         "아래꼬리 매집 3개(저가 매수받침)",
         "세력 매집(기관·외인 순매수)"
       ],
-      "runup20dPct": -7.8,
-      "runup5dPct": 14.7,
-      "medDollarVolUsd": 35956,
-      "smartAccum": true,
-      "official": null
-    },
-    {
-      "ticker": "039200.KQ",
-      "name": "오스코텍",
-      "tier": "watch",
-      "score": 34,
-      "coFire": 2,
-      "lead": [
-        "거래량 추세 1.8× 상승",
-        "거래량 2.6× 급증(가격 평탄)",
-        "아래꼬리 매집 3개(저가 매수받침)",
-        "세력 매집(기관·외인 순매수)"
-      ],
-      "runup20dPct": -10.5,
-      "runup5dPct": -4.3,
-      "medDollarVolUsd": 2897690,
+      "runup20dPct": -8.2,
+      "runup5dPct": 7.3,
+      "medDollarVolUsd": 35499,
       "smartAccum": true,
       "official": null
     },
@@ -55,9 +37,43 @@
         "아래꼬리 매집 4개(저가 매수받침)",
         "세력 매집(기관·외인 순매수)"
       ],
-      "runup20dPct": -4.7,
-      "runup5dPct": 14.8,
-      "medDollarVolUsd": 143987,
+      "runup20dPct": -1,
+      "runup5dPct": 8.4,
+      "medDollarVolUsd": 144106,
+      "smartAccum": true,
+      "official": null
+    },
+    {
+      "ticker": "476060.KQ",
+      "name": "온코닉테라퓨틱스",
+      "tier": "watch",
+      "score": 33,
+      "coFire": 2,
+      "lead": [
+        "거래량 추세 3.4× 상승(지속 매집)",
+        "거래량 2.7× 급증(가격 평탄)",
+        "세력 매집(기관·외인 순매수)"
+      ],
+      "runup20dPct": 3.6,
+      "runup5dPct": 0.4,
+      "medDollarVolUsd": 1751101,
+      "smartAccum": true,
+      "official": null
+    },
+    {
+      "ticker": "033100.KQ",
+      "name": "제룡전기",
+      "tier": "watch",
+      "score": 26,
+      "coFire": 2,
+      "lead": [
+        "거래량 추세 1.9× 상승",
+        "거래량 2.9× 급증(가격 평탄)",
+        "세력 매집(기관·외인 순매수)"
+      ],
+      "runup20dPct": 11.9,
+      "runup5dPct": 0.1,
+      "medDollarVolUsd": 1906703,
       "smartAccum": true,
       "official": null
     }
