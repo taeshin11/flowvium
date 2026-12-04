@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-12-04T13:00:28.489Z",
+  "generatedAt": "2026-12-04T23:03:29.198Z",
   "universe": "US",
   "scanned": 351,
-  "count": 5,
+  "count": 8,
   "strongCount": 0,
-  "watchCount": 5,
+  "watchCount": 8,
   "officialFewAccount": 0,
   "watchlist": [
     {
@@ -14,30 +14,13 @@
       "score": 31,
       "coFire": 2,
       "lead": [
-        "거래량 추세 2.5× 상승(지속 매집)",
-        "거래량 3.4× 급증(가격 평탄)",
+        "거래량 추세 2.7× 상승(지속 매집)",
+        "거래량 3.5× 급증(가격 평탄)",
         "아래꼬리 매집 3개(저가 매수받침)"
       ],
-      "runup20dPct": -13.8,
-      "runup5dPct": 0,
-      "medDollarVolUsd": 493950,
-      "smartAccum": false,
-      "official": null
-    },
-    {
-      "ticker": "EMBC",
-      "name": "Embecta Corp.",
-      "tier": "watch",
-      "score": 30,
-      "coFire": 2,
-      "lead": [
-        "거래량 추세 2.1× 상승(지속 매집)",
-        "종가 일중 상단 60%",
-        "아래꼬리 매집 4개(저가 매수받침)"
-      ],
-      "runup20dPct": 10.7,
-      "runup5dPct": -8.8,
-      "medDollarVolUsd": 5203558,
+      "runup20dPct": -12.7,
+      "runup5dPct": -5.4,
+      "medDollarVolUsd": 498012,
       "smartAccum": false,
       "official": null
     },
@@ -45,33 +28,99 @@
       "ticker": "PERI",
       "name": "Perion Network Ltd",
       "tier": "watch",
-      "score": 24,
+      "score": 28,
       "coFire": 2,
       "lead": [
         "변동성 수축(coiling) — 돌파 압축",
-        "종가 일중 상단 60%",
-        "아래꼬리 매집 4개(저가 매수받침)"
+        "종가 일중 상단 70%(강한 매수 흡수)",
+        "아래꼬리 매집 5개(저가 매수받침)"
       ],
-      "runup20dPct": -1.9,
-      "runup5dPct": -0.3,
+      "runup20dPct": -1.5,
+      "runup5dPct": -0.5,
       "medDollarVolUsd": 2856330,
       "smartAccum": false,
       "official": null
     },
     {
-      "ticker": "RGR",
-      "name": "Sturm, Ruger & Company, Inc.",
+      "ticker": "GEG",
+      "name": "Great Elm Group, Inc.",
+      "tier": "watch",
+      "score": 28,
+      "coFire": 2,
+      "lead": [
+        "거래량 추세 5.6× 상승(지속 매집)",
+        "거래량 5.8× 급증(가격 평탄)"
+      ],
+      "runup20dPct": -13.5,
+      "runup5dPct": 0.5,
+      "medDollarVolUsd": 9890,
+      "smartAccum": false,
+      "official": null
+    },
+    {
+      "ticker": "NIM",
+      "name": "Nuveen Select Maturities Munici",
+      "tier": "watch",
+      "score": 26,
+      "coFire": 2,
+      "lead": [
+        "거래량 추세 2.6× 상승(지속 매집)",
+        "변동성 수축(coiling) — 돌파 압축"
+      ],
+      "runup20dPct": -6,
+      "runup5dPct": -0.5,
+      "medDollarVolUsd": 315675,
+      "smartAccum": false,
+      "official": null
+    },
+    {
+      "ticker": "PNTG",
+      "name": "The Pennant Group, Inc.",
       "tier": "watch",
       "score": 24,
       "coFire": 2,
       "lead": [
         "변동성 수축(coiling) — 돌파 압축",
         "종가 일중 상단 60%",
-        "아래꼬리 매집 5개(저가 매수받침)"
+        "아래꼬리 매집 3개(저가 매수받침)"
       ],
-      "runup20dPct": 5.3,
-      "runup5dPct": 3.9,
-      "medDollarVolUsd": 12658761,
+      "runup20dPct": -9.5,
+      "runup5dPct": 2.9,
+      "medDollarVolUsd": 11968260,
+      "smartAccum": false,
+      "official": null
+    },
+    {
+      "ticker": "SQNS",
+      "name": "Sequans Communications S.A.",
+      "tier": "watch",
+      "score": 24,
+      "coFire": 2,
+      "lead": [
+        "거래량 추세 1.5× 상승",
+        "거래량 2.7× 급증(가격 평탄)",
+        "아래꼬리 매집 4개(저가 매수받침)"
+      ],
+      "runup20dPct": -3.3,
+      "runup5dPct": 9.7,
+      "medDollarVolUsd": 121716,
+      "smartAccum": false,
+      "official": null
+    },
+    {
+      "ticker": "BDJ",
+      "name": "Blackrock Enhanced Equity Divid",
+      "tier": "watch",
+      "score": 23,
+      "coFire": 2,
+      "lead": [
+        "거래량 추세 1.7× 상승",
+        "종가 일중 상단 60%",
+        "아래꼬리 매집 4개(저가 매수받침)"
+      ],
+      "runup20dPct": -9.2,
+      "runup5dPct": -10.9,
+      "medDollarVolUsd": 4125120,
       "smartAccum": false,
       "official": null
     },
@@ -82,13 +131,13 @@
       "score": 23,
       "coFire": 2,
       "lead": [
-        "거래량 추세 1.6× 상승",
+        "거래량 추세 1.7× 상승",
         "종가 일중 상단 60%",
         "아래꼬리 매집 4개(저가 매수받침)"
       ],
-      "runup20dPct": -2.3,
-      "runup5dPct": 4.3,
-      "medDollarVolUsd": 1656578,
+      "runup20dPct": -10.9,
+      "runup5dPct": -11.5,
+      "medDollarVolUsd": 1662546,
       "smartAccum": false,
       "official": null
     }
