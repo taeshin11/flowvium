@@ -1,11 +1,29 @@
 {
-  "generatedAt": "2026-12-03T22:30:17.324Z",
+  "generatedAt": "2026-12-04T07:30:02.427Z",
   "scanned": 465,
   "withFilings": 409,
   "recentDays": 60,
   "count": 60,
   "totalRecent": 963,
   "feed": [
+    {
+      "ticker": "005930.KS",
+      "name": "삼성전자",
+      "rceptNo": "20261204000176",
+      "filedAt": "2026-12-04",
+      "kind": "insider",
+      "reporter": "김태영",
+      "role": "비등기임원",
+      "title": "상무",
+      "relation": null,
+      "sharesAfter": 95,
+      "sharesDelta": 95,
+      "ratioAfter": 0,
+      "ratioDelta": 0,
+      "direction": "buy",
+      "reason": null,
+      "filingUrl": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261204000176"
+    },
     {
       "ticker": "278470.KS",
       "name": "에이피알",
@@ -1067,24 +1085,6 @@
       "direction": "buy",
       "reason": null,
       "filingUrl": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261202000179"
-    },
-    {
-      "ticker": "036830.KQ",
-      "name": "솔브레인홀딩스",
-      "rceptNo": "20261202000176",
-      "filedAt": "2026-12-02",
-      "kind": "insider",
-      "reporter": "김명순",
-      "role": "비등기임원",
-      "title": "상무이사",
-      "relation": null,
-      "sharesAfter": 200,
-      "sharesDelta": 200,
-      "ratioAfter": 0,
-      "ratioDelta": 0,
-      "direction": "buy",
-      "reason": null,
-      "filingUrl": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261202000176"
     }
   ]
 }
