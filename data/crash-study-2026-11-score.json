@@ -1,5 +1,5 @@
 {
- "at": "2026-12-03T07:30:00.153Z",
+ "at": "2026-12-04T07:30:00.134Z",
  "version": "v2",
  "primary": "allDays",
  "forecasts": [
@@ -48,18 +48,44 @@
   {
    "id": "F2-KOSPI",
    "q": "20거래일 뒤(12/04) KOSPI 종가 > 5059.69",
-   "outcome": null,
-   "decidedOn": null,
-   "value": null,
-   "score": "pending"
+   "outcome": 1,
+   "decidedOn": "2026-12-04",
+   "value": 5241.5498046875,
+   "score": {
+    "allDays": {
+     "brier": 0.2294,
+     "log": 0.652
+    },
+    "firstDay": {
+     "brier": 0.0818,
+     "log": 0.3369
+    },
+    "clim": {
+     "brier": 0.1936,
+     "log": 0.5798
+    }
+   }
   },
   {
    "id": "F2-KOSDAQ",
    "q": "20거래일 뒤(12/04) KOSDAQ 종가 > 644.27",
-   "outcome": null,
-   "decidedOn": null,
-   "value": null,
-   "score": "pending"
+   "outcome": 1,
+   "decidedOn": "2026-12-04",
+   "value": 711.3900146484375,
+   "score": {
+    "allDays": {
+     "brier": 0.1303,
+     "log": 0.4479
+    },
+    "firstDay": {
+     "brier": 0.1109,
+     "log": 0.405
+    },
+    "clim": {
+     "brier": 0.22,
+     "log": 0.633
+    }
+   }
   },
   {
    "id": "F3-KOSPI",
@@ -80,7 +106,10 @@
  ],
  "engine": {
   "E1": {
-   "kospi20d": "pending",
+   "kospi20d": {
+    "to": "2026-12-04",
+    "ret": 0.0359
+   },
    "firstNonDefensive": {
     "at": "2026-11-09T11:27:00.069Z",
     "verdict": "neutral",
