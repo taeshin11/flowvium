@@ -185,6 +185,13 @@ export function sanitizeText(s, locale) {
 const IDX_EQUIV = { SPY: /S&P\s?500|에스앤피/i, QQQ: /나스닥|Nasdaq/i, DIA: /다우/i }; // 지수명이 이미 주어면 스킵
 // 2026-07-04 (사용자 "일반인도 이해하게"): 주석에 한글 설명 — "(EWY·달러 기준)" 은 일반 독자에게 불투명.
 const LABEL_KO = { Korea: '한국주식 ETF', US: '미국주식 ETF', Japan: '일본주식 ETF', China: '중국주식 ETF', Germany: '독일주식 ETF', India: '인도주식 ETF', Brazil: '브라질주식 ETF', Taiwan: '대만주식 ETF', Tech: '기술주 ETF', Momentum: '모멘텀 ETF', 'US Equities': '미국주식 ETF', 'Emerging Markets': '신흥국 ETF' };
+// 숫자 앞 짧은 글에서 마지막으로 적힌 기간 → 0(1주)·1(4주)·null(없음).
+const PERIOD_RE = /(1\s?주|한\s?주|주간|일주일|1w)|(4\s?주|한\s?달|1\s?개월|4w)/gi;
+function periodBefore(lead) {
+  let per = null;
+  for (const mm of lead.matchAll(PERIOD_RE)) per = mm[1] ? 0 : 1;
+  return per;
+}
 export function attributePctSubjects(report, pool) {
   if (!Array.isArray(pool) || !pool.length) return { nFix: 0, log: [] };
   let nFix = 0; const log = [];
@@ -195,7 +202,11 @@ export function attributePctSubjects(report, pool) {
       if (injected >= 2) return m;
       const v = parseFloat(num);
       if (!Number.isFinite(v) || Math.abs(v) < 3) return m;               // 큰 이동만 (오귀속 리스크 지점)
-      const hits = pool.filter((p) => p.values.some((x) => Number.isFinite(x) && Math.abs(x - v) <= 0.06));
+      // 12/4: ETF 값은 기간 수익률(values[0]=1주·[1]=4주)이다. 숫자 바로 앞에 기간이 적혀 있어야 하고 그 기간 값과만 맞춘다
+      //   — '엔비디아 주가도 … 3.0% 빠져'(하루 등락)가 EWU 1주 3.0 과 우연히 같아 "(EWU·달러 기준)" 이 붙었다.
+      const per = periodBefore(str.slice(Math.max(0, offset - 14), offset));
+      if (per == null) return m;
+      const hits = pool.filter((p) => Number.isFinite(p.values[per]) && Math.abs(p.values[per] - v) <= 0.06);
       const tickers = [...new Set(hits.map((h) => h.ticker))];
       if (tickers.length !== 1) return m;                                 // 유일 매치만 (모호하면 불개입)
       const tk = tickers[0];

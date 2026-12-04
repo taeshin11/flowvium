@@ -26,4 +26,13 @@ t('[9] 11/22: KOSPI가 -5.2% 는 KOSPI 가 주어 — 무주석', () => assert.o
 t('[10] 코스피가 4,870으로 -5.2% 도 무주석', () => assert.ok(!run3('한국 시장도 코스피가 4,870으로 -5.2% 밀렸다.').includes('XLC')));
 t('[11] EM Equities 1주 -11.62% 는 그대로 주석', () => assert.ok(run3('공포 구간 · EM Equities 1주 -11.62% 이다.').includes('EEM·달러 기준')));
 t('[12] 11/13: 엔비디아(NVDA)가 하루 만에 -5.2% 는 무주석', () => assert.ok(!run3('엔비디아(NVDA)가 사임 소식에 하루 만에 -5.2% 급락했다.').includes('XLC')));
+// 12/4 자정: '엔비디아 주가도 … 3.0% 빠져' 에 "(EWU·달러 기준)" — 하루 등락이 우연히 EWU 1주 수익률과 같았다.
+//   ETF 값은 기간 수익률(1주·4주)이다. 기간이 안 적힌 숫자, 다른 기간의 숫자는 그 ETF 일 수 없다.
+const pool4 = [{ ticker: 'EWU', label: 'UK', values: [3.0, 1.2] }, { ticker: 'EWY', label: 'Korea', values: [14.8, -8.5] }];
+const run4 = (thesis) => { const r = { thesis, macroAnalysis: '' }; attributePctSubjects(r, pool4); return r.thesis; };
+const s13 = '반면 개장을 앞둔 미국은 전일 나스닥이 24,689로 0.4% 밀리고 VIX(증시 변동성 지수)가 20.7로 12.5% 치솟은 데다, 엔비디아 주가도 상원 청문회를 앞두고 3.0% 빠져 경계감이 크다.';
+t('[13] 12/4: 기간 없는 하루 등락 3.0% 에 EWU 주석 없음', () => assert.ok(!run4(s13).includes('EWU')));
+t('[14] 4주 값(-8.5)을 1주라고 쓴 숫자엔 주석 없음', () => assert.ok(!run4('외국인 자금이 빠지며 1주 -8.5% 밀렸다.').includes('EWY')));
+t('[15] 한 달 새 -8.5% 는 4주 값과 맞아 주석', () => assert.ok(run4('외국인 자금이 빠지며 한 달 새 -8.5% 밀렸다.').includes('EWY·달러 기준')));
+t('[16] 주간 14.8% 는 1주 값과 맞아 주석', () => assert.ok(run4('외국인 자금이 몰리며 주간 14.8% 뛰었다.').includes('EWY·달러 기준')));
 if (fail) { console.log(`${fail}개 실패`); process.exit(1); } else console.log('모두 통과');
