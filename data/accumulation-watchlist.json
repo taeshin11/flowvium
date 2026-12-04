@@ -1,79 +1,26 @@
 {
-  "generatedAt": "2026-12-04T07:20:24.387Z",
+  "generatedAt": "2026-12-04T22:20:23.804Z",
   "universe": "KOSDAQ",
   "scanned": 224,
-  "count": 4,
-  "strongCount": 1,
-  "watchCount": 3,
+  "count": 1,
+  "strongCount": 0,
+  "watchCount": 1,
   "officialFewAccount": 0,
   "watchlist": [
     {
-      "ticker": "027830.KQ",
-      "name": "대성창투",
-      "tier": "strong",
-      "score": 44,
-      "coFire": 2,
-      "lead": [
-        "거래량 추세 2.2× 상승(지속 매집)",
-        "종가 일중 상단 70%(강한 매수 흡수)",
-        "아래꼬리 매집 3개(저가 매수받침)",
-        "세력 매집(기관·외인 순매수)"
-      ],
-      "runup20dPct": -8.2,
-      "runup5dPct": 7.3,
-      "medDollarVolUsd": 35499,
-      "smartAccum": true,
-      "official": null
-    },
-    {
-      "ticker": "094970.KQ",
-      "name": "제이엠티",
+      "ticker": "082800.KQ",
+      "name": "비보존 제약",
       "tier": "watch",
-      "score": 33,
+      "score": 38,
       "coFire": 2,
       "lead": [
-        "거래량 추세 1.7× 상승",
-        "종가 일중 상단 60%",
-        "아래꼬리 매집 4개(저가 매수받침)",
+        "거래량 추세 2.7× 상승(지속 매집)",
+        "거래량 4.4× 급증(가격 평탄)",
         "세력 매집(기관·외인 순매수)"
       ],
-      "runup20dPct": -1,
-      "runup5dPct": 8.4,
-      "medDollarVolUsd": 144106,
-      "smartAccum": true,
-      "official": null
-    },
-    {
-      "ticker": "476060.KQ",
-      "name": "온코닉테라퓨틱스",
-      "tier": "watch",
-      "score": 33,
-      "coFire": 2,
-      "lead": [
-        "거래량 추세 3.4× 상승(지속 매집)",
-        "거래량 2.7× 급증(가격 평탄)",
-        "세력 매집(기관·외인 순매수)"
-      ],
-      "runup20dPct": 3.6,
-      "runup5dPct": 0.4,
-      "medDollarVolUsd": 1751101,
-      "smartAccum": true,
-      "official": null
-    },
-    {
-      "ticker": "033100.KQ",
-      "name": "제룡전기",
-      "tier": "watch",
-      "score": 26,
-      "coFire": 2,
-      "lead": [
-        "거래량 추세 1.9× 상승",
-        "거래량 2.9× 급증(가격 평탄)",
-        "세력 매집(기관·외인 순매수)"
-      ],
-      "runup20dPct": 11.9,
-      "runup5dPct": 0.1,
-      "medDollarVolUsd": 1906703,
+      "runup20dPct": -1.2,
+      "runup5dPct": 12.5,
+      "medDollarVolUsd": 292800,
       "smartAccum": true,
       "official": null
     }
