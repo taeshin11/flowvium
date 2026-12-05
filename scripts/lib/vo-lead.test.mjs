@@ -16,11 +16,11 @@ let fail = 0;
 const ok = (m) => console.log(`  ✅ ${m}`);
 const bad = (m) => { console.log(`  ❌ ${m}`); fail++; };
 
-// [1] 앞 무음 창 수 → 자를 초. 0.02초는 남긴다(말 첫소리 보호).
+// [1] 앞 무음 창 수 → 자를 초. 말이 처음 −45dB 를 넘는 창에서 자른다(12/05: 0.02초 남기면 AAC 지연과 더해 0.05초).
 {
   const db = [-90, -88, -80, -70, -60, -55, -50, -47, -46, -40, -20, -15, -12];   // 9창 무음 뒤 말
   const c = leadCut(db);
-  Math.abs(c - 0.07) < 1e-9 ? ok(`[1] 무음 9창(0.09초) → ${c}초 자름`) : bad(`[1] ${c}`);
+  Math.abs(c - 0.09) < 1e-9 ? ok(`[1] 무음 9창(0.09초) → ${c}초 자름`) : bad(`[1] ${c}`);
   leadCut([-20, -15]) === 0 ? ok('[1b] 처음부터 말이면 안 자른다') : bad(`[1b] ${leadCut([-20, -15])}`);
   leadCut(Array(200).fill(-90).concat([-10])) === 0.5 ? ok('[1c] 0.5초 넘게는 안 자른다(모르면 덜 자른다)') : bad(`[1c] ${leadCut(Array(200).fill(-90).concat([-10]))}`);
   leadCut(Array(30).fill(-90)) === 0 ? ok('[1d] 말이 없는 파일은 안 건드린다') : bad('[1d]');
@@ -47,7 +47,7 @@ const bad = (m) => { console.log(`  ❌ ${m}`); fail++; };
     const r = trimLead(p, al);
     const db = scanVo(p).db;
     const first = db.findIndex((x) => x > -45);
-    (r.cut > 0.08 && r.cut < 0.11 && first >= 0 && first <= 3 && Math.abs(r.alignment.character_start_times_seconds[0] - (0.12 - r.cut)) < 1e-9 && Math.abs(r.durationSec - (0.92 - r.cut)) < 0.02)
+    (r.cut > 0.1 && r.cut < 0.13 && first >= 0 && first <= 1 && Math.abs(r.alignment.character_start_times_seconds[0] - (0.12 - r.cut)) < 1e-9 && Math.abs(r.durationSec - (0.92 - r.cut)) < 0.02)
       ? ok(`[3] ${r.cut.toFixed(2)}초 자름 · 첫 소리 ${first * 10}ms · 길이 ${r.durationSec.toFixed(2)}초`) : bad(`[3] ${JSON.stringify({ cut: r.cut, first, dur: r.durationSec })}`);
   } finally { rmSync(d, { recursive: true, force: true }); }
 }

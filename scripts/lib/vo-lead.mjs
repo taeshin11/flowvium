@@ -5,7 +5,8 @@
  *   실측(12/4 쇼츠 5편): 0~0.05초 −73~−92dB, 말은 0.13~0.15초에 시작 — MeloTTS 가 문장 앞에 약 0.12초 무음을 둔다.
  *   배경음은 사장님 10/17 규칙대로 0.3초 페이드인이라 그 사이를 못 채운다. 그래서 대사 쪽을 당긴다.
  * 첫 장면 하나만 자른다 — 장면 사이 숨은 그대로 둔다. 자른 만큼 자막 시각(alignment)도 당긴다.
- * 0.02초는 남긴다(말 첫소리 보호), 0.5초 넘게는 자르지 않는다(모르면 덜 자른다). 판정 창은 vo-burst 와 같은 10ms RMS.
+ * 말이 −45dB 를 처음 넘는 10ms 창에서 자른다(그 창은 남는다). 12/05 실측: 0.02초를 남겼더니 AAC 인코더 지연(약 0.023초)과 더해
+ *   완성본 소리가 0.05초에 시작 — 관문 한계에 딱 걸렸다. 0.5초 넘게는 자르지 않는다(모르면 덜 자른다). 판정 창은 vo-burst 와 같은 10ms RMS.
  */
 import { spawnSync } from 'child_process';
 import { copyFileSync, existsSync, renameSync } from 'fs';
@@ -13,7 +14,7 @@ import { createRequire } from 'module';
 import { scanVo } from './vo-burst.mjs';
 
 const FF = createRequire(import.meta.url)('ffmpeg-static');
-const QUIET = -45, KEEP = 0.02, MAX = 0.5;
+const QUIET = -45, KEEP = 0, MAX = 0.5;
 
 /** 10ms 창 RMS(dB) → 자를 초. 말(QUIET 위)이 없으면 0. */
 export function leadCut(db, { quiet = QUIET, keep = KEEP, max = MAX } = {}) {

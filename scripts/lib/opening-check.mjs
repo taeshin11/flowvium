@@ -7,7 +7,8 @@
  *   12/4 쇼츠 5편 실측: 소리 0.13~0.15초 시작, still 편 0~0.2초 움직임 0.00, 컷은 1.03·2.03초.
  * 재는 것(ffmpeg 만, 1~2초):
  *   soundAt  첫 10ms 창 RMS 가 −45dB 를 넘는 시각(1초 안에 없으면 null)
- *   motion0  0~0.2초 프레임 간 차이 평균(YAVG of tblend difference) — 정지 화면은 0
+ *   motion0  0~0.2초 프레임 간 차이 평균(YAVG of tblend difference) — 정지 화면은 정확히 0.00(12/4 still 편).
+ *            12/05 첫 실제 렌더(밀기 3초 15%)는 0.25 — 문턱 0.05 는 '움직이나'만 가른다(어두운 사진도 걸리지 않게).
  *   cuts     0~3.2초 화면 바뀜(scene>0.04) 시각들 — 같은 사진을 당긴 컷도 잡히는 문턱(12/4 실측 1.03·2.03 검출)
  *   y0       0초 화면 밝기(YAVG) — 검은 화면이면 낮다
  *   hookMax  0.5초 화면 위 띠(hookFrac) 가장 밝은 값 — 훅 글자(흰·노랑)가 있으면 높다
@@ -16,7 +17,7 @@ import { spawnSync } from 'child_process';
 import { createRequire } from 'module';
 
 const FF = createRequire(import.meta.url)('ffmpeg-static');
-export const LIMITS = { soundAt: 0.05, motion0: 0.15, cuts: 2, cutWindow: 3.0, y0: 20, hookMax: 180 };
+export const LIMITS = { soundAt: 0.05, motion0: 0.05, cuts: 2, cutWindow: 3.0, y0: 20, hookMax: 180 };
 
 /** 측정값 → 문제 목록(빈 배열이면 통과). 이름 머리말: 소리·움직임·컷·0초 화면·훅. */
 export function judgeOpening(m, L = LIMITS) {

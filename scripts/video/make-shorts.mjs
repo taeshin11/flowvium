@@ -2212,7 +2212,7 @@ if (KEY_NUM) {
   CARD_PNG = `${WORK}/numcard.png`;
   await page.screenshot({ path: CARD_PNG, omitBackground: true });
 }
-log(`[첫 3초] 컷: 사진 → 당긴 컷 → ${KEY_NUM ? `숫자 카드 "${KEY_NUM.label} ${KEY_NUM.value}"` : '다른 높이로 당긴 컷(헤드라인에 숫자 없음)'} · 자막 한 줄씩`);
+log(`[첫 3초] 컷: ${KEY_NUM ? `0초 숫자 카드 "${KEY_NUM.label} ${KEY_NUM.value}" → 당긴 컷 → 다른 높이` : '0초 당긴 컷 → 원래 사진 → 다른 높이(헤드라인에 숫자 없음)'} → 2.7초 원래 사진 · 모두 0초부터 밀기 · 자막 한 줄씩`);
 
 // ── 5b. 첫 화면 미리 매기기 (2026-10-28 Mac mini2 — 사장님 썸네일 기준) ─────────────────
 //   쇼츠 피드는 영상 첫 화면을 보여 주고, 발행 직전 관문(video-publish gateShortsOpening)이 그 0.5초 화면으로 막는다.
