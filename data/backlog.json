@@ -54,9 +54,9 @@
     "tag": "RPO"
   },
   "MDT": {
-    "rpoUsd": 400000000,
+    "rpoUsd": 300000000,
     "rpoYoYPct": 0,
-    "end": "2026-07-31",
+    "end": "2026-10-30",
     "tag": "RPO"
   },
   "CAT": {
@@ -156,9 +156,9 @@
     "tag": "RPO"
   },
   "TJX": {
-    "rpoUsd": 825000000,
-    "rpoYoYPct": 6.6,
-    "end": "2026-08-01",
+    "rpoUsd": 815000000,
+    "rpoYoYPct": 5.6,
+    "end": "2026-10-31",
     "tag": "deferred"
   },
   "MAR": {
@@ -174,9 +174,9 @@
     "tag": "deferred"
   },
   "CRM": {
-    "rpoUsd": 66300000000,
-    "rpoYoYPct": 10.7,
-    "end": "2026-07-31",
+    "rpoUsd": 65300000000,
+    "rpoYoYPct": 9.7,
+    "end": "2026-10-31",
     "tag": "RPO"
   },
   "ACN": {
@@ -540,9 +540,9 @@
     "tag": "RPO"
   },
   "DCI": {
-    "rpoUsd": 29000000,
-    "rpoYoYPct": 39.4,
-    "end": "2026-07-31",
+    "rpoUsd": 37300000,
+    "rpoYoYPct": 68,
+    "end": "2026-10-31",
     "tag": "deferred"
   },
   "GLPI": {
@@ -804,9 +804,9 @@
     "tag": "RPO"
   },
   "ZS": {
-    "rpoUsd": 7365400000,
-    "rpoYoYPct": 27.4,
-    "end": "2026-07-31",
+    "rpoUsd": 7287100000,
+    "rpoYoYPct": 22.8,
+    "end": "2026-10-31",
     "tag": "RPO"
   },
   "KEYS": {
@@ -822,9 +822,9 @@
     "tag": "RPO"
   },
   "HPQ": {
-    "rpoUsd": 4200000000,
-    "rpoYoYPct": 5,
-    "end": "2026-07-31",
+    "rpoUsd": 4100000000,
+    "rpoYoYPct": -4.7,
+    "end": "2026-10-31",
     "tag": "RPO"
   },
   "DELL": {
@@ -1026,9 +1026,9 @@
     "tag": "RPO"
   },
   "ULTA": {
-    "rpoUsd": 532981000,
-    "rpoYoYPct": 17.9,
-    "end": "2026-08-01",
+    "rpoUsd": 537046000,
+    "rpoYoYPct": 18,
+    "end": "2026-10-31",
     "tag": "deferred"
   },
   "DASH": {
@@ -1081,8 +1081,8 @@
   },
   "GTLB": {
     "rpoUsd": 1200000000,
-    "rpoYoYPct": 21.4,
-    "end": "2026-07-31",
+    "rpoYoYPct": 20,
+    "end": "2026-10-31",
     "tag": "RPO"
   },
   "OVV": {
@@ -2190,9 +2190,9 @@
     "tag": "RPO"
   },
   "SNOW": {
-    "rpoUsd": 9000000000,
-    "rpoYoYPct": 30.4,
-    "end": "2026-07-31",
+    "rpoUsd": 9600000000,
+    "rpoYoYPct": 21.5,
+    "end": "2026-10-31",
     "tag": "RPO"
   },
   "NET": {
@@ -2244,9 +2244,9 @@
     "tag": "RPO"
   },
   "MDB": {
-    "rpoUsd": 1519200000,
-    "rpoYoYPct": 91.3,
-    "end": "2026-07-31",
+    "rpoUsd": 1539400000,
+    "rpoYoYPct": 54.8,
+    "end": "2026-10-31",
     "tag": "RPO"
   },
   "PATH": {
