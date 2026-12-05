@@ -56,3 +56,20 @@ export function isStale(meta, item) {
     || JSON.stringify(meta?.hookLines ?? null) !== lines
     || !meta?.opening3s;   // 12/05 첫 3초(0초 소리·움직임·컷, lib/opening-check) 전에 구운 편은 다시 굽는다
 }
+
+/**
+ * 풀에서 다시 구울 편 — 대본·줄바꿈·첫 3초 규칙이 바뀐 편. 표지 관문(썸네일 채점)과 상관없이 고른다
+ *   (12/05: 관문 고리 안에 있어서 관문을 끈 11/02 부터 한 편도 다시 굽지 않았다).
+ * 그림이 캐시에 있으면 그림 창이 아니어도 된다(음성·합성만). 원래 고른 배치·움직임을 그대로 돌려준다.
+ * @returns {{item:object, dir:string, layout:string|undefined, motion:string|undefined}[]}
+ */
+export function staleRebakes(spares, items, { hasCache, canDraw }) {
+  const out = [];
+  for (const sp of spares) {
+    const item = items.find((x) => x.id === sp.meta?.id);
+    if (!item || !isStale(sp.meta, item)) continue;
+    if (!(canDraw || hasCache(item.id))) continue;
+    out.push({ item, dir: sp.dir, layout: sp.meta.layout, motion: sp.meta.motion });
+  }
+  return out;
+}

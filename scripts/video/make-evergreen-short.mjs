@@ -33,7 +33,7 @@ import { licensedBeds } from '../lib/bgm-beds.mjs';
 import { cuesFromAlignment, fillGaps } from '../lib/subtitle.mjs';
 import { synthesizeKoreanAuto } from '../lib/tts-korean.mjs';
 import { SHORTS as G, shortsOverlayHtml, mediaFilter, audioArgs, LAYOUT, hookLines, SERIES_LABEL } from '../lib/shorts-layout.mjs';
-import { checkEvergreen, isStale } from '../lib/evergreen-check.mjs';
+import { checkEvergreen } from '../lib/evergreen-check.mjs';
 import { evergreenDir, listSpares } from '../lib/shorts-spare.mjs';
 import { generateImage } from '../lib/agy-image.mjs';
 import { cutHead, shortsThumbHtml, dataUrlOf, THUMB_BG, gateShortsThumb, gateShortsOpening } from '../lib/shorts-thumb.mjs';
@@ -333,7 +333,26 @@ if (FILL > 0) {
   // 표지 점검 먼저 — 한 편에 그림 0~1장이라 새 편(4장)보다 싸고, 이미 풀에 있는 편이 곧 나간다.
 
   let quotaHit = false;
+  // 12/05 다시 굽기는 표지 관문과 따로 — 관문 고리 안에 있어서 관문을 끈 11/02 부터 낡은 편(대본·줄바꿈·첫 3초 규칙이
+  //   바뀐 편)을 한 번도 다시 굽지 않았다(12/05 22:00 풀 36편 중 15편이 첫 3초 전). 자식으로 굽고 그 편이 원래 고른
+  //   배치·움직임을 넘긴다(LAYOUT 은 프로세스마다 한 번 정해진다). 새 편이 다 나기 전엔 옛 편이 풀에 그대로 남는다.
+  const { staleRebakes } = await import('../lib/evergreen-check.mjs');
+  const hasCache = (id) => { const it = DATA.items.find((x) => x.id === id); return !!it && it.scenes.every((_, i) => existsSync(join(IMG_CACHE, id, `s${i}.jpg`))); };
+  for (const r of staleRebakes(listSpares(POOL).filter((x) => !x.dir.endsWith('.part')), DATA.items, { hasCache, canDraw })) {
+    for (let w = 0; await isReportPipelineRunning().catch(() => false); w++) {
+      if (w >= 24) { log('보고서가 2시간 넘게 돈다 — 여기서 멈추고 다음 실행에 맡긴다'); process.exit(0); }
+      if (w === 0) log('보고서 생성 중 — 끝날 때까지 기다린다');
+      await new Promise((res) => setTimeout(res, 300_000));
+    }
+    if (!existsSync(r.dir)) continue;   // 그 사이 발행이 가져갔다
+    log(`규칙이 바뀌어 다시 굽는다 — ${r.item.id} (${r.layout ?? '?'}·${r.motion ?? '?'})`);
+    const env = { ...process.env, ...(r.layout ? { SHORTS_LAYOUT: r.layout } : {}), ...(r.motion ? { SHORTS_MOTION: r.motion } : {}) };
+    const child = spawnSync(process.execPath, [fileURLToPath(import.meta.url), '--id', r.item.id], { stdio: 'inherit', timeout: 2 * 3600e3, env });
+    if (child.status === 3) { quotaHit = true; break; }
+    if (child.status !== 0) log(`  다시 굽기 실패(${r.item.id}) — 종료 ${child.status ?? child.signal}, 옛 편은 풀에 그대로`);
+  }
   for (const sp of listSpares(POOL).filter((x) => !x.dir.endsWith('.part'))) {
+    if (quotaHit) break;
     if (!(await import('../lib/thumb-gate.mjs')).gateOn()) break;   // 11/02: 관문 꺼짐 — 표지 점검 안 함
     for (let w = 0; await isReportPipelineRunning().catch(() => false); w++) {
       if (w >= 24) { log('보고서가 2시간 넘게 돈다 — 여기서 멈추고 다음 실행에 맡긴다'); process.exit(0); }
@@ -341,12 +360,6 @@ if (FILL > 0) {
       await new Promise((r) => setTimeout(r, 300_000));
     }
     try {
-      // 대본이 바뀐 편(첫 훅·대사를 고쳐 씀 — 10/28)은 먼저 다시 굽는다. 그림이 캐시에 있으면 그림 창이 아니어도 된다(음성만 다시).
-      const item = DATA.items.find((x) => x.id === sp.meta.id);
-      if (item && isStale(sp.meta, item)) {
-        const cached = item.scenes.every((_, i) => existsSync(join(IMG_CACHE, item.id, `s${i}.jpg`)));
-        if (cached || canDraw) { log(`대본이 바뀌어 다시 굽는다 — ${item.id}`); await render(item); }
-      }
       await coverCheck(sp.dir, { canDraw });
     }
     catch (e) {

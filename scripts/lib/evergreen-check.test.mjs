@@ -82,4 +82,31 @@ assert.ok(data.items.length >= 15, `36시간치(15편) 이상: ${data.items.leng
   assert.equal(isStale({ ...base, hookLines: fg.scenes.map((x) => hookLines(x.hook)), opening3s: op }, fg), false, '지금 규칙대로 구운 편');
   assert.equal(isStale(base, fg), true, '줄 기록이 없으면 한 번 다시');
 }
+// 12/05 22:00 보고 점검: 풀 36편 중 15편이 첫 3초 전 그대로 — 다시 굽기가 표지 점검 고리 안에 있어
+//   썸네일 관문을 끈 11/02 부터 그 고리가 첫 줄에서 break → 낡은 편을 한 번도 다시 굽지 않았다.
+//   다시 굽기는 관문과 상관없이 돌아야 하고, 그 편이 원래 고른 배치·움직임을 그대로 쓴다(풀 균형 유지).
+{
+  const { staleRebakes } = await import('./evergreen-check.mjs');
+  assert.equal(typeof staleRebakes, 'function', 'staleRebakes 가 있다');
+  const { hookLines } = await import('./shorts-layout.mjs');
+  const it = (id) => ({ id, title: 'T', scenes: [{ hook: '훅 하나', say: '첫 대사입니다.' }] });
+  const fresh = (id, extra = {}) => ({ id, hooks: ['훅 하나'], bodies: ['첫 대사입니다.'], hookLines: [hookLines('훅 하나')], opening3s: { soundAt: 0.03 }, ...extra });
+  const items = [it('a'), it('b'), it('c')];
+  const spares = [
+    { dir: '/p/a', meta: fresh('a') },
+    { dir: '/p/b', meta: { ...fresh('b'), opening3s: undefined, layout: 'zoom', motion: 'push' } },
+    { dir: '/p/c', meta: { ...fresh('c'), opening3s: undefined, layout: 'classic', motion: 'still' } },
+    { dir: '/p/x', meta: { id: 'gone' } },   // 대본에서 빠진 편은 건드리지 않는다
+  ];
+  const r1 = staleRebakes(spares, items, { hasCache: (id) => id === 'b', canDraw: false });
+  assert.deepEqual(r1.map((x) => [x.item.id, x.layout, x.motion]), [['b', 'zoom', 'push']], '그림 창 밖이면 캐시 있는 편만');
+  const r2 = staleRebakes(spares, items, { hasCache: () => false, canDraw: true });
+  assert.deepEqual(r2.map((x) => x.item.id), ['b', 'c'], '그림 창이면 낡은 편 전부');
+  const src = (await import('fs')).readFileSync(new URL('../video/make-evergreen-short.mjs', import.meta.url), 'utf8');
+  const iCall = src.indexOf('staleRebakes(');
+  const iGate = src.indexOf('gateOn()) break');
+  assert.ok(iCall > 0 && iCall < iGate, '다시 굽기가 표지 관문 고리보다 먼저, 그 밖에서 돈다');
+  assert.ok(!/isStale\(sp\.meta/.test(src), '표지 고리 안의 옛 다시 굽기는 없앴다');
+  assert.ok(/SHORTS_LAYOUT: r\.layout/.test(src) && /SHORTS_MOTION: r\.motion/.test(src), '원래 배치·움직임으로 자식이 굽는다');
+}
 console.log(`evergreen-check.test: ✅ ${data.items.length}편 포함 전부 통과`);
