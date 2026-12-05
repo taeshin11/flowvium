@@ -2159,6 +2159,22 @@ try {
   appendFileSync(resolve(ROOT, 'logs/footage-picks.jsonl'), line + '\n');
 } catch { /* 기록 실패가 발행을 막지는 않는다 */ }
 
+// ── 4c. 첫 소리 0초 (2026-12-05 사장님 "첫 3초에 임팩트" — 소리는 0.0초부터, lib/vo-lead.test 머리말) ───────────
+//   Melo 가 문장 앞에 약 0.12초 무음을 둔다(12/4 5편 실측 0.13~0.15초 시작). 장면 자리 바꾸기(위 썸네일·얼굴)가 다 끝난
+//   지금, 실제 첫 장면 대사만 0.02초 남기고 자른다. 자막 시각도 같이 당긴다 — 아래 큐가 이 정렬로 만들어진다.
+{
+  const k0 = scenes.findIndex((x) => !x.isOutro);
+  if (k0 >= 0 && scenes[k0].audio) {
+    const { trimLead } = await import('../lib/vo-lead.mjs');
+    const r = trimLead(scenes[k0].audio, scenes[k0].alignment);
+    if (r.cut) {
+      scenes[k0].alignment = r.alignment;
+      if (r.durationSec) scenes[k0].dur = r.durationSec;
+      log(`[첫 3초] 첫 장면 대사 앞 무음 ${r.cut.toFixed(2)}초 잘랐다 — 소리 0초 시작`);
+    }
+  }
+}
+
 // ── 5. 오버레이 (장면마다 훅·캡션이 다르다) ─────────────────────────────────────
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: G.W, height: G.H } });
@@ -2516,6 +2532,17 @@ if (cat.status !== 0) { console.error(`❌ 이어붙이기 실패:\n${String(cat
   }
 }
 
+// ── 첫 3초 관문 (2026-12-05 사장님 "첫 3초에 임팩트", lib/opening-check.test 머리말) ─────────────────
+//   만든 대로 나왔는지 완성본을 잰다: 0초 소리·0초 움직임·3초 안 컷 2번 이상·0초 화면 밝기·0.5초 위 띠 훅 글자.
+//   하나라도 어긋나면 이 회차는 내지 않는다(발행기는 다른 이슈로 다시 하거나 예비로 간다).
+let OPENING3S = null;
+{
+  const { measureOpening, judgeOpening } = await import('../lib/opening-check.mjs');
+  OPENING3S = measureOpening(OUT, { hookFrac: G.hook.height / G.H });
+  const p = judgeOpening(OPENING3S);
+  log(`[첫 3초] 잰 값: 소리 ${OPENING3S.soundAt}초 · 움직임 ${OPENING3S.motion0} · 컷 ${OPENING3S.cuts.join('·') || '없음'}초 · 0초 밝기 ${OPENING3S.y0} · 훅 ${OPENING3S.hookMax}`);
+  if (p.length) { console.error(`❌ 첫 3초 관문 — ${p.join(' / ')}`); process.exit(1); }
+}
 const size = (readFileSync(OUT).length / 1048576).toFixed(1);
 console.log(`\n✅ ${OUT}`);
 console.log(`   ${totalSec.toFixed(1)}초 · ${size}MB · 장면 ${scenes.length}개 · ${G.W}×${G.H}`);
@@ -2577,6 +2604,7 @@ writeFileSync(join(OUT_DIR, 'shorts-ko-meta.json'), JSON.stringify({
   promo: PROMO_USED,   // 2026-09-30: 끝 광고 카드 aisvi|flowvium — 실제로 붙은 것
   adVersion: AD_VERSION_USED,   // 2026-10-28: aisvi 카드 판(lib/ad-line) — 실제로 붙은 것
   explore: EXPLORE,    // 2026-09-30: 실험 칸 편인가(lib/explore-slot) — 따로 잰다
+  opening3s: OPENING3S,   // 2026-12-05 첫 3초 관문 잰 값(lib/opening-check)
   layout: LAYOUT,      // 2026-10-03: 화면 배분 A/B(classic|zoom) — lib/shorts-layout
   opener: BRIEF ? OPENER : null,   // 2026-10-11 첫 문장 A/B → 2026-11-18 한 이슈 편은 뼈대 규칙이 첫 문장을 정한다(질문형 안 씀)
   motion: MOTION,      // 2026-10-17: 첫 장면 움직임 A/B(push|still) — lib/explore-slot motionFor

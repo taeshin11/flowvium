@@ -28,23 +28,30 @@ const bad = (m) => { console.log(`  ❌ ${m}`); fail++; };
   (e?.value === '5,000선' || e?.value === '3조') ? ok(`[1e] ${JSON.stringify(e)}`) : bad(`[1e] ${JSON.stringify(e)}`);
 }
 
-// [2] 컷 계획 — 3초 안에 바뀌는 지점이 2번 이상, 마지막은 3초에 원래 사진으로
+// [2] 컷 계획 — 12/05 사장님 "첫 3초에 임팩트": 0초가 가장 센 화면(숫자 카드, 없으면 바짝 당긴 컷), 3초 안에 컷 2~3번.
+//   0.9·1.8·2.7초에 바뀌고 2.7초부터 원래 사진. (11/18 판은 0~1초가 넓은 사진이라 첫 화면이 가장 약했다.)
 {
   const c = openingCuts({ dur: 9.4, hasCard: true });
-  const changes = c.filter((s) => s.from > 0 && s.from <= 3).length;
-  (changes >= 2 && c.at(-1).kind === 'base' && c.at(-1).from === 3) ? ok(`[2] ${c.map((s) => `${s.from}-${s.to} ${s.kind}`).join(' · ')}`) : bad(`[2] ${JSON.stringify(c)}`);
-  openingCuts({ dur: 9.4, hasCard: false }).some((s) => s.kind === 'card') ? bad('[2b] 숫자 없는데 카드') : ok('[2b] 숫자 없으면 카드 대신 다른 높이로 당긴 컷');
+  const changes = c.filter((s) => s.from > 0 && s.from < 3).length;
+  (changes >= 2 && c[0].from === 0 && c[0].kind === 'card' && c.at(-1).kind === 'base' && c.at(-1).from === 2.7)
+    ? ok(`[2] ${c.map((s) => `${s.from}-${s.to} ${s.kind}`).join(' · ')}`) : bad(`[2] ${JSON.stringify(c)}`);
+  const n = openingCuts({ dur: 9.4, hasCard: false });
+  (!n.some((s) => s.kind === 'card') && n[0].kind === 'tight') ? ok('[2b] 숫자 없으면 0초는 바짝 당긴 컷') : bad(`[2b] ${JSON.stringify(n)}`);
   const s = openingCuts({ dur: 2.4, hasCard: true });
   (s.every((x) => x.to <= 2.4) && s.filter((x) => x.from > 0).length >= 2) ? ok('[2c] 장면이 3초보다 짧으면 비율로 줄인다') : bad(`[2c] ${JSON.stringify(s)}`);
 }
 
-// [3] ffmpeg 필터 — 같은 입력을 나눠 당긴 컷을 시간 구간으로 얹는다. 카드는 입력 번호로.
+// [3] ffmpeg 필터 — 같은 입력을 나눠 당긴 컷을 시간 구간으로 얹는다. 카드는 입력 번호로, 0초부터.
+//   12/05: 모든 컷이 0초부터 움직인다(still 갈래도) — 첫 장면 컷마다 빠른 밀기.
 {
   const f = openingFilter('0:v', 'v0', { cuts: openingCuts({ dur: 9.4, hasCard: true }), cardInput: 5 });
-  (/split=2/.test(f) && /enable='between\(t,1\.00,2\.00\)'/.test(f) && /\[5:v\]/.test(f) && /enable='between\(t,2\.00,3\.00\)'/.test(f) && /\[v0\]$/.test(f))
-    ? ok('[3] split·구간 overlay·카드 입력·출력 이름') : bad(`[3] ${f}`);
-  const g = openingFilter('0:v', 'v0', { cuts: openingCuts({ dur: 9.4, hasCard: false }), motion: true });
-  (/split=3/.test(g) && !/\[\d+:v\]overlay/.test(g.replace('[0:v]', '')) && /min\(t\/4/.test(g)) ? ok('[3b] 카드 없으면 카드 입력 안 씀 · push 움직임은 바탕 컷에 남는다') : bad(`[3b] ${g}`);
+  (/enable='between\(t,0\.00,0\.90\)'/.test(f) && /\[5:v\]/.test(f) && /enable='between\(t,0\.90,1\.80\)'/.test(f) && /\[v0\]$/.test(f))
+    ? ok('[3] 카드 0~0.9초·당긴 컷 0.9~1.8초·출력 이름') : bad(`[3] ${f}`);
+  const g = openingFilter('0:v', 'v0', { cuts: openingCuts({ dur: 9.4, hasCard: false }), motion: false });
+  const pushes = (g.match(/min\(t\/3/g) ?? []).length;
+  (/split=3/.test(g) && pushes >= 3) ? ok(`[3b] still 이어도 컷 ${pushes}개 모두 0초부터 움직인다`) : bad(`[3b] pushes=${pushes} ${g}`);
+  const h = openingFilter('0:v', 'v0', { cuts: openingCuts({ dur: 9.4, hasCard: false }), motion: true });
+  (/max\(t-3/.test(h) && !/max\(t-3/.test(g)) ? ok('[3c] push 갈래만 3초 뒤에도 다가간다(still·push 차이 유지)') : bad(`[3c] ${h}`);
 }
 
 // [4] 숫자 카드 그림 — 사진 칸 안에만(위 띠·아래 자막 칸은 비움), 숫자·이름표가 그대로, 바탕 투명

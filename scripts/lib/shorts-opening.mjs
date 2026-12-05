@@ -1,5 +1,5 @@
 /**
- * shorts-opening.mjs — 첫 장면 0~3초를 세 컷으로(사진 → 바짝 당긴 컷 → 핵심 숫자 카드). 근거는 shorts-opening.test.mjs 머리말.
+ * shorts-opening.mjs — 첫 장면 0~3초를 세 컷으로. 12/05 부터 0초가 숫자 카드(없으면 당긴 컷)·모든 컷이 움직인다. 근거는 shorts-opening.test.mjs 머리말.
  */
 import { mediaFilter, SHORTS } from './shorts-layout.mjs';
 
@@ -28,36 +28,43 @@ export function keyNumber(headlines) {
   return null;
 }
 
-/** 0~3초 컷 계획. 장면이 3초보다 짧으면 비율로 줄인다. 마지막 칸은 원래 사진(base)으로 돌아온다. */
+/** 0~3초 컷 계획. 장면이 3초보다 짧으면 비율로 줄인다. 2.7초부터 원래 사진(base).
+ *  2026-12-05 사장님 "영상들이 첫 3초에 임팩트를 줘야되": 0초 화면이 가장 세야 한다 — 숫자가 있으면 숫자 카드,
+ *  없으면 바짝 당긴 컷으로 연다(11/18 판은 0~1초가 넓은 사진). 컷은 0.9·1.8·2.7초 — 3초 안에 세 번. */
 export function openingCuts({ dur, hasCard }) {
-  const k = Math.min(1, (Number(dur) || 0) / 3.4);   // 3초 + 꼬리 0.4초가 없으면 줄인다
+  const k = Math.min(1, (Number(dur) || 0) / 3.1);   // 2.7초 + 꼬리 0.4초가 없으면 줄인다
   const r = (x) => Math.round(x * k * 100) / 100;
+  const seq = hasCard ? ['card', 'tight', 'tight2'] : ['tight', 'base', 'tight2'];
   return [
-    { from: 0, to: r(1), kind: 'base' },
-    { from: r(1), to: r(2), kind: 'tight' },
-    { from: r(2), to: r(3), kind: hasCard ? 'card' : 'tight2' },
-    { from: r(3), to: Number(dur) || r(3), kind: 'base' },
+    { from: 0, to: r(0.9), kind: seq[0] },
+    { from: r(0.9), to: r(1.8), kind: seq[1] },
+    { from: r(1.8), to: r(2.7), kind: seq[2] },
+    { from: r(2.7), to: Number(dur) || r(2.7), kind: 'base' },
   ];
 }
 
 const T1 = { f: 0.62, y: 0.35 };   // 가운데 약간 위 — 뉴스 사진 인물이 대개 여기
-const T2 = { f: 0.75, y: 0 };      // 위쪽을 넓게 — 카드가 없을 때 다른 높이로
-/** ffmpeg filter_complex 조각. cardInput 은 카드 PNG 의 입력 번호(없으면 당긴 컷 두 번째). */
+const T2 = { f: 0.75, y: 0 };      // 위쪽을 넓게 — 다른 높이로
+/** ffmpeg filter_complex 조각. cardInput 은 카드 PNG 의 입력 번호(없으면 카드 칸을 건너뛴다).
+ *  12/05: 세 줄기(원래·당긴·다른 높이) 모두 0초부터 빠르게 민다(motion:'open') — still 갈래도 첫 장면은 움직이며 연다.
+ *  motion(push 갈래)이면 원래 사진 줄기만 3초 뒤에도 천천히 더 다가간다 — still·push 차이를 남긴다(구성 다양화). */
 export function openingFilter(inLabel, outLabel, { cuts, cardInput = null, motion = false, zoom }) {
   const z = zoom === undefined ? {} : { zoom };   // 장면별 zoom(make-shorts 5b) — 안 주면 mediaFilter 기본(LAYOUT)
-  const card = cuts.find((c) => c.kind === 'card');
-  const t1 = cuts.find((c) => c.kind === 'tight');
-  const t2 = cuts.find((c) => c.kind === 'tight2');
   const en = (c) => `enable='between(t,${c.from.toFixed(2)},${c.to.toFixed(2)})'`;
-  const useCard = card && cardInput != null;
   const parts = [
-    `[${inLabel}]split=${useCard ? 2 : 3}[opa][opb]${useCard ? '' : '[opc]'}`,
-    mediaFilter('opa', 'opbase', { motion, tag: 'a', ...z }),
-    mediaFilter('opb', 'opt1', { tight: T1, tag: 'b', ...z }),
-    `[opbase][opt1]overlay=0:0:${en(t1)}[op1]`,
+    `[${inLabel}]split=3[opa][opb][opc]`,
+    mediaFilter('opa', 'opbase', { motion: motion ? 'openpush' : 'open', tag: 'a', ...z }),   // push 갈래는 원래 사진이 3초 뒤에도 다가간다
+    mediaFilter('opb', 'opt1', { motion: 'open', tight: T1, tag: 'b', ...z }),
+    mediaFilter('opc', 'opt2', { motion: 'open', tight: T2, tag: 'c', ...z }),
   ];
-  if (useCard) parts.push(`[op1][${cardInput}:v]overlay=0:0:${en(card)}[${outLabel}]`);
-  else parts.push(mediaFilter('opc', 'opt2', { tight: T2, tag: 'c', ...z }), `[op1][opt2]overlay=0:0:${en(t2 ?? card)}[${outLabel}]`);
+  let cur = 'opbase', n = 0;
+  const lay = (src, c) => { const nx = `op${++n}`; parts.push(`[${cur}][${src}]overlay=0:0:${en(c)}[${nx}]`); cur = nx; };
+  for (const c of cuts) {
+    if (c.kind === 'tight') lay('opt1', c);
+    else if (c.kind === 'tight2') lay('opt2', c);
+    else if (c.kind === 'card' && cardInput != null) lay(`${cardInput}:v`, c);
+  }
+  parts.push(`[${cur}]null[${outLabel}]`);
   return parts.join(';');
 }
 

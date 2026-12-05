@@ -272,7 +272,12 @@ export function mediaFilter(inLabel, outLabel, { motion = false, zoom: zoomOn = 
     // 소재가 잘리지 않게 영역 안에 넣고, 남는 자리는 검정으로 채워 가운데 정렬한다.
     `[${inLabel}]${trim}${tc}${zoom}scale=${W}:${MH}:force_original_aspect_ratio=decrease,pad=${W}:${MH}:(ow-iw)/2:(oh-ih)/2:black[${M}]`,
     // 소재 영역을 화면의 제자리에 앉힌다. 위아래는 오버레이의 검은 띠가 덮는다.
-    ...(motion ? [`[${M}]scale=w='trunc(${W}*(1+0.12*min(t/4\\,1))/2)*2':h='trunc(${MH}*(1+0.12*min(t/4\\,1))/2)*2':eval=frame,crop=${W}:${MH}[${M2}]`] : []),
+    // 12/05: motion:'open' = 첫 장면 컷용 빠른 밀기(3초에 15% — 0초부터 눈에 보이게). 'openpush' = 같고 3초 뒤 6초에 10% 더(push 갈래).
+    //   true = 예전 느린 밀기(4초에 12%).
+    ...(motion ? [(() => { const e = motion === 'open' ? '1+0.15*min(t/3\\,1)'
+        : motion === 'openpush' ? '1+0.15*min(t/3\\,1)+0.10*min(max(t-3\\,0)/6\\,1)'   // push 갈래: 3초 뒤에도 천천히 더
+        : '1+0.12*min(t/4\\,1)';
+      return `[${M}]scale=w='trunc(${W}*(${e})/2)*2':h='trunc(${MH}*(${e})/2)*2':eval=frame,crop=${W}:${MH}[${M2}]`; })()] : []),
     `[${motion ? M2 : M}]pad=${W}:${g.H}:0:${g.media.top}:black,fps=${g.FPS},setsar=1[${outLabel}]`,
   ].join(';');
 }
