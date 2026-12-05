@@ -731,7 +731,7 @@ const MAINT_JOBS = [
   // 2026-11-13 쇼츠 주간 채널 지침(사장님 11/12 "편마다 구성 다르게, 11/16 월부터 매주 지침 1장, 제작은 그 파일만") — 월 09:00 KST.
   //   지난 주 48h 성적 → data/channel-guide/flowvium-shorts.{json,md}. video-publish·상시 쇼츠가 읽는다(lib/channel-guide).
   { label: 'channel-guide',        script: 'scripts/channel-guide.mjs',               timeoutMs: 120000,  commitPaths: ['data/channel-guide'],                 schedules: ['0 0 * * 1'],                 maxAgeH: 192 },
-  { label: 'evergreen-fill',       script: 'scripts/video/make-evergreen-short.mjs --fill 15', timeoutMs: 10800000, commitPaths: [], schedules: ['5 * * * *'], maxAgeH: 30 },
+  { label: 'evergreen-fill',       script: 'scripts/video/make-evergreen-short.mjs --fill-hours 120', timeoutMs: 10800000, commitPaths: [], schedules: ['5 * * * *'], maxAgeH: 30 },
   { label: 'shorts-spare',         script: 'scripts/shorts-spare.mjs',                timeoutMs: 1800000, commitPaths: [], reportSkipIsRun: true,                                     schedules: ['50 * * * *'],                 maxAgeH: 24 },
   { label: 'exit-quality',         script: 'scripts/analyze-exit-quality.mjs',       timeoutMs: 900000,  commitPaths: [],                                     schedules: ['40 19 * * 6'],                maxAgeH: 9 * 24 },
   { label: 'sell-outcomes',        script: 'scripts/evaluate-sell-outcomes.mjs',     timeoutMs: 600000,  commitPaths: [],                                     schedules: ['35 18 * * *'],                maxAgeH: 30 },

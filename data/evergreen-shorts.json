@@ -1,5 +1,5 @@
 {
-  "_note": "상시 쇼츠(예비 풀) 대본 — 날짜·가격·종목 권유 없음. scripts/video/make-evergreen-short.mjs 가 렌더, lib/evergreen-check 가 검사. 2026-10-28 Mac mini2(사장님 위임): 정규 렌더 실패·뉴스 파이프라인 고장 때만 나간다.",
+  "_note": "상시 쇼츠(예비 풀) 대본 — 날짜·가격·종목 권유 없음. scripts/video/make-evergreen-short.mjs 가 렌더, lib/evergreen-check 가 검사. 2026-10-28 Mac mini2(사장님 위임): 정규 렌더 실패·뉴스 파이프라인 고장 때만 나간다. 2026-12-05 사장님 예비 목표 120h — 21편 더(사람이 쓰고 agy 감수 7곳 반영).",
   "style": "flat vector illustration, clean modern editorial style, dark navy background with warm yellow and red accents, simple shapes, no text, no letters, no numbers, no digits, no charts with labels, no logos, no watermark",
   "items": [
     {
@@ -571,6 +571,552 @@
           "hook": "기억할 것 두 가지",
           "say": "첫째, 해마다 같은 수익률이 이어진다는 가정의 대략값입니다. 둘째, 주식은 손실도 나니 정해진 답이 아닙니다.",
           "image": "a checklist with two ticked boxes beside a growing coin stack"
+        }
+      ]
+    },
+    {
+      "id": "roe",
+      "title": "ROE 높은 회사, 다 좋은 회사일까",
+      "scenes": [
+        {
+          "hook": "빚으로 올린 숫자",
+          "say": "자기 돈으로 얼마나 버는지 보여 주는 숫자가 있습니다. 그런데 빚을 늘려 자기자본 비중을 줄이면 이 숫자가 올라가 보일 수 있습니다.",
+          "image": "a scale balancing a small coin pile against a large stack of borrowed coins"
+        },
+        {
+          "hook": "자기 돈으로 번 이익",
+          "say": "ROE는 순이익을 자기자본으로 나눈 값입니다. 주주가 맡긴 돈으로 한 해에 얼마를 벌었는지 보여 줍니다.",
+          "image": "a small factory producing a stream of coins from a single seed coin"
+        },
+        {
+          "hook": "함정은 부채",
+          "say": "자기자본을 줄이고 빚을 늘리면 이익이 같아도 ROE가 높아 보입니다. 다만 이자가 이익을 깎으면 오히려 내려갑니다.",
+          "image": "a tall tower standing on thin stilts over a deep gap"
+        },
+        {
+          "hook": "기억할 것 두 가지",
+          "say": "첫째, 몇 해 동안 꾸준한지 보세요. 둘째, 같은 업종 회사끼리 비교해야 뜻이 있습니다.",
+          "image": "a checklist with two ticked boxes beside a steady line of stepping stones"
+        }
+      ]
+    },
+    {
+      "id": "eps",
+      "title": "주당순이익 EPS, 주식 한 주가 번 돈",
+      "scenes": [
+        {
+          "hook": "이익은 그대론데 늘었다",
+          "say": "회사가 번 돈은 그대로인데 한 주당 이익은 늘어날 수 있습니다. 주식 수가 줄면 그렇습니다.",
+          "image": "a pie cut into fewer, larger slices"
+        },
+        {
+          "hook": "순이익 나누기 주식 수",
+          "say": "EPS는 회사 순이익을 자사주를 뺀 유통 주식 수로 나눈 값입니다. 주식 한 주가 한 해에 번 몫입니다.",
+          "image": "a large coin being divided evenly among a row of small boxes"
+        },
+        {
+          "hook": "주식 수가 변수",
+          "say": "자사주를 사들이면 나누는 유통 주식 수가 줄어 EPS가 오릅니다. 반대로 새 주식을 찍으면 몫이 묽어집니다.",
+          "image": "a jug of juice poured into more and more glasses, each getting lighter in color"
+        },
+        {
+          "hook": "기억할 것 두 가지",
+          "say": "첫째, 이익이 늘어서인지 주식 수가 줄어서인지 나눠 보세요. 둘째, PER 계산의 바탕이 바로 EPS입니다.",
+          "image": "a checklist with two ticked boxes beside a magnifying glass over a pie chart without labels"
+        }
+      ]
+    },
+    {
+      "id": "operating-margin",
+      "title": "매출은 같은데 남는 돈이 다른 이유",
+      "scenes": [
+        {
+          "hook": "많이 팔아도 남는 게 없다",
+          "say": "손님이 줄을 서는 가게도 손에 쥐는 게 적을 수 있습니다. 본업의 실속을 보여 주는 숫자가 있습니다.",
+          "image": "a busy shop with a long queue but an almost empty cash drawer"
+        },
+        {
+          "hook": "백 원 팔아 몇 원 남나",
+          "say": "영업이익률은 영업이익을 매출로 나눈 값입니다. 본업으로 물건을 팔아 얼마나 남기는지 보여 줍니다.",
+          "image": "a coin passing through a sieve, a small portion collected below"
+        },
+        {
+          "hook": "업종마다 기준이 다르다",
+          "say": "유통처럼 많이 팔고 적게 남기는 업종도, 소프트웨어처럼 많이 남기는 업종도 있습니다.",
+          "image": "two shops side by side, one stacked with many boxes, one with a single glowing laptop"
+        },
+        {
+          "hook": "기억할 것 두 가지",
+          "say": "첫째, 같은 업종끼리 비교하세요. 둘째, 높아지는 추세인지 낮아지는 추세인지가 더 중요합니다.",
+          "image": "a checklist with two ticked boxes beside a gently rising path"
+        }
+      ]
+    },
+    {
+      "id": "free-cash-flow",
+      "title": "이익은 났는데 현금이 없는 회사",
+      "scenes": [
+        {
+          "hook": "장부엔 흑자, 통장은 텅",
+          "say": "장부에는 이익이 났다고 적혀 있는데 회사 통장은 비어 있을 수 있습니다. 외상으로 판 돈이 아직 안 들어왔기 때문입니다.",
+          "image": "an open ledger with a bright upward arrow next to an empty open wallet"
+        },
+        {
+          "hook": "실제로 남은 현금",
+          "say": "잉여현금흐름은 영업으로 들어온 현금에서 설비 투자에 쓴 돈을 뺀 것입니다. 회사가 마음대로 쓸 수 있는 돈입니다.",
+          "image": "water flowing into a tank, some drawn off to a machine, the rest pooling in a reservoir"
+        },
+        {
+          "hook": "배당과 빚 갚기의 원천",
+          "say": "배당을 주고, 빚을 갚고, 자사주를 사는 돈이 모두 여기서 나옵니다. 이익보다 거짓말을 덜 합니다.",
+          "image": "a reservoir feeding three small channels toward a house, a bank, and a piggy bank"
+        },
+        {
+          "hook": "기억할 것 두 가지",
+          "say": "첫째, 이익과 현금흐름이 오래 엇갈리면 이유를 확인하세요. 둘째, 큰 투자를 하는 해에는 잠시 줄 수 있습니다.",
+          "image": "a checklist with two ticked boxes beside a water tank gauge"
+        }
+      ]
+    },
+    {
+      "id": "debt-ratio",
+      "title": "부채비율 높으면 다 위험한 회사일까",
+      "scenes": [
+        {
+          "hook": "빚이 많아도 멀쩡한 곳",
+          "say": "빚이 많은데도 아무 문제 없는 회사가 있고, 빚이 적은데 위태로운 회사도 있습니다.",
+          "image": "two houses, one large with a heavy backpack yet standing firm, one small and cracked"
+        },
+        {
+          "hook": "부채 나누기 자기자본",
+          "say": "부채비율은 빚을 자기자본으로 나눈 값입니다. 자기 돈에 비해 남의 돈을 얼마나 끌어다 쓰는지 보여 줍니다.",
+          "image": "a balance scale with a heavy bag of borrowed coins on one side and a smaller own pile on the other"
+        },
+        {
+          "hook": "갚을 힘이 더 중요",
+          "say": "버는 돈으로 이자를 넉넉히 낼 수 있으면 빚은 성장의 지렛대가 됩니다. 못 내면 짐이 됩니다.",
+          "image": "a lever lifting a large rock with a small fulcrum"
+        },
+        {
+          "hook": "기억할 것 두 가지",
+          "say": "첫째, 은행·건설처럼 원래 빚이 많은 업종이 있습니다. 둘째, 영업이익으로 이자를 몇 번 낼 수 있는지 같이 보세요.",
+          "image": "a checklist with two ticked boxes beside a sturdy bridge"
+        }
+      ]
+    },
+    {
+      "id": "buyback",
+      "title": "자사주 매입하면 주가가 오르는 이유",
+      "scenes": [
+        {
+          "hook": "회사가 자기 주식을 산다",
+          "say": "회사가 시장에서 자기 회사 주식을 사들이는 일이 있습니다. 주주에게는 대체로 반가운 소식입니다.",
+          "image": "a company building with a hand reaching out to collect certificates back"
+        },
+        {
+          "hook": "남은 주식의 몫이 커진다",
+          "say": "사들인 주식만큼 시장에 도는 주식이 줄어듭니다. 그만큼 남은 한 주가 가진 회사 몫이 커집니다.",
+          "image": "a pizza with a few slices removed, the remaining slices growing larger"
+        },
+        {
+          "hook": "소각까지 해야 확실",
+          "say": "사들인 주식을 없애는 소각까지 하면 효과가 굳어집니다. 그냥 쌓아 두면 나중에 다시 팔 수도 있습니다.",
+          "image": "certificates dropping into a small furnace with a warm glow"
+        },
+        {
+          "hook": "기억할 것 두 가지",
+          "say": "첫째, 소각 계획이 있는지 공시를 보세요. 둘째, 투자할 곳이 없어 사는 건지도 함께 생각해 보세요.",
+          "image": "a checklist with two ticked boxes beside a document with a stamp"
+        }
+      ]
+    },
+    {
+      "id": "dollar-cost-averaging",
+      "title": "적립식 투자, 나눠 사면 뭐가 다를까",
+      "scenes": [
+        {
+          "hook": "쌀 때 더 많이 산다",
+          "say": "매달 같은 돈으로 주식을 사면 쌀 때는 저절로 더 많이, 비쌀 때는 더 적게 사게 됩니다.",
+          "image": "a basket filling with more apples when apples are small and fewer when they are large"
+        },
+        {
+          "hook": "타이밍 고민을 덜어 준다",
+          "say": "언제 사야 할지 맞히기는 전문가도 어렵습니다. 나눠 사면 한 번에 비싸게 살 위험을 줄입니다.",
+          "image": "a calendar with evenly spaced small coins dropped into a jar"
+        },
+        {
+          "hook": "손실을 막아 주진 않는다",
+          "say": "오랫동안 계속 떨어지는 자산이라면 나눠 사도 손실이 납니다. 무엇을 사는지가 먼저입니다.",
+          "image": "a staircase going steadily downward with a small figure carrying coins"
+        },
+        {
+          "hook": "기억할 것 두 가지",
+          "say": "첫째, 꾸준히 이어 가야 효과가 납니다. 둘째, 분산된 상품과 함께 쓸 때 위험이 더 줄어듭니다.",
+          "image": "a checklist with two ticked boxes beside a jar slowly filling with coins"
+        }
+      ]
+    },
+    {
+      "id": "fee-compounding",
+      "title": "작은 수수료가 오래 쌓이면 생기는 일",
+      "scenes": [
+        {
+          "hook": "티 안 나는 비용",
+          "say": "수수료는 한 해만 보면 아주 작아 보입니다. 하지만 오래 두면 생각보다 큰 차이를 만듭니다.",
+          "image": "a tiny leak dripping from a large water barrel"
+        },
+        {
+          "hook": "복리로 같이 깎인다",
+          "say": "수익은 복리로 불어나는데, 수수료도 해마다 그 불어난 돈에서 빠져나갑니다. 그래서 차이가 갈수록 벌어집니다.",
+          "image": "two snowballs rolling downhill, one slowly shedding snow"
+        },
+        {
+          "hook": "같은 상품, 다른 비용",
+          "say": "같은 지수를 따라가는 상품이어도 비용이 다를 수 있습니다. 총보수에 기타비용까지 더한 실제 부담 비용을 비교해 보세요.",
+          "image": "two identical boxes on a shelf with different sized price tags without numbers"
+        },
+        {
+          "hook": "기억할 것 두 가지",
+          "say": "첫째, 오래 들고 갈수록 비용 차이가 커집니다. 둘째, 자주 사고팔면 거래 비용도 쌓입니다.",
+          "image": "a checklist with two ticked boxes beside an hourglass"
+        }
+      ]
+    },
+    {
+      "id": "kospi-kosdaq",
+      "title": "코스피와 코스닥은 뭐가 다를까",
+      "scenes": [
+        {
+          "hook": "같은 주식, 다른 시장",
+          "say": "한국 주식은 크게 두 시장에서 거래됩니다. 어디에 상장했는지에 따라 성격이 꽤 다릅니다.",
+          "image": "two market halls side by side, one large and classical, one modern and glassy"
+        },
+        {
+          "hook": "코스피는 큰 회사 중심",
+          "say": "코스피는 유가증권시장입니다. 오래되고 덩치가 큰 회사가 많고, 상장 기준도 더 엄격합니다.",
+          "image": "a row of large sturdy ships in a harbor"
+        },
+        {
+          "hook": "코스닥은 성장 기업 중심",
+          "say": "코스닥은 기술과 성장성을 보는 시장입니다. 작은 회사가 많아 주가가 더 크게 움직이는 편입니다.",
+          "image": "a fleet of small fast speedboats making waves"
+        },
+        {
+          "hook": "기억할 것 두 가지",
+          "say": "첫째, 코스닥에서 크면 코스피로 옮기기도 합니다. 둘째, 같은 업종이어도 시장에 따라 흔들림이 다릅니다.",
+          "image": "a checklist with two ticked boxes beside a small boat sailing toward a big harbor"
+        }
+      ]
+    },
+    {
+      "id": "preferred-stock",
+      "title": "우선주는 왜 보통주보다 쌀까",
+      "scenes": [
+        {
+          "hook": "같은 회사, 다른 가격",
+          "say": "같은 회사 주식인데 이름 뒤에 우가 붙으면 가격이 다릅니다. 대개 더 쌉니다.",
+          "image": "two identical company buildings, one with a small extra badge"
+        },
+        {
+          "hook": "배당 먼저, 투표권 없음",
+          "say": "우선주는 배당을 먼저 받거나 조금 더 받는 대신, 주주총회에서 투표할 권리가 없는 주식입니다.",
+          "image": "a person receiving a coin first in line while a ballot box sits closed"
+        },
+        {
+          "hook": "거래가 적은 것도 이유",
+          "say": "사고파는 사람이 적어 원하는 값에 거래하기 어렵습니다. 그래서 더 싸게 거래되는 경우가 많습니다.",
+          "image": "a quiet market stall with only one customer"
+        },
+        {
+          "hook": "기억할 것 두 가지",
+          "say": "첫째, 배당을 중시하는 사람에게 맞을 수 있습니다. 둘째, 거래가 적어 가격이 갑자기 튈 수 있습니다.",
+          "image": "a checklist with two ticked boxes beside a coin purse"
+        }
+      ]
+    },
+    {
+      "id": "credit-spread",
+      "title": "회사채 금리가 오르면 무슨 신호일까",
+      "scenes": [
+        {
+          "hook": "회사 돈줄이 마른다는 신호",
+          "say": "주식보다 먼저 위험을 알려 주는 시장이 있습니다. 회사들이 돈을 빌리는 회사채 시장입니다.",
+          "image": "a river feeding factories slowly drying up to a thin stream"
+        },
+        {
+          "hook": "국채와의 금리 차이",
+          "say": "회사채 금리에서 같은 만기 국채 금리를 뺀 차이를 신용 스프레드라고 합니다. 회사가 돈을 못 갚을 위험에 붙는 웃돈입니다.",
+          "image": "two ladders side by side, one taller by a gap highlighted in warm yellow"
+        },
+        {
+          "hook": "차이가 벌어지면 경계",
+          "say": "이 차이가 커지면 투자자들이 회사에 돈을 빌려주기 꺼린다는 뜻입니다. 경기 걱정이 커질 때 흔히 나타납니다.",
+          "image": "a widening crack between two cliffs with a small bridge over it"
+        },
+        {
+          "hook": "기억할 것 두 가지",
+          "say": "첫째, 주가보다 먼저 움직일 때가 있습니다. 둘째, 등급이 낮은 회사채일수록 더 크게 반응합니다.",
+          "image": "a checklist with two ticked boxes beside a barometer"
+        }
+      ]
+    },
+    {
+      "id": "yield-curve",
+      "title": "장단기 금리 역전이 경기 신호로 불리는 이유",
+      "scenes": [
+        {
+          "hook": "짧은 빚 이자가 더 비싸다",
+          "say": "보통은 오래 빌릴수록 이자가 높습니다. 그런데 가끔 짧게 빌리는 이자가 더 높아지는 때가 있습니다.",
+          "image": "a short ladder standing taller than a long ladder"
+        },
+        {
+          "hook": "보통은 장기가 높다",
+          "say": "돈을 오래 묶어 두면 그만큼 위험과 물가를 더 견뎌야 해서 장기 금리가 높은 게 보통입니다.",
+          "image": "a long road gently climbing uphill toward the horizon"
+        },
+        {
+          "hook": "역전은 둔화 예상",
+          "say": "시장이 앞으로 경기가 식고 금리가 내려갈 거라 보면 장기 금리가 먼저 내려가 순서가 뒤집힙니다.",
+          "image": "a road that dips downward ahead under gray clouds"
+        },
+        {
+          "hook": "기억할 것 두 가지",
+          "say": "첫째, 과거 경기 침체 앞에 자주 나타났습니다. 둘째, 언제 침체가 오는지는 들쭉날쭉해서 시점 신호로 쓰긴 어렵습니다.",
+          "image": "a checklist with two ticked boxes beside a weather vane"
+        }
+      ]
+    },
+    {
+      "id": "strong-dollar-em",
+      "title": "달러가 강해지면 신흥국 증시가 흔들리는 이유",
+      "scenes": [
+        {
+          "hook": "달러가 오르면 돈이 떠난다",
+          "say": "달러 값이 오르면 신흥국 주식시장에서 외국인 돈이 빠져나가는 일이 자주 생깁니다.",
+          "image": "a large magnet pulling coins away from a group of smaller islands"
+        },
+        {
+          "hook": "환차손을 피해 떠난다",
+          "say": "외국인은 주가가 그대로여도 그 나라 돈 가치가 떨어지면 달러로 바꿀 때 손해를 봅니다.",
+          "image": "a coin shrinking as it crosses a bridge between two islands"
+        },
+        {
+          "hook": "달러 빚 부담도 커진다",
+          "say": "달러로 빚을 진 기업과 나라는 갚아야 할 돈이 불어납니다. 그래서 경기 걱정이 함께 커집니다.",
+          "image": "a backpack growing heavier on a small figure climbing a hill"
+        },
+        {
+          "hook": "기억할 것 두 가지",
+          "say": "첫째, 환율과 외국인 매매를 함께 보세요. 둘째, 수출 기업은 오히려 득을 보기도 합니다.",
+          "image": "a checklist with two ticked boxes beside a pair of balancing scales"
+        }
+      ]
+    },
+    {
+      "id": "oil-price-sectors",
+      "title": "유가가 오르면 웃는 업종과 우는 업종",
+      "scenes": [
+        {
+          "hook": "같은 유가, 엇갈린 표정",
+          "say": "기름값이 오르면 어떤 회사는 이익이 늘고, 어떤 회사는 비용이 늘어 울상이 됩니다.",
+          "image": "an oil drop with a smiling sun on one side and a rain cloud on the other"
+        },
+        {
+          "hook": "원유 캐는 회사는 웃는다",
+          "say": "원유를 캐서 파는 회사는 팔 값이 올라 이익이 커지는 편입니다. 정유사는 유가보다 정제마진에 따라 이익이 갈립니다.",
+          "image": "an oil rig at sea glowing under warm light"
+        },
+        {
+          "hook": "항공·운송은 운다",
+          "say": "연료를 많이 쓰는 항공사와 운송 회사는 비용이 늘어 이익이 줄어드는 편입니다.",
+          "image": "an airplane with a heavy fuel tank weighing it down on the runway"
+        },
+        {
+          "hook": "기억할 것 두 가지",
+          "say": "첫째, 오른 비용을 값에 얼마나 넘길 수 있는지가 관건입니다. 둘째, 유가가 너무 오르면 경기 전체가 식을 수 있습니다.",
+          "image": "a checklist with two ticked boxes beside a thermometer"
+        }
+      ]
+    },
+    {
+      "id": "margin-call",
+      "title": "빚내서 산 주식, 반대매매가 무서운 이유",
+      "scenes": [
+        {
+          "hook": "내 뜻과 상관없이 팔린다",
+          "say": "빚을 내 산 주식은 주가가 많이 떨어지면 내 뜻과 상관없이 팔려 나갈 수 있습니다.",
+          "image": "a hand reaching in to pull a certificate out of a locked drawer"
+        },
+        {
+          "hook": "담보가 모자라면",
+          "say": "증권사는 빌려준 돈의 담보로 주식을 잡아 둡니다. 주가가 떨어져 담보가 모자라면 돈을 더 넣으라고 요구합니다.",
+          "image": "a scale tipping as weights on one side shrink"
+        },
+        {
+          "hook": "못 채우면 강제로 판다",
+          "say": "기한 안에 못 채우면 증권사가 주식을 시장에 팔아 빌려준 돈을 회수합니다. 이걸 반대매매라고 합니다.",
+          "image": "a domino line of certificates falling one after another"
+        },
+        {
+          "hook": "기억할 것 두 가지",
+          "say": "첫째, 반대매매가 몰리면 하락이 더 커질 수 있습니다. 둘째, 빚을 쓰면 손실도 그만큼 커집니다.",
+          "image": "a checklist with two ticked boxes beside a warning triangle without text"
+        }
+      ]
+    },
+    {
+      "id": "ipo-first-day",
+      "title": "공모주, 상장 첫날 주가가 출렁이는 이유",
+      "scenes": [
+        {
+          "hook": "첫날은 값을 찾는 날",
+          "say": "새로 상장한 주식은 첫날 크게 오르기도, 크게 빠지기도 합니다. 시장이 처음 값을 매기는 날이기 때문입니다.",
+          "image": "a new ship being launched into choppy water"
+        },
+        {
+          "hook": "공모가는 협상한 값",
+          "say": "공모가는 회사와 주관사가 기관 투자자들의 수요를 보고 정한 값입니다. 시장 가격과는 다를 수 있습니다.",
+          "image": "two hands shaking over a table with a sealed envelope"
+        },
+        {
+          "hook": "풀리는 물량이 변수",
+          "say": "첫날 팔 수 있는 주식이 많으면 차익을 챙기려는 매물이 쏟아질 수 있습니다.",
+          "image": "a floodgate opening with a stream of certificates"
+        },
+        {
+          "hook": "기억할 것 두 가지",
+          "say": "첫째, 상장 직후 팔 수 있는 물량을 확인하세요. 둘째, 의무 보유 기간이 끝나는 날도 다시 흔들릴 수 있습니다.",
+          "image": "a checklist with two ticked boxes beside a lock and a key"
+        }
+      ]
+    },
+    {
+      "id": "payout-ratio",
+      "title": "배당성향, 번 돈의 얼마를 나눠 줄까",
+      "scenes": [
+        {
+          "hook": "이익 중 얼마를 돌려주나",
+          "say": "회사가 번 돈 가운데 얼마를 주주에게 나눠 주는지 보여 주는 숫자가 있습니다.",
+          "image": "a basket of fruit being shared between a family and a storage room"
+        },
+        {
+          "hook": "배당금 나누기 순이익",
+          "say": "배당성향은 배당금 총액을 순이익으로 나눈 값입니다. 높을수록 번 돈을 많이 돌려준다는 뜻입니다.",
+          "image": "a coin being split, part handed to people and part kept in a vault"
+        },
+        {
+          "hook": "너무 높아도 문제",
+          "say": "번 돈보다 더 많이 나눠 주면 오래 이어 가기 어렵습니다. 성장에 쓸 돈이 줄기도 합니다.",
+          "image": "a well with a bucket drawing more water than flows in"
+        },
+        {
+          "hook": "기억할 것 두 가지",
+          "say": "첫째, 배당이 몇 해 동안 꾸준했는지 보세요. 둘째, 성장 회사는 일부러 적게 나누기도 합니다.",
+          "image": "a checklist with two ticked boxes beside a young tree being watered"
+        }
+      ]
+    },
+    {
+      "id": "beta",
+      "title": "시장보다 더 흔들리는 주식, 베타 읽는 법",
+      "scenes": [
+        {
+          "hook": "같은 파도, 다른 출렁임",
+          "say": "시장이 조금 움직일 때 훨씬 크게 움직이는 주식이 있고, 거의 안 움직이는 주식도 있습니다.",
+          "image": "two boats on the same wave, one bobbing gently, one tossed high"
+        },
+        {
+          "hook": "베타가 1이면 시장만큼",
+          "say": "베타는 시장이 움직일 때 그 주식이 얼마나 따라 움직였는지 보여 줍니다. 1보다 크면 더 크게 움직였다는 뜻입니다.",
+          "image": "a large pendulum and a smaller pendulum swinging together at different widths"
+        },
+        {
+          "hook": "오를 때도 내릴 때도",
+          "say": "베타가 높으면 시장이 오를 때 더 오르지만, 내릴 때도 더 빠집니다.",
+          "image": "a rollercoaster with steep ups and downs beside a gentle hill path"
+        },
+        {
+          "hook": "기억할 것 두 가지",
+          "say": "첫째, 과거 움직임으로 잰 값이라 앞으로도 같다는 보장은 없습니다. 둘째, 내 마음이 견딜 흔들림인지 먼저 생각하세요.",
+          "image": "a checklist with two ticked boxes beside a calm lake"
+        }
+      ]
+    },
+    {
+      "id": "growth-vs-value",
+      "title": "성장주와 가치주는 어떻게 다를까",
+      "scenes": [
+        {
+          "hook": "미래를 살까, 지금을 살까",
+          "say": "주식을 고르는 큰 갈래가 둘 있습니다. 앞으로 크게 벌 회사를 사거나, 지금 싸게 거래되는 회사를 삽니다.",
+          "image": "a fork in a road, one path toward a sunrise and one toward a sturdy house"
+        },
+        {
+          "hook": "성장주는 미래 이익",
+          "say": "성장주는 지금보다 앞으로 벌 이익에 값이 매겨집니다. 기대가 꺾이면 크게 흔들립니다.",
+          "image": "a young sapling with a long shadow shaped like a big tree"
+        },
+        {
+          "hook": "가치주는 지금 체력",
+          "say": "가치주는 지금 버는 이익이나 가진 자산에 비해 싸게 거래되는 주식입니다. 천천히 움직이는 편입니다.",
+          "image": "an old sturdy oak tree with deep roots"
+        },
+        {
+          "hook": "기억할 것 두 가지",
+          "say": "첫째, 금리가 오르면 성장주가 더 흔들리는 편입니다. 둘째, 싸 보이는 데는 이유가 있을 수도 있습니다.",
+          "image": "a checklist with two ticked boxes beside a sapling and an oak side by side"
+        }
+      ]
+    },
+    {
+      "id": "order-types",
+      "title": "시장가와 지정가 주문은 뭐가 다를까",
+      "scenes": [
+        {
+          "hook": "누른 값에 안 사질 때",
+          "say": "화면에 보인 값에 샀다고 생각했는데 다른 값에 체결될 때가 있습니다. 주문 방식 때문입니다.",
+          "image": "a hand pressing a button while a price tag flips to a different shape"
+        },
+        {
+          "hook": "시장가는 지금 바로",
+          "say": "시장가 주문은 값을 정하지 않고 지금 나와 있는 값에 바로 사고팝니다. 빠르지만 값을 고를 수 없습니다.",
+          "image": "a runner sprinting through a finish line"
+        },
+        {
+          "hook": "지정가는 내 값에만",
+          "say": "지정가 주문은 내가 정한 값이나 그보다 나은 값에만 체결됩니다. 값은 지키지만 안 사질 수도 있습니다.",
+          "image": "a person waiting patiently at a gate with a ticket"
+        },
+        {
+          "hook": "기억할 것 두 가지",
+          "say": "첫째, 거래가 적은 주식은 시장가로 사면 값이 크게 튈 수 있습니다. 둘째, 급할수록 주문 방식을 확인하세요.",
+          "image": "a checklist with two ticked boxes beside a stopwatch"
+        }
+      ]
+    },
+    {
+      "id": "liquidity",
+      "title": "거래가 적은 주식이 위험한 이유",
+      "scenes": [
+        {
+          "hook": "팔고 싶어도 못 판다",
+          "say": "주가가 아무리 좋아 보여도 사려는 사람이 없으면 팔 수가 없습니다. 이걸 유동성 위험이라고 합니다.",
+          "image": "a market stall with goods piled high and no customers"
+        },
+        {
+          "hook": "호가 사이가 벌어진다",
+          "say": "거래가 적으면 사려는 값과 팔려는 값 사이가 벌어집니다. 사는 순간 이미 손해를 안고 시작합니다.",
+          "image": "two cliffs with a wide gap between them"
+        },
+        {
+          "hook": "작은 주문에도 크게 튄다",
+          "say": "적은 돈으로도 주가가 크게 움직여 갑자기 급등하거나 급락하기 쉽습니다.",
+          "image": "a small pebble making a big splash in a tiny pond"
+        },
+        {
+          "hook": "기억할 것 두 가지",
+          "say": "첫째, 거래량뿐 아니라 실제 거래대금을 꼭 확인하세요. 둘째, 급하게 팔아야 할 돈이라면 더 조심하세요.",
+          "image": "a checklist with two ticked boxes beside a narrow doorway"
         }
       ]
     }

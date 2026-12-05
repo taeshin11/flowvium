@@ -22,7 +22,7 @@ test('가장 늦은 공개 시각(순서가 섞여 있어도)', () => {
 
 test('첫 줄: KST 로, 48시간 넘으면 비상', () => {
   const now = Date.parse('2026-11-13T13:00:00Z');
-  assert.equal(firstLine({ last: '2026-11-13T07:26:56+00:00', hours: 46, now }), '마지막 실제 공개 11/13 16:26 · 예비 46시간');
-  assert.equal(firstLine({ last: '2026-11-11T12:00:00Z', hours: 46, now }), '🚨 비상 — 마지막 실제 공개 11/11 21:00 (49시간 전) · 예비 46시간');
-  assert.equal(firstLine({ last: null, hours: 46, now }), '🚨 비상 — 공개 화면에서 영상을 못 읽음 · 예비 46시간');
+  assert.equal(firstLine({ last: '2026-11-13T07:26:56+00:00', hours: 46, now }), '마지막 실제 공개 11/13 16:26 · 예비 46h / 목표 120h');
+  assert.equal(firstLine({ last: '2026-11-11T12:00:00Z', hours: 46, now }), '🚨 비상 — 마지막 실제 공개 11/11 21:00 (49시간 전) · 예비 46h / 목표 120h');
+  assert.equal(firstLine({ last: null, hours: 46, now }), '🚨 비상 — 공개 화면에서 영상을 못 읽음 · 예비 46h / 목표 120h');
 });

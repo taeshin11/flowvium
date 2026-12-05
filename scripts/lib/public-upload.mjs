@@ -19,8 +19,8 @@ export function lastPublic(entries) {
 const kst = (ms) => new Date(ms + 9 * 3600e3).toISOString().replace(/^\d{4}-(\d{2})-(\d{2})T(\d{2}):(\d{2}).*/, '$1/$2 $3:$4');
 
 /** 22:00 보고 첫 줄. 공개 시각을 못 읽으면 '모름'이 아니라 비상이다 — 확인 못 한 것을 괜찮다고 쓰지 않는다. */
-export function firstLine({ last, hours, now = Date.now() }) {
-  const reserve = `예비 ${hours}시간`;
+export function firstLine({ last, hours, target = 120, now = Date.now() }) {
+  const reserve = `예비 ${hours}h / 목표 ${target}h`;   // 12/05 사장님: 목표 120h 를 첫 줄에
   if (!last || Number.isNaN(Date.parse(last))) return `🚨 비상 — 공개 화면에서 영상을 못 읽음 · ${reserve}`;
   const t = Date.parse(last);
   const age = (now - t) / 3600e3;

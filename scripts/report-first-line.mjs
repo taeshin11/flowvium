@@ -5,7 +5,7 @@
 // 사용: node scripts/report-first-line.mjs
 import { loadEnvLocal } from './lib/llm-config.mjs';
 import { openDb } from './lib/db.mjs';
-import { listSpares, evergreenDir, spareDir } from './lib/shorts-spare.mjs';
+import { listSpares, evergreenDir, spareDir, RESERVE_TARGET_H } from './lib/shorts-spare.mjs';
 import { feedUrl, parseFeed, lastPublic, firstLine } from './lib/public-upload.mjs';
 
 loadEnvLocal();
@@ -21,6 +21,6 @@ const news = listSpares(spareDir()).filter((x) => Date.now() - x.createdAt <= 6 
 const perDay = openDb().prepare("SELECT COUNT(*) / 7.0 AS r FROM shorts_published WHERE datetime(published_at) >= datetime('now','-7 days')").get().r;
 const hours = perDay > 0 ? Math.round(((pool + news) / perDay) * 24) : 0;
 
-const line = firstLine({ last, hours });
+const line = firstLine({ last, hours, target: RESERVE_TARGET_H });
 console.log(line);
 process.exit(line.startsWith('🚨') ? 2 : 0);

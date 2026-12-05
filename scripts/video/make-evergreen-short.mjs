@@ -15,6 +15,7 @@
  *
  * 사용: node scripts/video/make-evergreen-short.mjs --id per        # 한 편
  *       node scripts/video/make-evergreen-short.mjs --fill 15       # 풀이 15편이 될 때까지(이미 나간 주제·풀에 있는 주제는 건너뜀)
+ *       node scripts/video/make-evergreen-short.mjs --fill-hours 120  # 12/05: 하루 공개 편수 × 120h 만큼(lib/shorts-spare evergreenTarget)
  */
 import { chromium } from 'playwright';
 import ffmpegPath from 'ffmpeg-static';
@@ -278,7 +279,18 @@ const onQuota = (e) => {
   log(`그림 할당량 소진 — 여기서 멈춘다(${e.message}). ${at.slice(11, 16)}Z 뒤 첫 실행이 이어서 채운다`);
 };
 const ID = arg('--id', null);
-const FILL = Number(arg('--fill', 0));
+// 2026-12-05 사장님(Mac mini2 경유) 예비 목표 120h: --fill-hours H 면 목표 편수를 하루 공개 편수(최근 7일)로 계산한다
+//   (report-first-line 과 같은 식 — lib/shorts-spare evergreenTarget). --fill N 은 그대로 고정 편수.
+let FILL = Number(arg('--fill', 0));
+const FILL_HOURS = Number(arg('--fill-hours', 0));
+if (FILL_HOURS > 0) {
+  const { evergreenTarget } = await import('../lib/shorts-spare.mjs');
+  const { openDb } = await import('../lib/db.mjs');
+  let perDay = null;
+  try { perDay = openDb().prepare("SELECT COUNT(*) / 7.0 AS r FROM shorts_published WHERE datetime(published_at) >= datetime('now','-7 days')").get().r; } catch { /* 모르면 15 */ }
+  FILL = evergreenTarget(perDay, FILL_HOURS);
+  log(`목표 ${FILL_HOURS}시간 — 하루 ${perDay == null ? '?' : perDay.toFixed(2)}편 기준 ${FILL}편`);
+}
 if (ID) {
   const item = DATA.items.find((x) => x.id === ID);
   if (!item) { console.error(`없는 id: ${ID}`); process.exit(2); }

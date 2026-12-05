@@ -118,5 +118,15 @@ mkdirSync(join(spares, 'broken'), { recursive: true });   // 영상 없는 반�
   pickEvergreen({ dir: r7, prev: { layout: 'zoom', motion: 'push' } })?.meta.keyword === '새것' ? ok('[7d] 상시 편도 같은 규칙') : bad(`[7d] ${pickEvergreen({ dir: r7, prev: { layout: 'zoom', motion: 'push' } })?.meta.keyword}`);
   pickEvergreen({ dir: r7 })?.meta.keyword === '조금전' ? ok('[7e] 상시 편 prev 없으면 종전대로 오래된 것부터') : bad('[7e]');
 }
+// 12/05 사장님(Mac mini2 경유): 예비 목표 120시간(전에는 36시간). 뉴스 예비는 6시간 규칙 그대로, 그 위에 상시 쇼츠 풀을 하루 편수 × 5일만큼.
+{
+  const { RESERVE_TARGET_H, evergreenTarget } = await import('./shorts-spare.mjs');
+  const a = RESERVE_TARGET_H === 120;
+  const b = evergreenTarget(6.86) === 35;          // 하루 6.86편 × 120h/24 = 34.3 → 올림 35
+  const c = evergreenTarget(0) === 15 && evergreenTarget(null) === 15;   // 하루 편수를 모르면 예전 15
+  const d = evergreenTarget(30) === 80;            // 위 상한(그림 할당량·디스크)
+  (a && b && c && d) ? ok(' [12/05] 예비 120h — 풀 목표 = 하루 편수 × 5일(올림), 모르면 15, 상한 80') : bad(`[12/05] ${[a, b, c, d]}`);
+}
+
 console.log(fail ? `\n❌ ${fail}건 실패` : '\n✅ 전부 통과');
 process.exit(fail ? 1 : 0);

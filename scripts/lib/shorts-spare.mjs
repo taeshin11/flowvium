@@ -56,6 +56,16 @@ export function pickSpare({ dir, maxAgeH = 6, isPublished = () => false, now = D
   return preferOtherCombo(listSpares(dir).filter((s) => now - s.createdAt <= maxAgeH * 3600e3 && !isPublished(s.meta.keyword)), prev)[0] ?? null;
 }
 
+/** 예비 목표(시간). 2026-12-05 사장님(Mac mini2 경유): 모든 채널 120시간(전에는 36시간).
+ *  뉴스 예비는 6시간 안 것만(pickSpare maxAgeH) 그대로 — 그 위에 상시 쇼츠 풀을 하루 편수 × 목표 시간만큼 둔다. */
+export const RESERVE_TARGET_H = 120;
+/** 상시 쇼츠 풀 목표 편수 = 올림(하루 공개 편수 × 목표/24). 하루 편수를 모르면 예전 15, 위로는 80(그림 할당량·디스크). */
+export function evergreenTarget(perDay, hours = RESERVE_TARGET_H) {
+  const n = Number(perDay);
+  if (!(n > 0)) return 15;
+  return Math.min(80, Math.ceil(Math.round(n * hours / 24 * 100) / 100));
+}
+
 /**
  * 상시 쇼츠 풀(2026-10-28 Mac mini2, 사장님 위임 — "테크이슈와 같은 규칙, 36시간치").
  *   날짜·가격 없는 주식 상식(scripts/video/make-evergreen-short.mjs)이라 기한이 없다. 뉴스 예비가 없을 때만 쓴다.
