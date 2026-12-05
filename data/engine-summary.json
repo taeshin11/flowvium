@@ -1,9 +1,9 @@
 {
- "at": "2026-12-04T22:45:19.783Z",
+ "at": "2026-12-05T07:45:22.011Z",
  "protocol": "docs/prospective-study-protocol.md v0.3",
  "studyStartedAt": "2026-10-15T13:20:17.795Z",
- "ledgerLines": 247,
- "signals": 30874,
+ "ledgerLines": 249,
+ "signals": 31098,
  "newSignals": 9631,
  "priceFetchFailed": 0,
  "note": "순초과 = 종목 - 기준지수 - 왕복비용(US 15bp·KR 40bp 가정). t 는 Newey-West(lag=h-1). 확증은 24주(20일) — 그 전 숫자는 방향만.",
@@ -178,13 +178,13 @@
   },
   "cand_unpicked|kr|20": {
    "new": 23,
-   "ok": 8,
+   "ok": 10,
    "stale": 0,
    "mismatch": 0,
-   "pending": 15,
+   "pending": 13,
    "noData": 0,
-   "days": 4,
-   "meanNet": -0.03042,
+   "days": 5,
+   "meanNet": 0.01182,
    "se": null,
    "t": null
   },
@@ -322,13 +322,13 @@
   },
   "judge_veto|kr|20": {
    "new": 27,
-   "ok": 19,
+   "ok": 20,
    "stale": 0,
    "mismatch": 0,
-   "pending": 8,
+   "pending": 7,
    "noData": 0,
-   "days": 8,
-   "meanNet": 0.03879,
+   "days": 9,
+   "meanNet": 0.01404,
    "se": null,
    "t": null
   },
@@ -402,7 +402,7 @@
    "days": 51,
    "meanNet": 0.00044,
    "se": 0.00076,
-   "t": 0.58
+   "t": 0.57
   },
   "control|us|5": {
    "new": 5200,
@@ -442,39 +442,39 @@
   },
   "control|kr|1": {
    "new": 3120,
-   "ok": 3000,
+   "ok": 3060,
    "stale": 0,
    "mismatch": 0,
-   "pending": 120,
+   "pending": 60,
    "noData": 0,
-   "days": 50,
-   "meanNet": -0.00268,
-   "se": 0.00156,
-   "t": -1.72
+   "days": 51,
+   "meanNet": -0.00245,
+   "se": 0.00154,
+   "t": -1.59
   },
   "control|kr|5": {
    "new": 3120,
-   "ok": 2640,
+   "ok": 2820,
    "stale": 0,
    "mismatch": 0,
-   "pending": 480,
+   "pending": 300,
    "noData": 0,
-   "days": 44,
-   "meanNet": 0.00112,
-   "se": 0.00664,
-   "t": 0.17
+   "days": 47,
+   "meanNet": 0.00109,
+   "se": 0.00622,
+   "t": 0.18
   },
   "control|kr|20": {
    "new": 3120,
-   "ok": 1380,
+   "ok": 1560,
    "stale": 0,
    "mismatch": 0,
-   "pending": 1740,
+   "pending": 1560,
    "noData": 0,
-   "days": 23,
-   "meanNet": 0.01573,
-   "se": 0.01589,
-   "t": 0.99
+   "days": 26,
+   "meanNet": 0.01801,
+   "se": 0.01527,
+   "t": 1.18
   },
   "control|kr|60": {
    "new": 3120,
@@ -778,13 +778,13 @@
   },
   "sell|kr|1": {
    "new": 20,
-   "ok": 18,
+   "ok": 19,
    "stale": 0,
    "mismatch": 0,
-   "pending": 2,
+   "pending": 1,
    "noData": 0,
-   "days": 8,
-   "meanNet": 0.00919,
+   "days": 9,
+   "meanNet": 0.01003,
    "se": null,
    "t": null
   },
@@ -928,7 +928,7 @@
    "pending": 3,
    "noData": 0,
    "days": 26,
-   "meanNet": 0.00038,
+   "meanNet": 0.00037,
    "se": 0.00344,
    "t": 0.11
   },
@@ -1042,13 +1042,13 @@
   },
   "funnel_veto_trend|kr|20": {
    "new": 40,
-   "ok": 36,
+   "ok": 38,
    "stale": 0,
    "mismatch": 0,
-   "pending": 4,
+   "pending": 2,
    "noData": 0,
-   "days": 6,
-   "meanNet": 0.06256,
+   "days": 7,
+   "meanNet": 0.05304,
    "se": null,
    "t": null
   },
@@ -1078,15 +1078,15 @@
   },
   "funnel_veto_other|kr|5": {
    "new": 48,
-   "ok": 46,
+   "ok": 47,
    "stale": 0,
    "mismatch": 0,
-   "pending": 2,
+   "pending": 1,
    "noData": 0,
-   "days": 13,
-   "meanNet": 0.02807,
-   "se": 0.03382,
-   "t": 0.83
+   "days": 14,
+   "meanNet": 0.02865,
+   "se": 0.03126,
+   "t": 0.92
   },
   "funnel_veto_other|kr|20": {
    "new": 48,
@@ -1134,7 +1134,7 @@
   },
   "H9 funnel_veto_trend-cand|us|1": {
    "days": 22,
-   "mean": 0.00192,
+   "mean": 0.00191,
    "se": 0.00494,
    "t": 0.39
   },
@@ -1313,14 +1313,14 @@
    "t": null
   },
   "H9 funnel_veto_trend-cand|kr|20": {
-   "days": 1,
-   "mean": 0.11351,
+   "days": 2,
+   "mean": -0.03567,
    "se": null,
    "t": null
   },
   "H10 wide funnel_veto_trend-cand|kr|20": {
-   "days": 1,
-   "mean": 0.11351,
+   "days": 2,
+   "mean": -0.03567,
    "se": null,
    "t": null
   },
@@ -1360,7 +1360,7 @@
   "contrasts": {
    "H1 pick-control|us|1": {
     "days": 29,
-    "mean": -0.0011,
+    "mean": -0.00109,
     "se": 0.00202,
     "t": -0.54
    },
@@ -1378,7 +1378,7 @@
    },
    "H9 funnel_veto_trend-cand|us|1": {
     "days": 23,
-    "mean": 0.00197,
+    "mean": 0.00196,
     "se": 0.00478,
     "t": 0.41
    },
@@ -1557,14 +1557,14 @@
     "t": null
    },
    "H9 funnel_veto_trend-cand|kr|20": {
-    "days": 2,
-    "mean": 0.05052,
+    "days": 3,
+    "mean": -0.02794,
     "se": null,
     "t": null
    },
    "H10 wide funnel_veto_trend-cand|kr|20": {
-    "days": 2,
-    "mean": 0.05052,
+    "days": 3,
+    "mean": -0.02794,
     "se": null,
     "t": null
    },
