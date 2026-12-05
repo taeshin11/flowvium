@@ -53,5 +53,6 @@ export function isStale(meta, item) {
   // 10/28: 대본이 같아도 훅 줄바꿈 규칙이 바뀌면 화면이 다르다 — 구운 줄(meta.hookLines)이 지금 규칙과 다르면 다시
   const lines = JSON.stringify(item.scenes.map((s) => hookLines(s.hook)));
   return JSON.stringify(meta?.hooks ?? null) !== JSON.stringify(hooks) || String(meta?.bodies?.[0] ?? '') !== body
-    || JSON.stringify(meta?.hookLines ?? null) !== lines;
+    || JSON.stringify(meta?.hookLines ?? null) !== lines
+    || !meta?.opening3s;   // 12/05 첫 3초(0초 소리·움직임·컷, lib/opening-check) 전에 구운 편은 다시 굽는다
 }

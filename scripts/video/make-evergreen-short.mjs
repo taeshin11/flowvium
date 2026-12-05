@@ -96,6 +96,12 @@ async function render(item) {
   const { assertNoVoBurst } = await import('../lib/vo-burst.mjs');
   const bad = assertNoVoBurst(scenes.map((s) => ({ path: s.audio, alignment: s.alignment })));
   if (bad.length) { log(`❌ ${item.id} 대사 잡음 관문: ${bad.map((b) => b.path.split('/').pop()).join(', ')}`); return false; }
+  // 12/05 사장님 "첫 3초에 임팩트" — 첫 장면 대사 앞 무음을 잘라 소리 0초 시작(make-shorts 4c 와 같다, lib/vo-lead).
+  {
+    const { trimLead } = await import('../lib/vo-lead.mjs');
+    const r = trimLead(scenes[0].audio, scenes[0].alignment);
+    if (r.cut) { scenes[0].alignment = r.alignment; if (r.durationSec) scenes[0].dur = r.durationSec; }
+  }
   const totalSec = scenes.reduce((n, s) => n + s.dur, 0);
   log(`  음성 ${totalSec.toFixed(1)}초 (${scenes.map((s) => s.dur.toFixed(1)).join('·')})`);
 
@@ -129,7 +135,12 @@ async function render(item) {
   const parts = [];
   for (let i = 0; i < scenes.length; i++) {
     const { dur, cues } = scenes[i];
-    let chain = mediaFilter('0:v', 'v0', { motion: MOTION === 'push' && i === 0 });
+    // 12/05: 첫 장면은 뉴스 쇼츠와 같은 첫 3초(0초 당긴 컷 → 원래 → 다른 높이, 0.9·1.8·2.7초 컷, 모두 0초부터 밀기 — lib/shorts-opening).
+    //   상식 편엔 기사 숫자가 없어(날짜·가격 금지) 숫자 카드는 없다.
+    const { openingCuts, openingFilter } = await import('../lib/shorts-opening.mjs');
+    let chain = i === 0
+      ? openingFilter('0:v', 'v0', { cuts: openingCuts({ dur, hasCard: false }), motion: MOTION === 'push' })
+      : mediaFilter('0:v', 'v0', { motion: false });
     cues.forEach((c, k) => {
       const from = Math.max(0, c.start).toFixed(2);
       const to = Math.min(dur, k === cues.length - 1 ? dur : c.end).toFixed(2);
@@ -171,6 +182,15 @@ async function render(item) {
     else log(`  ⚠ 음량 맞추기 실패 — 원래 크기: ${r.reason ?? after?.I}`);
   }
   spawnSync(ffmpegPath, ['-v', 'error', '-y', '-i', `${WORK}/thumb.png`, '-q:v', '3', `${WORK}/shorts-ko-thumb.jpg`], ffmpegOpts({ timeoutMs: 30000 }));
+  // 첫 3초 관문(12/05, lib/opening-check) — 어긋나면 풀에 넣지 않는다.
+  let opening3s = null;
+  {
+    const { measureOpening, judgeOpening } = await import('../lib/opening-check.mjs');
+    opening3s = measureOpening(OUT, { hookFrac: G.hook.height / G.H });
+    const p = judgeOpening(opening3s);
+    if (p.length) { log(`❌ ${item.id} 첫 3초 관문 — ${p.join(' / ')}`); return false; }
+    log(`  첫 3초: 소리 ${opening3s.soundAt}초 · 움직임 ${opening3s.motion0} · 컷 ${opening3s.cuts.join('·')}초`);
+  }
 
   // ── 메타 ── video-publish 가 읽는다. 뉴스 설명·태그(#속보·출처 표기)를 붙이지 않게 제목·설명·태그를 여기서 정한다.
   const desc = [
@@ -187,6 +207,7 @@ async function render(item) {
     thumb: thumbMeta,   // 썸네일 글·원문 — 썸네일 관문(video-publish)
     promo: pick.path ? 'flowvium' : null, explore: false, layout: LAYOUT, opener: null, motion: MOTION, trend: false,
     seconds: Number(totalSec.toFixed(1)), createdAt: new Date().toISOString(),
+    opening3s,   // 12/05 첫 3초 관문 잰 값
   };
   writeFileSync(`${WORK}/shorts-ko-meta.json`, JSON.stringify(meta, null, 2));
 
