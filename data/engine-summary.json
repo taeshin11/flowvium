@@ -1,19 +1,19 @@
 {
- "at": "2026-12-05T22:45:19.284Z",
+ "at": "2026-12-06T07:45:18.821Z",
  "protocol": "docs/prospective-study-protocol.md v0.3",
  "studyStartedAt": "2026-10-15T13:20:17.795Z",
- "ledgerLines": 252,
- "signals": 31610,
- "newSignals": 9795,
+ "ledgerLines": 254,
+ "signals": 31844,
+ "newSignals": 9801,
  "priceFetchFailed": 0,
  "note": "순초과 = 종목 - 기준지수 - 왕복비용(US 15bp·KR 40bp 가정). t 는 Newey-West(lag=h-1). 확증은 24주(20일) — 그 전 숫자는 방향만.",
  "byRoleMarketH": {
   "pick|us|1": {
-   "new": 138,
+   "new": 139,
    "ok": 137,
    "stale": 0,
    "mismatch": 1,
-   "pending": 0,
+   "pending": 1,
    "noData": 0,
    "days": 41,
    "meanNet": 0.00178,
@@ -21,11 +21,11 @@
    "t": 0.75
   },
   "pick|us|5": {
-   "new": 138,
+   "new": 139,
    "ok": 125,
    "stale": 0,
    "mismatch": 0,
-   "pending": 13,
+   "pending": 14,
    "noData": 0,
    "days": 37,
    "meanNet": 0.00364,
@@ -33,11 +33,11 @@
    "t": 0.7
   },
   "pick|us|20": {
-   "new": 138,
+   "new": 139,
    "ok": 88,
    "stale": 0,
    "mismatch": 0,
-   "pending": 50,
+   "pending": 51,
    "noData": 0,
    "days": 22,
    "meanNet": 0.00319,
@@ -45,11 +45,11 @@
    "t": 0.26
   },
   "pick|us|60": {
-   "new": 138,
+   "new": 139,
    "ok": 0,
    "stale": 0,
    "mismatch": 0,
-   "pending": 138,
+   "pending": 139,
    "noData": 0,
    "days": 0,
    "meanNet": null,
@@ -249,11 +249,11 @@
    "t": null
   },
   "judge_pass|us|1": {
-   "new": 133,
+   "new": 134,
    "ok": 132,
    "stale": 0,
    "mismatch": 1,
-   "pending": 0,
+   "pending": 1,
    "noData": 0,
    "days": 41,
    "meanNet": 0.00089,
@@ -261,11 +261,11 @@
    "t": 0.44
   },
   "judge_pass|us|5": {
-   "new": 133,
+   "new": 134,
    "ok": 120,
    "stale": 0,
    "mismatch": 0,
-   "pending": 13,
+   "pending": 14,
    "noData": 0,
    "days": 37,
    "meanNet": 0.00497,
@@ -273,11 +273,11 @@
    "t": 0.88
   },
   "judge_pass|us|20": {
-   "new": 133,
+   "new": 134,
    "ok": 79,
    "stale": 0,
    "mismatch": 0,
-   "pending": 54,
+   "pending": 55,
    "noData": 0,
    "days": 21,
    "meanNet": 0.00376,
@@ -285,11 +285,11 @@
    "t": 0.34
   },
   "judge_pass|us|60": {
-   "new": 133,
+   "new": 134,
    "ok": 0,
    "stale": 0,
    "mismatch": 0,
-   "pending": 133,
+   "pending": 134,
    "noData": 0,
    "days": 0,
    "meanNet": null,
@@ -345,11 +345,11 @@
    "t": null
   },
   "sell|us|1": {
-   "new": 115,
+   "new": 116,
    "ok": 111,
    "stale": 0,
    "mismatch": 1,
-   "pending": 3,
+   "pending": 4,
    "noData": 0,
    "days": 40,
    "meanNet": -0.00233,
@@ -357,11 +357,11 @@
    "t": -1.19
   },
   "sell|us|5": {
-   "new": 115,
+   "new": 116,
    "ok": 102,
    "stale": 0,
    "mismatch": 0,
-   "pending": 13,
+   "pending": 14,
    "noData": 0,
    "days": 38,
    "meanNet": -0.00458,
@@ -369,11 +369,11 @@
    "t": -0.84
   },
   "sell|us|20": {
-   "new": 115,
+   "new": 116,
    "ok": 64,
    "stale": 0,
    "mismatch": 0,
-   "pending": 51,
+   "pending": 52,
    "noData": 0,
    "days": 21,
    "meanNet": 0.00143,
@@ -381,11 +381,11 @@
    "t": 0.39
   },
   "sell|us|60": {
-   "new": 115,
+   "new": 116,
    "ok": 0,
    "stale": 0,
    "mismatch": 0,
-   "pending": 115,
+   "pending": 116,
    "noData": 0,
    "days": 0,
    "meanNet": null,
@@ -921,11 +921,11 @@
    "t": null
   },
   "funnel_veto_trend|us|1": {
-   "new": 149,
+   "new": 152,
    "ok": 146,
    "stale": 0,
    "mismatch": 0,
-   "pending": 3,
+   "pending": 6,
    "noData": 0,
    "days": 26,
    "meanNet": 0.00037,
@@ -933,11 +933,11 @@
    "t": 0.11
   },
   "funnel_veto_trend|us|5": {
-   "new": 149,
+   "new": 152,
    "ok": 136,
    "stale": 0,
    "mismatch": 0,
-   "pending": 13,
+   "pending": 16,
    "noData": 0,
    "days": 23,
    "meanNet": -0.00284,
@@ -945,11 +945,11 @@
    "t": -0.28
   },
   "funnel_veto_trend|us|20": {
-   "new": 149,
+   "new": 152,
    "ok": 88,
    "stale": 0,
    "mismatch": 0,
-   "pending": 61,
+   "pending": 64,
    "noData": 0,
    "days": 8,
    "meanNet": 0.00371,
@@ -957,11 +957,11 @@
    "t": null
   },
   "funnel_veto_trend|us|60": {
-   "new": 149,
+   "new": 152,
    "ok": 0,
    "stale": 0,
    "mismatch": 0,
-   "pending": 149,
+   "pending": 152,
    "noData": 0,
    "days": 0,
    "meanNet": null,
