@@ -1,19 +1,19 @@
 {
- "at": "2026-12-06T07:45:18.821Z",
+ "at": "2026-12-06T22:45:18.870Z",
  "protocol": "docs/prospective-study-protocol.md v0.3",
  "studyStartedAt": "2026-10-15T13:20:17.795Z",
- "ledgerLines": 254,
- "signals": 31844,
- "newSignals": 9801,
+ "ledgerLines": 257,
+ "signals": 32346,
+ "newSignals": 9962,
  "priceFetchFailed": 0,
  "note": "순초과 = 종목 - 기준지수 - 왕복비용(US 15bp·KR 40bp 가정). t 는 Newey-West(lag=h-1). 확증은 24주(20일) — 그 전 숫자는 방향만.",
  "byRoleMarketH": {
   "pick|us|1": {
-   "new": 139,
+   "new": 140,
    "ok": 137,
    "stale": 0,
    "mismatch": 1,
-   "pending": 1,
+   "pending": 2,
    "noData": 0,
    "days": 41,
    "meanNet": 0.00178,
@@ -21,11 +21,11 @@
    "t": 0.75
   },
   "pick|us|5": {
-   "new": 139,
+   "new": 140,
    "ok": 125,
    "stale": 0,
    "mismatch": 0,
-   "pending": 14,
+   "pending": 15,
    "noData": 0,
    "days": 37,
    "meanNet": 0.00364,
@@ -33,11 +33,11 @@
    "t": 0.7
   },
   "pick|us|20": {
-   "new": 139,
+   "new": 140,
    "ok": 88,
    "stale": 0,
    "mismatch": 0,
-   "pending": 51,
+   "pending": 52,
    "noData": 0,
    "days": 22,
    "meanNet": 0.00319,
@@ -45,11 +45,11 @@
    "t": 0.26
   },
   "pick|us|60": {
-   "new": 139,
+   "new": 140,
    "ok": 0,
    "stale": 0,
    "mismatch": 0,
-   "pending": 139,
+   "pending": 140,
    "noData": 0,
    "days": 0,
    "meanNet": null,
@@ -393,11 +393,11 @@
    "t": null
   },
   "control|us|1": {
-   "new": 5300,
+   "new": 5400,
    "ok": 5053,
    "stale": 0,
    "mismatch": 22,
-   "pending": 225,
+   "pending": 325,
    "noData": 0,
    "days": 51,
    "meanNet": 0.00044,
@@ -405,11 +405,11 @@
    "t": 0.57
   },
   "control|us|5": {
-   "new": 5300,
+   "new": 5400,
    "ok": 4653,
    "stale": 4,
    "mismatch": 22,
-   "pending": 621,
+   "pending": 721,
    "noData": 0,
    "days": 47,
    "meanNet": 0.00926,
@@ -417,11 +417,11 @@
    "t": 3.32
   },
   "control|us|20": {
-   "new": 5300,
+   "new": 5400,
    "ok": 2277,
    "stale": 4,
    "mismatch": 22,
-   "pending": 2997,
+   "pending": 3097,
    "noData": 0,
    "days": 26,
    "meanNet": 0.02789,
@@ -429,11 +429,11 @@
    "t": 4.38
   },
   "control|us|60": {
-   "new": 5300,
+   "new": 5400,
    "ok": 0,
    "stale": 4,
    "mismatch": 22,
-   "pending": 5274,
+   "pending": 5374,
    "noData": 0,
    "days": 4,
    "meanNet": -0.01795,
@@ -441,11 +441,11 @@
    "t": null
   },
   "control|kr|1": {
-   "new": 3180,
+   "new": 3240,
    "ok": 3060,
    "stale": 0,
    "mismatch": 0,
-   "pending": 120,
+   "pending": 180,
    "noData": 0,
    "days": 51,
    "meanNet": -0.00245,
@@ -453,11 +453,11 @@
    "t": -1.59
   },
   "control|kr|5": {
-   "new": 3180,
+   "new": 3240,
    "ok": 2820,
    "stale": 0,
    "mismatch": 0,
-   "pending": 360,
+   "pending": 420,
    "noData": 0,
    "days": 47,
    "meanNet": 0.00109,
@@ -465,11 +465,11 @@
    "t": 0.18
   },
   "control|kr|20": {
-   "new": 3180,
+   "new": 3240,
    "ok": 1560,
    "stale": 0,
    "mismatch": 0,
-   "pending": 1620,
+   "pending": 1680,
    "noData": 0,
    "days": 26,
    "meanNet": 0.01801,
@@ -477,11 +477,11 @@
    "t": 1.18
   },
   "control|kr|60": {
-   "new": 3180,
+   "new": 3240,
    "ok": 0,
    "stale": 0,
    "mismatch": 0,
-   "pending": 3180,
+   "pending": 3240,
    "noData": 0,
    "days": 0,
    "meanNet": null,
