@@ -217,6 +217,13 @@ async function render(item) {
   rmSync(stage, { recursive: true, force: true });
   mkdirSync(stage, { recursive: true });
   for (const f of ['shorts-ko.mp4', 'shorts-ko-thumb.jpg', 'shorts-ko-meta.json', THUMB_BG]) if (existsSync(join(WORK, f))) copyFileSync(join(WORK, f), join(stage, f));
+  // 12/07 굽는 사이(수 분) 발행이 이 편을 가져가 냈으면 풀에 되살리지 않는다 — 대장을 새로 읽는다(3자 채점 지적).
+  const { shouldCommit } = await import('../lib/evergreen-check.mjs');
+  if (!shouldCommit({ id: item.id, isPublishedNow: (id) => publishedIds(DBMOD).has(id) })) {
+    rmSync(stage, { recursive: true, force: true }); rmSync(WORK, { recursive: true, force: true });
+    log(`${item.id} 는 굽는 사이 나갔다 — 풀에 넣지 않는다`);
+    return false;
+  }
   rmSync(dest, { recursive: true, force: true });
   renameSync(stage, dest);
   rmSync(WORK, { recursive: true, force: true });
@@ -288,7 +295,8 @@ async function coverCheck(dir, { canDraw = true } = {}) {
 
 mkdirSync(POOL, { recursive: true });
 // 대장을 못 읽으면 멈춘다 — '나간 것 없음'으로 넘기면 이미 올린 설명을 또 만든다.
-const done = publishedIds(await import('../lib/db.mjs'));
+const DBMOD = await import('../lib/db.mjs');
+const done = publishedIds(DBMOD);
 const inPool = new Set(listSpares(POOL).filter((s) => !s.dir.endsWith('.part')).map((s) => s.meta.id));
 // 그림 할당량이 바닥났을 때 — 다음 실행 시각을 남긴다(--fill 과 --id 자식이 같이 쓴다).
 //   매시 도는 채우기가 그 전엔 그림을 부르지 않는다. 10/28 Mac mini2 합의: 창(약 12장)을 번갈아 쓴다 — 이쪽 다음 리셋 창은
@@ -336,21 +344,34 @@ if (FILL > 0) {
   // 12/05 다시 굽기는 표지 관문과 따로 — 관문 고리 안에 있어서 관문을 끈 11/02 부터 낡은 편(대본·줄바꿈·첫 3초 규칙이
   //   바뀐 편)을 한 번도 다시 굽지 않았다(12/05 22:00 풀 36편 중 15편이 첫 3초 전). 자식으로 굽고 그 편이 원래 고른
   //   배치·움직임을 넘긴다(LAYOUT 은 프로세스마다 한 번 정해진다). 새 편이 다 나기 전엔 옛 편이 풀에 그대로 남는다.
-  const { staleRebakes } = await import('../lib/evergreen-check.mjs');
+  const { staleRebakes, runRebakes } = await import('../lib/evergreen-check.mjs');
   const hasCache = (id) => { const it = DATA.items.find((x) => x.id === id); return !!it && it.scenes.every((_, i) => existsSync(join(IMG_CACHE, id, `s${i}.jpg`))); };
-  for (const r of staleRebakes(listSpares(POOL).filter((x) => !x.dir.endsWith('.part')), DATA.items, { hasCache, canDraw })) {
+  const canDrawNow = () => {
+    if (!existsSync(RESET_FILE)) return true;
+    try { return !(Date.now() < Date.parse(JSON.parse(readFileSync(RESET_FILE, 'utf8')).resetAt)); }
+    catch { return true; }
+  };
+  const waitReport = async () => {
     for (let w = 0; await isReportPipelineRunning().catch(() => false); w++) {
-      if (w >= 24) { log('보고서가 2시간 넘게 돈다 — 여기서 멈추고 다음 실행에 맡긴다'); process.exit(0); }
+      if (w >= 24) { log('보고서가 2시간 넘게 돈다 — 여기서 멈추고 다음 실행에 맡긴다'); return 'timeout'; }
       if (w === 0) log('보고서 생성 중 — 끝날 때까지 기다린다');
       await new Promise((res) => setTimeout(res, 300_000));
     }
-    if (!existsSync(r.dir)) continue;   // 그 사이 발행이 가져갔다
-    log(`규칙이 바뀌어 다시 굽는다 — ${r.item.id} (${r.layout ?? '?'}·${r.motion ?? '?'})`);
-    const env = { ...process.env, ...(r.layout ? { SHORTS_LAYOUT: r.layout } : {}), ...(r.motion ? { SHORTS_MOTION: r.motion } : {}) };
-    const child = spawnSync(process.execPath, [fileURLToPath(import.meta.url), '--id', r.item.id], { stdio: 'inherit', timeout: 2 * 3600e3, env });
-    if (child.status === 3) { quotaHit = true; break; }
-    if (child.status !== 0) log(`  다시 굽기 실패(${r.item.id}) — 종료 ${child.status ?? child.signal}, 옛 편은 풀에 그대로`);
-  }
+    return 'ok';
+  };
+  const scriptPath = fileURLToPath(import.meta.url);
+  const rebakes = staleRebakes(listSpares(POOL).filter((x) => !x.dir.endsWith('.part')), DATA.items, { hasCache, canDraw: canDrawNow() });
+  const rebakeRes = await runRebakes(rebakes, {
+    spawn: (id, env) => spawnSync(process.execPath, [scriptPath, '--id', id], { stdio: 'inherit', timeout: 2 * 3600e3, env }),
+    exists: existsSync,
+    waitReport,
+    canDrawNow,
+    hasCache,
+    baseEnv: process.env,
+    log,
+  });
+  if (rebakeRes.timedOut) process.exit(0);
+  if (rebakeRes.quotaHit) quotaHit = true;
   for (const sp of listSpares(POOL).filter((x) => !x.dir.endsWith('.part'))) {
     if (quotaHit) break;
     if (!(await import('../lib/thumb-gate.mjs')).gateOn()) break;   // 11/02: 관문 꺼짐 — 표지 점검 안 함

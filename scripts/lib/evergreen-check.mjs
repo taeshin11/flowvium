@@ -59,17 +59,85 @@ export function isStale(meta, item) {
 
 /**
  * 풀에서 다시 구울 편 — 대본·줄바꿈·첫 3초 규칙이 바뀐 편. 표지 관문(썸네일 채점)과 상관없이 고른다
- *   (12/05: 관문 고리 안에 있어서 관문을 끈 11/02 부터 한 편도 다시 굽지 않았다).
+ *   (12/05: 관문 고리 안에 있어서 관문을 끈 11/02 부터 한 편도 다시 굽지 않았다). 12/07 neon 패치(3자 채점 뒤).
  * 그림이 캐시에 있으면 그림 창이 아니어도 된다(음성·합성만). 원래 고른 배치·움직임을 그대로 돌려준다.
  * @returns {{item:object, dir:string, layout:string|undefined, motion:string|undefined}[]}
  */
 export function staleRebakes(spares, items, { hasCache, canDraw }) {
   const out = [];
   for (const sp of spares) {
-    const item = items.find((x) => x.id === sp.meta?.id);
+    if (!sp?.meta?.id) continue; // 메타나 id가 없는 풀은 건너뛴다
+    const item = items.find((x) => x.id === sp.meta.id);
     if (!item || !isStale(sp.meta, item)) continue;
     if (!(canDraw || hasCache(item.id))) continue;
     out.push({ item, dir: sp.dir, layout: sp.meta.layout, motion: sp.meta.motion });
   }
   return out;
+}
+
+/** 이미 발행된 편을 되살리지 않도록, 자식 커밋(<dest>.part → <dest>) 직전 확인한다. */
+export function shouldCommit({ id, isPublishedNow }) {
+  return !isPublishedNow(id);
+}
+
+/**
+ * 다시 구울 편 목록을 자식 프로세스로 순서대로 굽는다.
+ * 종료 0=성공, 3=그림 한도 소진(즉시 중단), 그 외=실패(로그 남기고 계속).
+ */
+export async function runRebakes(list, deps) {
+  const {
+    spawn,
+    exists,
+    waitReport = async () => 'ok',
+    canDrawNow = () => true,
+    hasCache = () => false,
+    baseEnv = process.env,
+    log = () => {},
+  } = deps;
+
+  const done = [];
+  const failed = [];
+  const skipped = [];
+  let quotaHit = false;
+  let timedOut = false;
+
+  for (const r of list) {
+    const id = r.item.id;
+    if (await waitReport() === 'timeout') {
+      timedOut = true;
+      break;
+    }
+    if (!exists(r.dir)) { // 그 사이 발행이 가져갔다
+      log(`다시 굽기 건너뜀(${id}) — 풀 디렉터리 사라짐`);
+      skipped.push(id);
+      continue;
+    }
+    if (!hasCache(id) && !canDrawNow()) { // 캐시 없는 편은 직전 한도를 다시 확인
+      log(`다시 굽기 건너뜀(${id}) — 캐시 없고 그림 한도 대기 중`);
+      skipped.push(id);
+      continue;
+    }
+
+    log(`규칙이 바뀌어 다시 굽는다 — ${id} (${r.layout ?? '?'}·${r.motion ?? '?'})`);
+    const env = { ...baseEnv };
+    if (r.layout) env.SHORTS_LAYOUT = r.layout;
+    else delete env.SHORTS_LAYOUT; // 미지정 시 부모 env 누수 차단
+    if (r.motion) env.SHORTS_MOTION = r.motion;
+    else delete env.SHORTS_MOTION;
+
+    const child = await spawn(id, env);
+    if (child.status === 3) {
+      quotaHit = true;
+      break;
+    }
+    if (child.status === 0 && !child.error) {
+      done.push(id);
+      continue;
+    }
+    const errMsg = child.error?.message ? ` (${child.error.message})` : '';
+    log(`  다시 굽기 실패(${id}) — 종료 ${child.status ?? child.signal ?? '?'}${errMsg}, 옛 편은 풀에 그대로`);
+    failed.push(id);
+  }
+
+  return { quotaHit, timedOut, done, failed, skipped };
 }

@@ -103,10 +103,171 @@ assert.ok(data.items.length >= 15, `36시간치(15편) 이상: ${data.items.leng
   const r2 = staleRebakes(spares, items, { hasCache: () => false, canDraw: true });
   assert.deepEqual(r2.map((x) => x.item.id), ['b', 'c'], '그림 창이면 낡은 편 전부');
   const src = (await import('fs')).readFileSync(new URL('../video/make-evergreen-short.mjs', import.meta.url), 'utf8');
-  const iCall = src.indexOf('staleRebakes(');
+  const iCall = src.indexOf('runRebakes(rebakes');
   const iGate = src.indexOf('gateOn()) break');
   assert.ok(iCall > 0 && iCall < iGate, '다시 굽기가 표지 관문 고리보다 먼저, 그 밖에서 돈다');
   assert.ok(!/isStale\(sp\.meta/.test(src), '표지 고리 안의 옛 다시 굽기는 없앴다');
-  assert.ok(/SHORTS_LAYOUT: r\.layout/.test(src) && /SHORTS_MOTION: r\.motion/.test(src), '원래 배치·움직임으로 자식이 굽는다');
+  assert.ok(/shouldCommit\(/.test(src), '굽는 사이 나간 편은 풀에 되살리지 않는다');
+}
+// --- runRebakes / shouldCommit / staleRebakes 동작 검증 ---
+{
+  const { default: assert } = await import('node:assert/strict');
+  const { staleRebakes, runRebakes, shouldCommit } = await import('./evergreen-check.mjs');
+
+  const mkItem = (id) => ({ id, scenes: [{ hook: '새 훅', say: '새 대사' }] });
+  const mkEntry = (id, { layout, motion } = {}) => ({
+    item: mkItem(id),
+    dir: `/pool/${id}`,
+    layout,
+    motion,
+  });
+
+  // 1. 한도 소진(status 3) 시 즉시 중단하고 이후 편은 실행하지 않는다
+  {
+    const spawned = [];
+    const res = await runRebakes([mkEntry('a'), mkEntry('b'), mkEntry('c')], {
+      spawn: (id) => { spawned.push(id); return { status: id === 'b' ? 3 : 0 }; },
+      exists: () => true,
+      waitReport: async () => 'ok',
+      canDrawNow: () => true,
+      hasCache: () => false,
+      baseEnv: {},
+      log: () => {},
+    });
+    assert.equal(res.quotaHit, true);
+    assert.equal(res.timedOut, false);
+    assert.deepEqual(spawned, ['a', 'b']);
+    assert.deepEqual(res.done, ['a']);
+    assert.deepEqual(res.failed, []);
+    assert.deepEqual(res.skipped, []);
+  }
+
+  // 2. 실패해도 다음 편을 계속 진행하고 child.error.message를 기록한다
+  {
+    const spawned = [];
+    const logs = [];
+    const res = await runRebakes([mkEntry('a'), mkEntry('b'), mkEntry('c')], {
+      spawn: (id) => {
+        spawned.push(id);
+        if (id === 'a') return { status: 1 };
+        if (id === 'b') return { status: null, signal: 'SIGTERM', error: new Error('ETIMEDOUT') };
+        return { status: 0 };
+      },
+      exists: () => true,
+      waitReport: async () => 'ok',
+      canDrawNow: () => true,
+      hasCache: () => false,
+      baseEnv: {},
+      log: (m) => logs.push(m),
+    });
+    assert.equal(res.quotaHit, false);
+    assert.equal(res.timedOut, false);
+    assert.deepEqual(spawned, ['a', 'b', 'c']);
+    assert.deepEqual(res.failed, ['a', 'b']);
+    assert.deepEqual(res.done, ['c']);
+    assert.ok(logs.some((m) => m.includes('ETIMEDOUT')));
+  }
+
+  // 3. 풀 디렉터리가 사라진 편은 건너뛴다
+  {
+    const spawned = [];
+    const res = await runRebakes([mkEntry('gone'), mkEntry('keep')], {
+      spawn: (id) => { spawned.push(id); return { status: 0 }; },
+      exists: (dir) => dir !== '/pool/gone',
+      waitReport: async () => 'ok',
+      canDrawNow: () => true,
+      hasCache: () => true,
+      baseEnv: {},
+      log: () => {},
+    });
+    assert.deepEqual(spawned, ['keep']);
+    assert.deepEqual(res.skipped, ['gone']);
+    assert.deepEqual(res.done, ['keep']);
+  }
+
+  // 4. canDrawNow가 false면 캐시 없는 편은 건너뛰되 캐시 있는 편은 계속 굽는다
+  {
+    const spawned = [];
+    const logs = [];
+    let drawCalls = 0;
+    const res = await runRebakes([mkEntry('u1'), mkEntry('u2'), mkEntry('c1')], {
+      spawn: (id) => { spawned.push(id); return { status: 0 }; },
+      exists: () => true,
+      waitReport: async () => 'ok',
+      canDrawNow: () => (++drawCalls === 1), // u1 직전만 true, u2 직전은 false
+      hasCache: (id) => id === 'c1',
+      baseEnv: {},
+      log: (m) => logs.push(m),
+    });
+    assert.deepEqual(spawned, ['u1', 'c1']);
+    assert.deepEqual(res.skipped, ['u2']);
+    assert.deepEqual(res.done, ['u1', 'c1']);
+    assert.ok(logs.some((m) => m.includes('u2')));
+  }
+
+  // 5. layout/motion이 undefined이면 baseEnv의 기존 키를 명시 삭제한다
+  {
+    const baseEnv = { PATH: '/usr/bin', SHORTS_LAYOUT: 'old-l', SHORTS_MOTION: 'old-m' };
+    const seen = {};
+    await runRebakes([
+      mkEntry('none', { layout: undefined, motion: undefined }),
+      mkEntry('both', { layout: 'split', motion: 'pan' }),
+    ], {
+      spawn: (id, env) => { seen[id] = env; return { status: 0 }; },
+      exists: () => true,
+      waitReport: async () => 'ok',
+      canDrawNow: () => true,
+      hasCache: () => true,
+      baseEnv,
+      log: () => {},
+    });
+    assert.equal('SHORTS_LAYOUT' in seen.none, false);
+    assert.equal('SHORTS_MOTION' in seen.none, false);
+    assert.equal(seen.none.PATH, '/usr/bin');
+    assert.equal(seen.both.SHORTS_LAYOUT, 'split');
+    assert.equal(seen.both.SHORTS_MOTION, 'pan');
+    assert.equal(baseEnv.SHORTS_LAYOUT, 'old-l'); // 원본 baseEnv 보존
+  }
+
+  // 6. waitReport가 timeout을 돌려주면 즉시 중단한다
+  {
+    const spawned = [];
+    let waitCalls = 0;
+    const res = await runRebakes([mkEntry('a'), mkEntry('b')], {
+      spawn: (id) => { spawned.push(id); return { status: 0 }; },
+      exists: () => true,
+      waitReport: async () => (++waitCalls === 1 ? 'ok' : 'timeout'),
+      canDrawNow: () => true,
+      hasCache: () => true,
+      baseEnv: {},
+      log: () => {},
+    });
+    assert.equal(res.timedOut, true);
+    assert.equal(res.quotaHit, false);
+    assert.deepEqual(spawned, ['a']);
+    assert.deepEqual(res.done, ['a']);
+  }
+
+  // 7. shouldCommit은 이미 발행된 편에 대해 false를 반환한다
+  assert.equal(shouldCommit({ id: 'pub-1', isPublishedNow: (id) => id === 'pub-1' }), false);
+  assert.equal(shouldCommit({ id: 'new-1', isPublishedNow: (id) => id === 'pub-1' }), true);
+
+  // 8. staleRebakes는 meta 또는 meta.id가 없는 풀을 건너뛴다
+  {
+    const items = [
+      mkItem('real'),
+      { id: undefined, scenes: [{ hook: 'h', say: 's' }] },
+    ];
+    const spares = [
+      { dir: '/pool/no-meta' },
+      { dir: '/pool/null-meta', meta: null },
+      { dir: '/pool/no-id', meta: { layout: 'x' } },
+      { dir: '/pool/real', meta: { id: 'real', hooks: ['옛 훅'], bodies: ['옛 대사'], layout: 'split', motion: 'zoom' } },
+    ];
+    const picked = staleRebakes(spares, items, { hasCache: () => true, canDraw: true });
+    assert.deepEqual(picked.map((x) => x.item.id), ['real']);
+    assert.equal(picked[0].layout, 'split');
+    assert.equal(picked[0].motion, 'zoom');
+  }
 }
 console.log(`evergreen-check.test: ✅ ${data.items.length}편 포함 전부 통과`);
