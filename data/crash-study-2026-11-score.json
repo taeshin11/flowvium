@@ -1,5 +1,5 @@
 {
- "at": "2026-12-04T07:30:00.134Z",
+ "at": "2026-12-07T07:30:00.102Z",
  "version": "v2",
  "primary": "allDays",
  "forecasts": [
@@ -125,7 +125,12 @@
     "meanExcess": 0.0144,
     "positive": 21
    },
-   "h20": "pending"
+   "h20": {
+    "to": "2026-12-07",
+    "n": 38,
+    "meanExcess": 0.049,
+    "positive": 22
+   }
   }
  }
 }
