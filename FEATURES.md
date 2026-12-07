@@ -1335,3 +1335,4 @@ Copernicus 자격증명(.env.local)은 보존(추후 재활용 대비).
 | i18n | next-intl, 16개 언어 (ko·en·ja·zh-CN·zh-TW·es·fr·de·pt·ru·ar·hi·id·th·tr·vi) |
 | AI 우선순위 | EXAONE vLLM (로컬 무료) → **GROQ llama-3.3-70b** → GROQ 8b → **Qwen 2.5 72B** (OpenRouter free, OPENROUTER_API_KEY 설정 시) → Gemini 2.0 Flash (유료 최종 폴백). Redis TPD guard로 GROQ 소진 즉시 Qwen/Gemini로 전환. 체인: `src/lib/ai-providers.ts` |
 | 유료 API 잠금 | "월 $200 후원 목표 도달 시 오픈" 형식만 사용 |
+| 암호화 백업 → Dropbox (2026-12-07 사장님 "할 수 있는 건 최대한", Mac mini2 권고) | 매일 04:50 `com.spinai.flowvium-backup-enc` | `scripts/backup-encrypted.mjs`·`lib/backup-crypt.mjs`(AES-256-GCM, 헤더 AAD, 0600)·`restore-encrypted.mjs`. 로컬 백업을 묶어 암호화 → 올리기 전 복호화 검증 → `~/Dropbox/FlowVium-backup` 7개 유지. 키는 `~/.config/flowvium/backup.key`(클라우드 밖, Dropbox·agy 로 안 감). 왕복 복구 시험: DB·시크릿 바이트 동일, 틀린 키 거부. Drive 창 끔. 코드는 agy neon 작성, 3자 채점 Gemini 7.2→8.6·Claude 8.5. |

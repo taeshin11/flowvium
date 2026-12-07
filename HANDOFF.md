@@ -31,6 +31,13 @@
     ⚠️ **2026-08-22 현재 launchd 에서는 안 된다.** 아래 4절 참조.
 - **라이브 상태**: 로컬 Redis. 기기가 죽으면 사이트도 죽는다(클라우드 Redis 아님 — Windows 시절과 다름).
 
+## 0b. 2026-12-07 암호화 백업(Dropbox) — 지금 쓰는 길
+
+- 매일 04:50 launchd `com.spinai.flowvium-backup-enc` → `scripts/backup-encrypted.mjs`: 04:35 로컬 백업(`~/flowvium_backups/flowvium-<KST날짜>.db`)+시크릿+문서+research_history+reports(영상 제외)를 tar.gz → AES-256-GCM(`scripts/lib/backup-crypt.mjs`, 형식 FVB1) → `~/Dropbox/FlowVium-backup/flowvium-<날짜>.tar.gz.fvb`, 올리기 전에 복호화 검증, 7개 유지. 로그 `~/flowvium_runtime/backup-enc.log`.
+- 키: `~/.config/flowvium/backup.key`(32바이트, 0600, 클라우드 밖). **이 키가 없으면 백업은 못 연다** — 사장님이 따로 보관(비밀번호 관리자 등).
+- 복구: 키 파일을 새 머신 `~/.config/flowvium/backup.key`(chmod 600)에 두고 `FLOWVIUM_BACKUP_KEY=~/.config/flowvium/backup.key node scripts/restore-encrypted.mjs <파일.fvb> <빈 폴더>` → `<폴더>/restored/{db,secrets,docs,research_history,reports}`.
+- Google Drive 창(`com.spinai.drive-window`)은 12/07 끔(plist `.disabled-1207`) — Drive 가 켜자마자 10GB 를 넘어 백업 전에 꺼졌다(12/6·12/7).
+
 ## 1. 새 머신 복구 절차
 
 전제: macOS + git + Node 20+ (이 기기는 v24.19.0, `~/.local/node/bin/node`) + Python 3.12 + Google Drive 로그인.
