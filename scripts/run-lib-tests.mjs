@@ -39,8 +39,12 @@ for (const f of files) {
   else {
     failed.push(f);
     console.log(`  ❌ ${f}`);
-    const out = `${r.stdout ?? ''}${r.stderr ?? ''}`.split('\n').filter(l => /FAIL|Error|결과/.test(l));
-    for (const l of out.slice(0, 6)) console.log(`       ${l.trim().slice(0, 160)}`);
+    // 2026-12-07: AssertionError 는 첫 줄만 걸러져 CI 에서 "strictly equal:" 만 남았다 — 어느 줄, 무엇이 무엇과
+    //   달랐는지가 빠져 리눅스에서만 나는 실패를 못 짚었다. 값 비교 줄과 테스트 파일의 첫 스택 줄도 남긴다.
+    const lines = `${r.stdout ?? ''}${r.stderr ?? ''}`.split('\n');
+    const out = lines.filter(l => /FAIL|Error|결과|!==|actual|expected/i.test(l));
+    const at = lines.find(l => /\.test\.mjs:\d+/.test(l));
+    for (const l of [...out.slice(0, 6), ...(at ? [at] : [])]) console.log(`       ${l.trim().slice(0, 160)}`);
   }
 }
 console.log(`\nlib 테스트 ${files.length}개 — 통과 ${pass} / 스킵 ${skipped.length} / 실패 ${failed.length}`);
