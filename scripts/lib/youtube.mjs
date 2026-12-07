@@ -35,6 +35,9 @@ export const SCOPES = [
   //   지금 고정 댓글은 브라우저 프로필로 단다 — 답글까지 API 로 하려고 받는다. 런타임은 스코프를 검사하지 않아
   //   재인증 전까지 업로드는 기존 토큰으로 그대로 돈다.
   'https://www.googleapis.com/auth/youtube.force-ssl',
+  // 2026-12-07: 수익(estimatedRevenue)은 이 범위가 있어야 읽힌다 — 없어서 "Insufficient permission" 이었다.
+  //   읽기만 한다. 기존 토큰은 그대로 돌고, 다음 재인증(사람) 때 받는다(youtube-scopes.test).
+  'https://www.googleapis.com/auth/yt-analytics-monetary.readonly',
 ];
 const CRED = resolve(ROOT, 'secrets/youtube-oauth.json');
 const TOKEN = resolve(ROOT, 'secrets/youtube-token.json');
