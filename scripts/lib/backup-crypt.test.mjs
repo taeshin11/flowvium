@@ -512,6 +512,41 @@ try {
   assert.equal(rcNonEmpty, 1);
   assert.deepEqual(await readdir(restoreOut), ['restored']);
 
+  // 11a2. 아카이브 자체에 맨 위('.')·secrets/ 가 0700 으로 들어 있어야 한다(GNU tar 는 이걸 대상에 입힌다).
+  {
+    const listTar = join(intDir, 'list.tar.gz');
+    await decryptFile(day7ArchivePath, listTar, await loadKey(intKeyPath));
+    const { execFileSync } = await import('node:child_process');
+    const listing = execFileSync('tar', ['-tvzf', listTar], { encoding: 'utf8' }).split('\n');
+    const modeOf = (name) => (listing.find((l) => new RegExp(`\\s(\\./)?${name}/?$`).test(l)) ?? '').slice(0, 10);
+    assert.equal(modeOf('\\.'), 'drwx------');
+    assert.equal(modeOf('secrets'), 'drwx------');
+    assert.equal(await sha256(join(restoreOut, 'restored', 'secrets', 'config', 'nested', '.env')) !== '', true);
+    await rm(listTar, { force: true });
+  }
+  {
+    const st = await stat(join(restoreOut, 'restored', 'secrets'));
+    assert.equal(st.mode & 0o777, 0o700);
+  }
+
+  // 11b2. GNU tar(리눅스)는 아카이브의 '.' 권한(0755)을 대상 폴더에 덮어쓴다 — macOS bsdtar 는 안 그런다.
+  //   2026-12-07 CI(ubuntu) 에서 restored 가 0755 로 남아 실패했다(493 !== 448). 풀고 난 뒤에도 0700 이어야 한다.
+  const restoreGnuOut = join(intDir, 'restore-gnu');
+  const rcGnu = await runRestore(
+    { fvbPath: day7ArchivePath, outDir: restoreGnuOut, keyPath: intKeyPath },
+    {
+      runTar: async (args) => {
+        const dest = args[args.indexOf('-C') + 1];
+        await writeFile(join(dest, 'x.txt'), 'x');
+        await chmod(dest, 0o755);
+      },
+      log: () => {},
+      logErr: silentErr,
+    },
+  );
+  assert.equal(rcGnu, 0);
+  assert.equal((await stat(join(restoreGnuOut, 'restored'))).mode & 0o777, 0o700);
+
   // 11c. tar 실패 시에도 0600 복호화 아카이브 정리 확인
   const restoreFailOut = join(intDir, 'restore-fail');
   let archiveModeSeen = null;

@@ -216,6 +216,9 @@ export async function runBackup(opts = {}, deps = {}) {
       mkdir(join(stagingDir, 'research_history'), { recursive: true }),
       mkdir(join(stagingDir, 'reports'), { recursive: true }),
     ]);
+    // 아카이브 맨 위('.')와 secrets/ 는 0700 — GNU tar 는 풀 때 이 권한을 대상 폴더에 그대로 입힌다.
+    await chmod(stagingDir, 0o700);
+    await chmod(join(stagingDir, 'secrets'), 0o700);
 
     // 1. 필수 DB 복사/하드링크
     await linkOrCopy(dbSrc, join(stagingDir, 'db', dbName));

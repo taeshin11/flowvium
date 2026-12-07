@@ -120,6 +120,10 @@ export async function runRestore(opts = {}, deps = {}) {
     await decryptFn(fvbPath, archivePath, key);
     await chmod(archivePath, 0o600);
     await runTarFn(['-xzf', archivePath, '-C', restoredDir]);
+    // GNU tar(리눅스)는 아카이브 '.' 의 권한을 대상 폴더에 덮어쓴다(bsdtar 는 안 함) — 비밀파일이 든 폴더라 다시 0700.
+    await chmod(restoredDir, 0o700);
+    // 12/07 이전 아카이브는 secrets/ 가 0755 로 들어 있다 — 옮겨 써도 남의 눈에 안 보이게 0700.
+    await chmod(join(restoredDir, 'secrets'), 0o700).catch((e) => { if (e?.code !== 'ENOENT') throw e; });
 
     const entries = (await readdir(restoredDir)).sort();
     logFn(`복구 완료: ${restoredDir}`);
