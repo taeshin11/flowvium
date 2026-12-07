@@ -7,8 +7,8 @@
  *   썸네일이 새까만 채로 발행됐고(스크린샷·업로드 모두 성공했다), 광고에서 시연이
  *   통째로 빠진 것도 며칠 못 봤다. **결과를 모르는 눈**이 봐야 잡힌다.
  *
- * 모델: 기본 gemini-2.5-flash. 3 Pro 계열(gemini-3.1-pro-preview)은 무료 할당량이 0이라
- *   429 가 온다 — 과금을 켜면 GEMINI_EYE_MODEL 로 바꾸면 된다(코드 수정 불필요).
+ * 모델: agy(로그인 계정)만 쓴다. 2026-12-07 부터 Gemini API 키 경로는 없다 — 키는 TTS 전용이다
+ *   (video-eye-no-api.test). agy 가 못 보면 checked=false 로 남긴다.
  *
  * 판정은 **구조화해서** 받는다. 자유 서술로 받으면 "괜찮아 보입니다" 같은 답이 와서
  *   자동 차단에 쓸 수 없다.
@@ -17,15 +17,13 @@ import { defaultEyeModel } from './agy-models.mjs';
 import { viewedImages } from './agy-viewed.mjs';
 import { spawnSync } from 'child_process';
 import { runAgySync } from './agy-run.mjs';   // agy 는 이것으로만 띄운다(10/16, agy-run.test)
-import { readFileSync, writeFileSync, existsSync, mkdtempSync, copyFileSync } from 'fs';
+import { writeFileSync, existsSync, mkdtempSync, copyFileSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
 import ffmpegPath from 'ffmpeg-static';
 import { loadEnvLocal } from './llm-config.mjs';
 
 loadEnvLocal?.();
-const MODEL = process.env.GEMINI_EYE_MODEL || 'gemini-2.5-flash';
-const ENDPOINT = (m) => `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`;
 
 /**
  * 영상에서 고르게 뽑는다. 첫 프레임은 검은 경우가 많아 살짝 뒤에서 시작한다.
@@ -139,12 +137,9 @@ issues 에는 **눈에 보이는 결함만** 적어라. 없으면 빈 배열.`;
  * @returns {Promise<{ok:boolean, issues:string[], readable:boolean, notes:string, model:string, raw?:string}>}
  */
 export async function inspectFrames(frames, opt = {}) {
-  const key = process.env.GEMINI_API_KEY;
   // checked=false 는 "검사를 못 했다" 는 뜻이다. ok=true 와 뜻이 다르다 —
   //   구분하지 않으면 과부하(503)로 못 본 것이 "이상 없음" 으로 보고된다(2026-09-19 실제로 그랬다).
-  // 2026-09-25: 키 검사를 agy 시도 **뒤**로 옮겼다(아래). agy 는 키가 필요 없는데 여기서 먼저 돌려보내면
-  //   키가 없는 곳에선 눈검증이 통째로 빠진다(테크이슈 복제본에서 실제로 "판정 없음 — GEMINI_API_KEY 없음").
-  const model = opt.model || MODEL;
+  // 2026-12-07: Gemini API 키 경로를 없앴다 — 눈검증은 agy 만 쓴다(키가 없어도 돈다).
   const what = opt.kind === 'ad' ? '세로 광고 영상' : opt.kind === 'thumb' ? '쇼츠 썸네일' : '세로 뉴스 쇼츠';
   const expect = (opt.expect ?? []).length
     ? `\n이 화면에는 다음이 보여야 한다: ${opt.expect.join(' · ')}. 안 보이면 issues 에 적어라.` : '';
@@ -162,60 +157,15 @@ export async function inspectFrames(frames, opt = {}) {
 ${SCHEMA_HINT}`;
 
   // Ultra 계정이 붙어 있으면 3 Pro 로 본다. 실패하면 조용히 API(2.5-flash)로 내려간다.
-  if (process.env.EYE_BACKEND === 'api') EYE_WHY.push('EYE_BACKEND=api 지정');
+  if (process.env.EYE_BACKEND === 'api') EYE_WHY.push('EYE_BACKEND=api 지정 — API 경로는 12/07 에 없앴다, agy 안 씀');
   else if (!agyAvailable()) EYE_WHY.push('agy 없음/미로그인');
   if (process.env.EYE_BACKEND !== 'api' && agyAvailable()) {
     const viaAgy = agyInspect(frames, prompt, defaultEyeModel(), opt.timeoutMs ?? 300000);
     if (viaAgy) return viaAgy;
   }
-  if (!key) return { ok: true, checked: false, issues: [], readable: true, notes: `GEMINI_API_KEY 없음${EYE_WHY.length ? ` · ${EYE_WHY.join(' · ')}` : ''}`, model: 'none' };
-
-  const parts = [{ text: prompt }];
-  for (const f of frames) {
-    parts.push({ text: `[${f.at}초]` });
-    parts.push({ inline_data: { mime_type: 'image/jpeg', data: readFileSync(f.file).toString('base64') } });
-  }
-  // 503(과부하)은 잠깐 뒤 풀리는 일이 많다 — 두 번까지 다시 시도한다.
-  let r = null; let j = {}; let lastStatus = 0;
-  for (let attempt = 0; attempt < 3; attempt += 1) {
-    const ctl = new AbortController();
-    const timer = setTimeout(() => ctl.abort(), opt.timeoutMs ?? 120000);
-    try {
-      r = await fetch(`${ENDPOINT(model)}?key=${key}`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ contents: [{ parts }], generationConfig: { temperature: 0 } }),
-        signal: ctl.signal,
-      });
-      lastStatus = r.status;
-      j = await r.json().catch(() => ({}));
-      if (r.ok || (r.status !== 503 && r.status !== 429)) break;
-    } catch (e) {
-      clearTimeout(timer);
-      if (attempt === 2) return { ok: true, checked: false, issues: [], readable: true, model, notes: `검사 오류: ${String(e?.message).slice(0, 60)}` };
-      r = null;
-    } finally { clearTimeout(timer); }
-    await new Promise((res) => { setTimeout(res, 4000 * (attempt + 1)); });
-  }
-  try {
-    if (!r || !r.ok) {
-      // 할당량·장애로 못 본 것을 '문제 없음'으로 적지 않는다 — 검사를 안 한 것이다.
-      return { ok: true, checked: false, issues: [], readable: true, model, notes: `검사 실패(HTTP ${lastStatus})` };
-    }
-    const raw = j?.candidates?.[0]?.content?.parts?.map((p) => p.text).join('') ?? '';
-    const m = /\{[\s\S]*\}/.exec(raw.replace(/```json|```/g, ''));
-    if (!m) return { ok: true, checked: false, issues: [], readable: true, model, notes: '응답을 못 읽음', raw: raw.slice(0, 200) };
-    const d = JSON.parse(m[0]);
-    return {
-      ok: d.ok !== false,
-      checked: true,
-      issues: Array.isArray(d.issues) ? d.issues.map(String) : [],
-      readable: d.readable !== false,
-      notes: String(d.notes ?? ''),
-      model,
-    };
-  } catch (e) {
-    return { ok: true, checked: false, issues: [], readable: true, model, notes: `검사 오류: ${String(e?.message).slice(0, 60)}` };
-  }
+  // 2026-12-07 사장님 지시: Gemini API 키로 TTS 아닌 모델을 부르지 않는다(키는 TTS 전용, 그 밖은 agy).
+  //   예전엔 agy 가 못 보면 API(2.5-flash)로 내려갔다 — 9/19~11/28 16번. 이제 '검사 못 함'으로 남긴다.
+  return { ok: true, checked: false, issues: [], readable: true, model: 'none', notes: `검사 못 함 — agy 로 못 봄${EYE_WHY.length ? ` · ${EYE_WHY.join(' · ')}` : ''}` };
 }
 
 /** 영상 하나를 통째로 검사한다. */

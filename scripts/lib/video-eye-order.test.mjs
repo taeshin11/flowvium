@@ -12,7 +12,8 @@ const src = readFileSync(join(ROOT, 'scripts/lib/video-eye.mjs'), 'utf8');
 const body = src.slice(src.indexOf('export async function inspectFrames'));
 const agyAt = body.indexOf('agyInspect(');
 const keyGate = body.search(/if \(!key\) return/);
-const ok = agyAt > 0 && keyGate > agyAt;
-console.log(ok ? '  PASS  키 검사가 agy 시도 뒤에 있다' : `  FAIL  키 검사(${keyGate})가 agy 시도(${agyAt})보다 앞이다 — 키 없으면 눈검증이 빠진다`);
+// 12/07: API 경로를 없애 키 검사 자체가 없다(-1) — agy 앞을 막는 키 검사가 없으면 된다.
+const ok = agyAt > 0 && keyGate === -1;
+console.log(ok ? '  PASS  agy 앞을 막는 키 검사가 없다(API 경로 없음)' : `  FAIL  키 검사(${keyGate}) 또는 agy 시도(${agyAt}) 이상 — API 경로가 되살아났거나 agy 가 빠졌다`);
 console.log(ok ? '\n✅ 전부 통과' : '\n❌ 1건 실패');
 process.exit(ok ? 0 : 1);
