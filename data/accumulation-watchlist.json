@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-12-07T07:20:24.696Z",
+  "generatedAt": "2026-12-07T22:20:24.169Z",
   "universe": "KOSDAQ",
   "scanned": 224,
-  "count": 3,
+  "count": 5,
   "strongCount": 1,
-  "watchCount": 2,
+  "watchCount": 4,
   "officialFewAccount": 0,
   "watchlist": [
     {
@@ -22,6 +22,24 @@
       "runup20dPct": 1.2,
       "runup5dPct": 14.9,
       "medDollarVolUsd": 292800,
+      "smartAccum": true,
+      "official": null
+    },
+    {
+      "ticker": "089600.KQ",
+      "name": "KT나스미디어",
+      "tier": "watch",
+      "score": 38,
+      "coFire": 2,
+      "lead": [
+        "변동성 수축(coiling) — 돌파 압축",
+        "종가 일중 상단 70%(강한 매수 흡수)",
+        "아래꼬리 매집 7개(저가 매수받침)",
+        "세력 매집(기관·외인 순매수)"
+      ],
+      "runup20dPct": 10.8,
+      "runup5dPct": 7.6,
+      "medDollarVolUsd": 123362,
       "smartAccum": true,
       "official": null
     },
@@ -58,6 +76,24 @@
       "runup20dPct": -2.8,
       "runup5dPct": 0.1,
       "medDollarVolUsd": 80920,
+      "smartAccum": true,
+      "official": null
+    },
+    {
+      "ticker": "214150.KQ",
+      "name": "클래시스",
+      "tier": "watch",
+      "score": 33,
+      "coFire": 2,
+      "lead": [
+        "거래량 추세 1.6× 상승",
+        "종가 일중 상단 60%",
+        "아래꼬리 매집 5개(저가 매수받침)",
+        "세력 매집(기관·외인 순매수)"
+      ],
+      "runup20dPct": -12.1,
+      "runup5dPct": -5.1,
+      "medDollarVolUsd": 3878538,
       "smartAccum": true,
       "official": null
     }
