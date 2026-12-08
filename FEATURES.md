@@ -167,6 +167,7 @@
 **컴포넌트**: `CapitalFlowsTab`  
 **데이터**: `/api/capital-flows`
 
+- 마감 종가 보충(2026-12-08): Nasdaq 일봉이 마감 뒤 몇 시간 늦게 실리면 quote/info 의 'Closed at … 4:00 PM ET' 종가로 마지막 봉을 채운다(`topUpLatestClose`, lib `period-return` parseNasdaqClose/appendClose). 12/5 정오 EWY 1주 +20.13%(12/3 종가) 재발 방지.
 - 타임프레임 셀렉터: `1w` / `4w` / `13w`
   - 2026-12-01: 1w/4w/13w 는 **달력 7·28·91일** 전 이하 마지막 종가 기준(휴장 주간 5봉 ≠ 1주). 응답에 `asOf`(가격 기준일)·`staleTickers`(기준일보다 늦은 종목)·`periodBasis` — 리포트 자금흐름 줄에 기준일을 붙인다
 - **자산 클래스별 수익률 테이블**

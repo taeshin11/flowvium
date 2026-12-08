@@ -1,7 +1,7 @@
 import { logger, loggedRedisSet} from '@/lib/logger';
 import { YAHOO_HEADERS } from '@/lib/yahoo-finance';
 import { logRotationSignals, getEffectiveThresholds } from '@/lib/signal-accuracy';
-import { calendarReturn, staleTickers } from '@/lib/period-return.mjs';
+import { calendarReturn, staleTickers, lastBarDate, parseNasdaqClose, appendClose } from '@/lib/period-return.mjs';
 /**
  * /api/capital-flows
  *
@@ -204,6 +204,86 @@ async function fetchPricesBatchYahoo(tickers: string[]): Promise<Record<string, 
   return out;
 }
 
+// ── 마감 종가 보충 (2026-12-08) ── Nasdaq historical 은 그날 봉을 마감 몇 시간 뒤에야 싣는다
+//   (12/5 정오 리포트가 12/3 종가로 EWY 1주 +20.13%). quote/info 의 'Closed at' 종가로 마지막 봉을 채운다.
+const NASDAQ_INFO_UA =
+  'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36';
+
+async function fetchNasdaqClose(ticker: string) {
+  const url = `https://api.nasdaq.com/api/quote/${encodeURIComponent(ticker)}/info?assetclass=etf`;
+  const res = await fetch(url, {
+    headers: { 'User-Agent': NASDAQ_INFO_UA },
+    signal: AbortSignal.timeout(5000),
+    cache: 'no-store',
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const json: unknown = await res.json();
+  return parseNasdaqClose(json);
+}
+
+async function topUpLatestClose(
+  priceMap: Record<string, number[]>,
+  dateMap: Record<string, string[]>,
+  tickers: string[],
+): Promise<void> {
+  let spyClose;
+  try {
+    spyClose = await fetchNasdaqClose('SPY');
+  } catch (e) {
+    logger.warn('capital-flows', 'close_topup_failed', { ticker: 'SPY', error: e });
+    return;
+  }
+  if (!spyClose) return;
+
+  // SPY 가 이미 최신이어도 다른 종목은 늦을 수 있다 — 대상 목록으로 가른다(평일엔 대상 0 → 추가 요청 없음).
+  const targetDate = spyClose.date;
+  const targets = Array.from(new Set(tickers)).filter((ticker) => {
+    const last = lastBarDate(dateMap[ticker]);
+    return last !== null && last < targetDate && Array.isArray(priceMap[ticker]);
+  });
+  if (targets.length === 0) return;
+
+  let filled = 0;
+  const toFetch: string[] = [];
+
+  for (const ticker of targets) {
+    if (ticker === 'SPY') {
+      const updated = appendClose({ closes: priceMap[ticker], dates: dateMap[ticker] }, spyClose);
+      if (updated.dates.length > dateMap[ticker].length) {
+        priceMap[ticker] = updated.closes;
+        dateMap[ticker] = updated.dates;
+        filled++;
+      }
+    } else {
+      toFetch.push(ticker);
+    }
+  }
+
+  const BATCH_SIZE = 5;
+  for (let i = 0; i < toFetch.length; i += BATCH_SIZE) {
+    if (i > 0) await new Promise((r) => setTimeout(r, 200));
+    const batch = toFetch.slice(i, i + BATCH_SIZE);
+    await Promise.all(
+      batch.map(async (ticker) => {
+        try {
+          const c = await fetchNasdaqClose(ticker);
+          if (!c) return;
+          const updated = appendClose({ closes: priceMap[ticker], dates: dateMap[ticker] }, c);
+          if (updated.dates.length > dateMap[ticker].length) {
+            priceMap[ticker] = updated.closes;
+            dateMap[ticker] = updated.dates;
+            filled++;
+          }
+        } catch (e) {
+          logger.warn('capital-flows', 'close_topup_failed', { ticker, error: e });
+        }
+      }),
+    );
+  }
+
+  logger.info('capital-flows', 'close_topup', { date: targetDate, filled, of: targets.length });
+}
+
 // ── Batch fetch: split tickers into ≤20 chunks, fetch in parallel ─────────────
 async function fetchAllPrices(
   allTickers: string[],
@@ -329,6 +409,7 @@ async function fetchAllPrices(
     }
   }
 
+  await topUpLatestClose(priceMap, dateMap, allTickers);
   return { priceMap, dateMap, sourceCount };
 }
 

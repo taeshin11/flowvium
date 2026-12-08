@@ -37,3 +37,72 @@ export function staleTickers(dateMap) {
   for (const [t, d] of last) if (d < asOf) stale[t] = d;
   return { asOf, stale };
 }
+
+const NASDAQ_MONTHS = {
+  Jan: '01', Feb: '02', Mar: '03', Apr: '04', May: '05', Jun: '06',
+  Jul: '07', Aug: '08', Sep: '09', Oct: '10', Nov: '11', Dec: '12',
+};
+const NASDAQ_CLOSED_RE = /^Closed at ([A-Z][a-z]{2}) (\d{1,2}), (\d{4})/;
+const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+/**
+ * Nasdaq /info 응답의 data.secondaryData 에서 정규장 마감 종가를 파싱한다.
+ * primaryData 는 정규장 마감 시각(4:00·1:00 PM ET)일 때만 쓰며, "Closed at ..." 형식이 아니거나 가격이 유효하지 않으면 null.
+ */
+export function parseNasdaqClose(info) {
+  // 장 마감 뒤(시간외 중)엔 정규장 종가가 secondaryData 에 'Closed at … 4:00 PM ET' 로 있다(12/08 실측).
+  //   시간외가 끝난 뒤엔 primaryData 로 옮겨 올 수 있다 — 그때는 시각이 정규장 마감(4:00·조기폐장 1:00 PM ET)일 때만 쓴다.
+  //   시간외 가격(예: 'Closed at … 8:00 PM ET')을 종가로 쓰지 않기 위해서다.
+  const d = info?.data;
+  const isClose = (o) => !!o && typeof o === 'object' && typeof o.lastTradeTimestamp === 'string' && NASDAQ_CLOSED_RE.test(o.lastTradeTimestamp);
+  const sec = isClose(d?.secondaryData) ? d.secondaryData
+    : (isClose(d?.primaryData) && /\b(4:00|1:00) PM ET\b/.test(d.primaryData.lastTradeTimestamp) ? d.primaryData : null);
+  if (!sec) return null;
+
+  const m = NASDAQ_CLOSED_RE.exec(sec.lastTradeTimestamp);
+  if (!m) return null;
+
+  const mm = NASDAQ_MONTHS[m[1]];
+  if (!mm) return null;
+
+  const day = Number(m[2]);
+  const year = Number(m[3]);
+  const dd = String(day).padStart(2, '0');
+  const date = `${m[3]}-${mm}-${dd}`;
+  const check = new Date(`${date}T00:00:00Z`);
+  if (
+    !Number.isFinite(check.getTime()) ||
+    check.getUTCFullYear() !== year ||
+    check.getUTCMonth() + 1 !== Number(mm) ||
+    check.getUTCDate() !== day
+  ) {
+    return null;
+  }
+
+  if (typeof sec.lastSalePrice !== 'string') return null;
+  const cleaned = sec.lastSalePrice.trim().replace(/^\$\s*/, '').replace(/,/g, '');
+  if (!cleaned) return null;
+  const close = Number(cleaned);
+  if (!Number.isFinite(close) || close <= 0) return null;
+
+  return { date, close };
+}
+
+/**
+ * c.date 가 series 의 마지막 봉 날짜보다 최신일 때만 c 를 덧붙인 새 시계열을 반환한다.
+ * 그렇지 않으면 입력을 변경하지 않고 그대로 반환한다.
+ */
+export function appendClose(series, c) {
+  if (!series || !Array.isArray(series.closes) || !Array.isArray(series.dates) || series.closes.length !== series.dates.length) {
+    return series;
+  }
+  if (!c || typeof c.date !== 'string' || !ISO_DATE_RE.test(c.date) || !Number.isFinite(c.close) || c.close <= 0) {
+    return series;
+  }
+  const last = lastBarDate(series.dates);
+  if (last !== null && c.date <= last) return series;
+  return {
+    closes: [...series.closes, c.close],
+    dates: [...series.dates, c.date],
+  };
+}
