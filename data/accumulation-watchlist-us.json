@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-12-07T22:43:06.352Z",
+  "generatedAt": "2026-12-08T13:01:30.510Z",
   "universe": "US",
   "scanned": 298,
-  "count": 12,
+  "count": 11,
   "strongCount": 0,
-  "watchCount": 12,
+  "watchCount": 11,
   "officialFewAccount": 0,
   "watchlist": [
     {
@@ -140,23 +140,6 @@
       "runup20dPct": 7.7,
       "runup5dPct": 2.1,
       "medDollarVolUsd": 12863136,
-      "smartAccum": false,
-      "official": null
-    },
-    {
-      "ticker": "FLNC",
-      "name": "Fluence Energy, Inc.",
-      "tier": "watch",
-      "score": 23,
-      "coFire": 2,
-      "lead": [
-        "거래량 추세 2.0× 상승",
-        "종가 일중 상단 60%",
-        "아래꼬리 매집 4개(저가 매수받침)"
-      ],
-      "runup20dPct": -3.6,
-      "runup5dPct": -3.6,
-      "medDollarVolUsd": 43020000,
       "smartAccum": false,
       "official": null
     },
