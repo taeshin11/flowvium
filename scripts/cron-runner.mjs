@@ -554,9 +554,12 @@ async function runMaintenance(label, script, timeoutMs, commitPaths = [], opts =
   //   없는 유도를 지어내는 대신 데이터를 남기기 시작한다 — 며칠 쌓이면 그때 유도한다.
   const startedAt = Date.now();
   try {
-    await execFileAsync('node', script.split(' '), { timeout: timeoutMs, windowsHide: true, maxBuffer: 20 * 1024 * 1024 }); // script 문자열에 인자(예: '--apply') 허용
+    const { stdout: jobOut } = await execFileAsync('node', script.split(' '), { timeout: timeoutMs, windowsHide: true, maxBuffer: 20 * 1024 * 1024 }); // script 문자열에 인자(예: '--apply') 허용
     const elapsedS = ((Date.now() - startedAt) / 1000).toFixed(1);
-    log(`[${label}] 완료 (${elapsedS}s)`);
+    // 2026-12-08: 정상 종료여도 '이번 회차 건너뜀'(⏭) 이면 그 이유를 남긴다 — 12/7 한국 마감판이 세 번 다 0 종료로
+    //   '완료' 만 찍히고 아무것도 안 만들어졌는데, 왜 건너뛰었는지 기록이 없어 원인을 못 짚었다.
+    const skipLine = String(jobOut ?? '').split('\n').reverse().find((l) => l.includes('⏭'));
+    log(`[${label}] 완료 (${elapsedS}s)${skipLine ? ` — ${skipLine.trim().slice(0, 160)}` : ''}`);
     try {
       const durP = resolve(process.cwd(), 'logs/maintenance-durations.json');
       let dur = {}; try { dur = JSON.parse(readFileSync(durP, 'utf8')); } catch { /* 최초 */ }
