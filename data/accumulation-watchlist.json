@@ -1,27 +1,27 @@
 {
-  "generatedAt": "2026-12-08T07:20:25.396Z",
+  "generatedAt": "2026-12-08T22:20:23.441Z",
   "universe": "KOSDAQ",
   "scanned": 224,
-  "count": 3,
+  "count": 2,
   "strongCount": 0,
-  "watchCount": 3,
+  "watchCount": 2,
   "officialFewAccount": 0,
   "watchlist": [
     {
-      "ticker": "089600.KQ",
-      "name": "KT나스미디어",
+      "ticker": "200130.KQ",
+      "name": "콜마비앤에이치",
       "tier": "watch",
-      "score": 38,
+      "score": 34,
       "coFire": 2,
       "lead": [
         "변동성 수축(coiling) — 돌파 압축",
-        "종가 일중 상단 70%(강한 매수 흡수)",
-        "아래꼬리 매집 7개(저가 매수받침)",
+        "종가 일중 상단 60%",
+        "아래꼬리 매집 4개(저가 매수받침)",
         "세력 매집(기관·외인 순매수)"
       ],
-      "runup20dPct": 6.3,
-      "runup5dPct": 6.5,
-      "medDollarVolUsd": 123362,
+      "runup20dPct": 11.2,
+      "runup5dPct": 2.7,
+      "medDollarVolUsd": 238182,
       "smartAccum": true,
       "official": null
     },
@@ -39,25 +39,7 @@
       ],
       "runup20dPct": -2.5,
       "runup5dPct": 2.1,
-      "medDollarVolUsd": 78286,
-      "smartAccum": true,
-      "official": null
-    },
-    {
-      "ticker": "023160.KQ",
-      "name": "태광",
-      "tier": "watch",
-      "score": 34,
-      "coFire": 2,
-      "lead": [
-        "변동성 수축(coiling) — 돌파 압축",
-        "종가 일중 상단 60%",
-        "아래꼬리 매집 4개(저가 매수받침)",
-        "세력 매집(기관·외인 순매수)"
-      ],
-      "runup20dPct": -4.9,
-      "runup5dPct": 13.4,
-      "medDollarVolUsd": 3438893,
+      "medDollarVolUsd": 80920,
       "smartAccum": true,
       "official": null
     }
