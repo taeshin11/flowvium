@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-08T13:01:30.510Z",
+  "generatedAt": "2026-12-08T22:43:20.266Z",
   "universe": "US",
   "scanned": 298,
   "count": 11,
@@ -8,36 +8,19 @@
   "officialFewAccount": 0,
   "watchlist": [
     {
-      "ticker": "NCZ",
-      "name": "AllianzGI Convertible & Income ",
-      "tier": "watch",
-      "score": 33,
-      "coFire": 2,
-      "lead": [
-        "거래량 추세 2.4× 상승(지속 매집)",
-        "흡수 매집봉 2개(대량거래·변동폭 억제)",
-        "아래꼬리 매집 3개(저가 매수받침)"
-      ],
-      "runup20dPct": -7.1,
-      "runup5dPct": -0.6,
-      "medDollarVolUsd": 736219,
-      "smartAccum": false,
-      "official": null
-    },
-    {
       "ticker": "DDL",
       "name": "Dingdong (Cayman) Limited",
       "tier": "watch",
       "score": 31,
       "coFire": 2,
       "lead": [
-        "거래량 추세 2.5× 상승(지속 매집)",
-        "거래량 3.3× 급증(가격 평탄)",
+        "거래량 추세 2.3× 상승(지속 매집)",
+        "거래량 3.1× 급증(가격 평탄)",
         "아래꼬리 매집 3개(저가 매수받침)"
       ],
-      "runup20dPct": -7.8,
-      "runup5dPct": 4.4,
-      "medDollarVolUsd": 508234,
+      "runup20dPct": -6.8,
+      "runup5dPct": 5.8,
+      "medDollarVolUsd": 498012,
       "smartAccum": false,
       "official": null
     },
@@ -52,8 +35,8 @@
         "종가 일중 상단 80%(강한 매수 흡수)",
         "아래꼬리 매집 5개(저가 매수받침)"
       ],
-      "runup20dPct": 10.6,
-      "runup5dPct": -1,
+      "runup20dPct": 7.4,
+      "runup5dPct": -0.1,
       "medDollarVolUsd": 11120354,
       "smartAccum": false,
       "official": null
@@ -69,15 +52,15 @@
         "종가 일중 상단 80%(강한 매수 흡수)",
         "아래꼬리 매집 5개(저가 매수받침)"
       ],
-      "runup20dPct": 2.1,
-      "runup5dPct": 5.1,
+      "runup20dPct": -0.1,
+      "runup5dPct": 2.2,
       "medDollarVolUsd": 18500186,
       "smartAccum": false,
       "official": null
     },
     {
-      "ticker": "PERI",
-      "name": "Perion Network Ltd",
+      "ticker": "PKE",
+      "name": "Park Aerospace Corp.",
       "tier": "watch",
       "score": 28,
       "coFire": 2,
@@ -86,60 +69,26 @@
         "종가 일중 상단 70%(강한 매수 흡수)",
         "아래꼬리 매집 4개(저가 매수받침)"
       ],
-      "runup20dPct": -0.7,
-      "runup5dPct": 0.1,
-      "medDollarVolUsd": 2892708,
-      "smartAccum": false,
-      "official": null
-    },
-    {
-      "ticker": "LUNG",
-      "name": "Pulmonx Corporation",
-      "tier": "watch",
-      "score": 28,
-      "coFire": 2,
-      "lead": [
-        "변동성 수축(coiling) — 돌파 압축",
-        "종가 일중 상단 70%(강한 매수 흡수)",
-        "아래꼬리 매집 3개(저가 매수받침)"
-      ],
-      "runup20dPct": 7.4,
+      "runup20dPct": -2.4,
       "runup5dPct": -2.5,
-      "medDollarVolUsd": 878040,
+      "medDollarVolUsd": 5652915,
       "smartAccum": false,
       "official": null
     },
     {
-      "ticker": "SENS",
-      "name": "Senseonics Holdings, Inc.",
+      "ticker": "FLNC",
+      "name": "Fluence Energy, Inc.",
       "tier": "watch",
-      "score": 24,
+      "score": 27,
       "coFire": 2,
       "lead": [
-        "변동성 수축(coiling) — 돌파 압축",
-        "종가 일중 상단 60%",
+        "거래량 추세 1.8× 상승",
+        "종가 일중 상단 70%(강한 매수 흡수)",
         "아래꼬리 매집 5개(저가 매수받침)"
       ],
-      "runup20dPct": 10.6,
-      "runup5dPct": 8,
-      "medDollarVolUsd": 6320889,
-      "smartAccum": false,
-      "official": null
-    },
-    {
-      "ticker": "ASC",
-      "name": "Ardmore Shipping Corporation",
-      "tier": "watch",
-      "score": 24,
-      "coFire": 2,
-      "lead": [
-        "변동성 수축(coiling) — 돌파 압축",
-        "종가 일중 상단 60%",
-        "아래꼬리 매집 5개(저가 매수받침)"
-      ],
-      "runup20dPct": 7.7,
-      "runup5dPct": 2.1,
-      "medDollarVolUsd": 12863136,
+      "runup20dPct": -4.8,
+      "runup5dPct": -12,
+      "medDollarVolUsd": 42410993,
       "smartAccum": false,
       "official": null
     },
@@ -147,16 +96,84 @@
       "ticker": "BDJ",
       "name": "Blackrock Enhanced Equity Divid",
       "tier": "watch",
-      "score": 23,
+      "score": 27,
       "coFire": 2,
       "lead": [
         "거래량 추세 1.6× 상승",
+        "종가 일중 상단 70%(강한 매수 흡수)",
+        "아래꼬리 매집 4개(저가 매수받침)"
+      ],
+      "runup20dPct": -12.3,
+      "runup5dPct": -12.7,
+      "medDollarVolUsd": 4196646,
+      "smartAccum": false,
+      "official": null
+    },
+    {
+      "ticker": "BHFAO",
+      "name": "Brighthouse Financial, Inc. - D",
+      "tier": "watch",
+      "score": 27,
+      "coFire": 2,
+      "lead": [
+        "거래량 추세 1.6× 상승",
+        "종가 일중 상단 70%(강한 매수 흡수)",
+        "아래꼬리 매집 6개(저가 매수받침)"
+      ],
+      "runup20dPct": 5.9,
+      "runup5dPct": 14.8,
+      "medDollarVolUsd": 624150,
+      "smartAccum": false,
+      "official": null
+    },
+    {
+      "ticker": "BHFAN",
+      "name": "Brighthouse Financial, Inc. - d",
+      "tier": "watch",
+      "score": 27,
+      "coFire": 2,
+      "lead": [
+        "거래량 추세 1.6× 상승",
+        "종가 일중 상단 70%(강한 매수 흡수)",
+        "아래꼬리 매집 4개(저가 매수받침)"
+      ],
+      "runup20dPct": 5,
+      "runup5dPct": 12.7,
+      "medDollarVolUsd": 728984,
+      "smartAccum": false,
+      "official": null
+    },
+    {
+      "ticker": "HNST",
+      "name": "The Honest Company, Inc.",
+      "tier": "watch",
+      "score": 24,
+      "coFire": 2,
+      "lead": [
+        "변동성 수축(coiling) — 돌파 압축",
         "종가 일중 상단 60%",
         "아래꼬리 매집 4개(저가 매수받침)"
       ],
-      "runup20dPct": -9.8,
-      "runup5dPct": -11.3,
-      "medDollarVolUsd": 4136167,
+      "runup20dPct": -9.3,
+      "runup5dPct": -0.4,
+      "medDollarVolUsd": 10294689,
+      "smartAccum": false,
+      "official": null
+    },
+    {
+      "ticker": "PERI",
+      "name": "Perion Network Ltd",
+      "tier": "watch",
+      "score": 24,
+      "coFire": 2,
+      "lead": [
+        "변동성 수축(coiling) — 돌파 압축",
+        "종가 일중 상단 60%",
+        "아래꼬리 매집 4개(저가 매수받침)"
+      ],
+      "runup20dPct": -0.6,
+      "runup5dPct": 1,
+      "medDollarVolUsd": 3178616,
       "smartAccum": false,
       "official": null
     },
@@ -167,30 +184,13 @@
       "score": 23,
       "coFire": 2,
       "lead": [
-        "거래량 추세 1.5× 상승",
+        "거래량 추세 1.6× 상승",
         "종가 일중 상단 60%",
         "아래꼬리 매집 4개(저가 매수받침)"
       ],
-      "runup20dPct": 9.3,
-      "runup5dPct": 1.9,
+      "runup20dPct": -1.7,
+      "runup5dPct": -5.6,
       "medDollarVolUsd": 8229264,
-      "smartAccum": false,
-      "official": null
-    },
-    {
-      "ticker": "CII",
-      "name": "BlackRock Enhanced Large Cap Co",
-      "tier": "watch",
-      "score": 23,
-      "coFire": 2,
-      "lead": [
-        "거래량 추세 1.7× 상승",
-        "종가 일중 상단 60%",
-        "아래꼬리 매집 4개(저가 매수받침)"
-      ],
-      "runup20dPct": -13.9,
-      "runup5dPct": -14.1,
-      "medDollarVolUsd": 1719325,
       "smartAccum": false,
       "official": null
     }
