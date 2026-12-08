@@ -205,5 +205,73 @@ const cr = src('cron-runner.mjs');
   const pc = src('yt-pin-comment.mjs');
   T(/if \(isNetworkError\(e\)\)[^\n]*break;/.test(pc), '[27e] 네트워크 고장이면 failedTries 를 안 올리고 멈춘다');
 }
+// [DHj4] 2026-12-08: 시청자 반영 지연(present/pinned 만 빠짐) 중 already 건너뜀이 at 을 밀어 v24 를 놓치고 실패 3회로 끝나던 버그
+{
+  const P = await import('./pin-state.mjs');
+  const T0 = '2026-12-06T00:00:00.000Z';
+  const t0 = Date.parse(T0);
+  const iso = (min) => new Date(t0 + min * 60e3).toISOString();
+
+  // T0 에 고정 → +10분 시청자 확인에서 [present, pinned] 빠짐 → 반영 지연으로 대기
+  let e = { at: T0, kind: 'short' };
+  e = P.verifiedEntry(e, P.judgeViewer([]), iso(10), 'v10');
+  (e.at === T0 && (e.failedTries ?? 0) === 0 && P.needsPin(e) === false)
+    ? ok('[DHj4-a] +10분 반영 지연(present/pinned)은 실패 안 세고 재고정 대기')
+    : bad(`[DHj4-a] ${JSON.stringify(e)}`);
+
+  // +20분, +40분, +60분 '이미 고정' 건너뜀 → at 은 T0 유지, alreadyAt 만 갱신, v10 재발동 없음
+  for (const m of [20, 40, 60]) e = P.alreadyEntry(e, iso(m), 'short');
+  (e.at === T0 && e.alreadyAt === iso(60) && (e.failedTries ?? 0) === 0 && P.needsPin(e) === false && P.dueChecks(e, t0 + 70 * 60e3).length === 0)
+    ? ok('[DHj4-b] already 건너뜀이 at 을 안 옮기고 alreadyAt 만 적는다')
+    : bad(`[DHj4-b] ${JSON.stringify(e)}`);
+
+  // +24시간 1분 뒤 dueChecks → ['v24']
+  const due24 = P.dueChecks(e, t0 + (24 * 60 + 1) * 60e3);
+  (JSON.stringify(due24) === '["v24"]')
+    ? ok('[DHj4-c] T0+24h01m 에 v24 재확인이 제때 걸린다')
+    : bad(`[DHj4-c] ${JSON.stringify(due24)}`);
+
+  // 갈래 A: v24 통과 → healthy + needsPin false
+  const ok24 = P.verifiedEntry(e, P.judgeViewer([{ author: '@flowvium', text: '카톡 AISVI', pinned: true, moreShown: false }]), iso(24 * 60 + 1), 'v24');
+  (P.pinHealthy(ok24) === true && P.needsPin(ok24) === false && (ok24.failedTries ?? 0) === 0)
+    ? ok('[DHj4-d] v24 에서 보이면 healthy + needsPin false')
+    : bad(`[DHj4-d] ${JSON.stringify(ok24)}`);
+
+  // 갈래 B: v24 에서도 빠짐 → 실패 1회 + needsPin true (MAX_PIN_TRIES 상한 유지)
+  const fail24 = P.verifiedEntry(e, P.judgeViewer([]), iso(24 * 60 + 1), 'v24');
+  (P.needsPin(fail24) === true && fail24.failedTries === 1 && P.pinHealthy(fail24) === false && P.needsPin({ ...fail24, failedTries: P.MAX_PIN_TRIES }) === false)
+    ? ok('[DHj4-e] v24 도 빠지면 실패 1회 + 다시 달기 대상(상한 유지)')
+    : bad(`[DHj4-e] ${JSON.stringify(fail24)}`);
+
+  // 보조: prev.at 없을 때 alreadyEntry 는 at=now; pinned 만 빠져도 지연 대기; author 는 즉시 재고정
+  const freshAlready = P.alreadyEntry(undefined, T0, 'short');
+  const pinOnly = P.verifiedEntry({ at: T0, kind: 'short' }, P.judgeViewer([{ author: '@flowvium', text: 'AISVI', pinned: false, moreShown: false }]), iso(10), 'v10');
+  const badAuthor = P.verifiedEntry({ at: T0, kind: 'short' }, P.judgeViewer([{ author: '@other', text: 'AISVI', pinned: true, moreShown: false }]), iso(10), 'v10');
+  (freshAlready.at === T0 && freshAlready.alreadyAt === T0
+    && (pinOnly.failedTries ?? 0) === 0 && P.needsPin(pinOnly) === false
+    && badAuthor.failedTries === 1 && P.needsPin(badAuthor) === true)
+    ? ok('[DHj4-f] prev.at 없음·pinned 지연·author 즉시 재고정')
+    : bad(`[DHj4-f] ${JSON.stringify({ freshAlready, pinOnly, badAuthor })}`);
+}
+
+{
+  // [28x] v24 뒤에도 안 보이는데 주인 화면은 '이미 고정' — 건너뜀이 시도로 세여 상한에서 멈춘다(무한 건너뜀 금지).
+  const P = await import('./pin-state.mjs');
+  let e = { at: '2026-12-06T00:00:00Z', verifiedAt: '2026-12-06T00:11:00Z', recheck24At: '2026-12-07T00:05:00Z', visibleToViewers: false, pinnedToViewers: false, viewerMissing: ['present', 'pinned'], failedTries: 1 };
+  let n = 0; while (P.needsPin(e) && n < 10) { e = P.alreadyEntry(e, `s${n}`, 'short'); n++; }
+  (!P.needsPin(e) && e.failedTries === P.MAX_PIN_TRIES && e.at === '2026-12-06T00:00:00Z') ? ok(`[28x] v24 뒤 '이미 고정' 은 ${n}번 뒤 멈춘다`) : bad(`[28x] ${n}번·${JSON.stringify(e)}`);
+}
+
+{
+  // [28y] v24 전이라도 작성자·접힘 실패(반영 지연 아님)에 '이미 고정' 이 되풀이되면 시도로 세여 멈춘다.
+  const P = await import('./pin-state.mjs');
+  let e = { at: '2026-12-06T00:00:00Z', verifiedAt: '2026-12-06T00:11:00Z', visibleToViewers: true, pinnedToViewers: true, viewerMissing: ['author'], failedTries: 1 };
+  let n = 0; while (P.needsPin(e) && n < 10) { e = P.alreadyEntry(e, `s${n}`, 'short'); n++; }
+  (!P.needsPin(e) && e.failedTries === P.MAX_PIN_TRIES) ? ok(`[28y] v24 전 작성자 실패 + '이미 고정' 도 ${n}번 뒤 멈춘다`) : bad(`[28y] ${n}번·${JSON.stringify(e)}`);
+  // [28z] 반영 지연 중 일괄 점검(audit)도 실패로 세지 않는다 — v24 가 정한다.
+  const a = P.verifiedEntry({ at: '2026-12-06T00:00:00Z', verifiedAt: 'x', viewerMissing: ['present', 'pinned'] }, { ok: false, missing: ['present', 'pinned'], present: false, pinned: false }, 'y', 'audit');
+  ((a.failedTries ?? 0) === 0 && a.auditAt === 'y' && P.needsPin(a) === false) ? ok('[28z] 반영 지연 중 audit 는 시도를 안 쓴다') : bad(`[28z] ${JSON.stringify(a)}`);
+}
+
 console.log(fail ? `\n❌ ${fail}건 실패` : '\n✅ 전부 통과');
 process.exit(fail ? 1 : 0);

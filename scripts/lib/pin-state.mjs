@@ -9,18 +9,28 @@
 import { readFileSync, writeFileSync, renameSync } from 'node:fs';
 
 export const MAX_PIN_TRIES = 3;
+const isVisibilityLag = (missing) => Array.isArray(missing) && missing.length > 0 && missing.every((m) => m === 'present' || m === 'pinned');
+
 export function needsPin(e) {
   if ((e?.failedTries ?? 0) >= MAX_PIN_TRIES) return false;
   if (!e?.at) return true;
-  return e.visibleToViewers === false || e.pinnedToViewers === false || (e.viewerMissing?.length ?? 0) > 0;
+  const bad = e.visibleToViewers === false || e.pinnedToViewers === false || (e.viewerMissing?.length ?? 0) > 0;
+  if (!bad) return false;
+  // 2026-12-08(DHj4): 주인 화면에 고정됐는데 시청자 반영 지연(present/pinned 만 빠짐)이면 +24시간 재확인까지 기다린다.
+  if (isVisibilityLag(e.viewerMissing) && !e.recheck24At) return false;
+  return true;
 }
 
 /**
- * '이미 고정돼 있다'(주인 화면) 기록. 앞 기록(실패 수·재확인)을 지우지 않는다.
+ * '이미 고정돼 있다'(주인 화면) 기록. 앞 기록(실패 수·재확인·최초 고정 시각 at)을 지우지 않는다.
  *   2026-10-20: 칸을 통째로 바꿔 failedTries 가 지워졌다 — 시청자에게 안 보이는 편이 매일 다시 골려 상한이 영영 안 걸렸다.
+ *   2026-12-08(DHj4): at 을 덮어쓰면 +10분 재확인이 계속 다시 돌고 +24시간 재확인 시각이 밀린다. 건너뛴 시각은 alreadyAt 에 따로 적는다.
  */
 export function alreadyEntry(prev = {}, at, kind) {
-  return { ...prev, at, kind, skipped: 'already' };
+  // 다시 달아야 하는데(needsPin) 주인 화면은 '이미 고정' 이면 다시 달 길이 없다 — 시도 1회로 세어
+  //   MAX_PIN_TRIES 뒤 멈추게 한다(안 세면 10분마다 '건너뜀' 만 영영 되풀이, 10/20 과 같은 고리).
+  const stuck = !!prev?.at && needsPin(prev);
+  return { ...prev, at: prev?.at || at, alreadyAt: at, kind, skipped: 'already', ...(stuck ? { failedTries: Math.min(MAX_PIN_TRIES, (prev.failedTries ?? 0) + 1) } : {}) };
 }
 
 /**
@@ -28,14 +38,16 @@ export function alreadyEntry(prev = {}, at, kind) {
  *   r 은 judgeViewer 결과 {ok, missing, present, pinned} — 옛 형식 {mine, pinned} 도 받는다.
  *   check 'v24'(+24시간 재확인)는 recheck24At, 'audit'(일괄 점검)은 auditAt 에 따로 적는다 — +10분 기록(verifiedAt)을 덮으면
  *   dueChecks 가 제때 할 재확인을 빼먹거나 다시 고른다.
+ *   2026-12-08(DHj4): v24 전 확인(+10분·audit)에서 present/pinned 만 빠진 반영 지연은 실패로 세지 않고 v24 결과가 결정한다. failedTries 는 상한에서 멈춘다.
  */
 export function verifiedEntry(prev = {}, r, at, check = 'v10') {
   const judged = r && 'ok' in r;
   const visible = judged ? !!r.present : !!r?.mine; const pinned = !!r?.pinned;
   const good = judged ? r.ok === true : visible && pinned;
+  const lag = check !== 'v24' && !!prev?.at && !prev?.recheck24At && judged && !good && isVisibilityLag(r.missing);
   return { ...prev, ...({ v24: { recheck24At: at }, audit: { auditAt: at } }[check] ?? { verifiedAt: at }), visibleToViewers: visible, pinnedToViewers: pinned,
     ...(judged ? { viewerMissing: r.missing } : {}),
-    ...(good ? {} : { failedTries: (prev.failedTries ?? 0) + 1 }) };
+    ...(good || lag ? {} : { failedTries: Math.min(MAX_PIN_TRIES, (prev?.failedTries ?? 0) + 1) }) };
 }
 
 /**
