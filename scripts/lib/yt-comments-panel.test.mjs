@@ -1,190 +1,75 @@
+// yt-comments-panel — 쇼츠 화면 댓글 창 열기(2026-12-09). 네트워크·Playwright 없이 가짜 page 로.
 import assert from 'node:assert/strict';
-import { openComments } from './yt-comments-panel.mjs';
+import { openComments, commentCount, waitUntil } from './yt-comments-panel.mjs';
 
-function createFakePage({
-  url,
-  buttonAppearsOnTry = 1,
-  panelAppearsOnPoll = 1,
-  panelTarget = 'thread',
-  countError = null,
-  onClick = () => {},
-}) {
-  const state = {
-    locatorCalls: [],
-    buttonTries: 0,
-    clicked: false,
-    clickCount: 0,
-    panelPolls: 0,
-  };
-
-  function makeLocator(sel) {
-    const loc = {
-      filter() {
-        return makeLocator(sel);
-      },
-      first() {
-        return loc;
-      },
-      async count() {
-        if (countError) {
-          throw countError;
-        }
-        if (sel.includes('reel-action-bar-view-model')) {
-          state.buttonTries += 1;
-          return state.buttonTries >= buttonAppearsOnTry ? 1 : 0;
-        }
-        if (sel.includes('ytd-comment-thread-renderer')) {
-          if (!state.clicked) {
-            return 0;
-          }
-          state.panelPolls += 1;
-          return panelTarget === 'thread' && state.panelPolls >= panelAppearsOnPoll ? 1 : 0;
-        }
-        if (sel.includes('#simplebox-placeholder')) {
-          if (!state.clicked) {
-            return 0;
-          }
-          return panelTarget === 'simplebox' && state.panelPolls >= panelAppearsOnPoll ? 1 : 0;
-        }
-        return 0;
-      },
-      async click() {
-        state.clickCount += 1;
-        state.clicked = true;
-        onClick();
-      },
-    };
-    return loc;
-  }
-
-  return {
-    state,
-    url() {
-      return url;
+// btns: [{ y, label, appearOnTry }] · panel: { inputOnPoll, threadsOnPoll } (클릭 뒤 폴 횟수 기준) · open: 처음부터 열림
+function fakePage({ url = 'https://www.youtube.com/shorts/abc', btns = [{ y: 1100, label: '댓글 2개 보기' }], panel = { inputOnPoll: 1, threadsOnPoll: 1 }, open = false, throwOn = null } = {}) {
+  const st = { locatorCalls: 0, clicks: [], btnLooks: 0, polls: 0, clicked: open };
+  const btnObj = (b) => ({ boundingBox: async () => ({ y: b.y, height: 48 }), getAttribute: async () => b.label, click: async () => { st.clicks.push(b.y); st.clicked = true; } });
+  const loc = (sel) => ({
+    filter() { return this; },
+    async all() { st.btnLooks++; return btns.filter((b) => (b.appearOnTry ?? 1) <= st.btnLooks).map(btnObj); },
+    async count() {
+      if (throwOn) throw throwOn;
+      if (!st.clicked) return 0;
+      if (sel.includes('ytd-comment-thread-renderer')) { st.polls++; return st.polls >= panel.threadsOnPoll ? 1 : 0; }
+      return st.polls + 1 >= panel.inputOnPoll ? 1 : 0;
     },
-    locator(sel) {
-      state.locatorCalls.push(sel);
-      return makeLocator(sel);
-    },
-  };
+  });
+  return { st, url: () => url, viewportSize: () => ({ width: 1280, height: 1400 }), locator: (sel) => { st.locatorCalls++; return loc(sel); } };
 }
+let n = 0; const waits = [];
+const t = async (name, fn) => { waits.length = 0; await fn(); console.log(`[${++n}] ok — ${name}`); };
+const wait = async (ms) => { waits.push(ms); };
 
-async function runCase(index, name, fn) {
-  await fn();
-  console.log(`[${index}] ok — ${name}`);
-}
-
-await runCase(1, 'shorts: button present immediately, panel appears after 2 polls', async () => {
-  const waits = [];
-  const page = createFakePage({
-    url: 'https://www.youtube.com/shorts/abc123',
-    buttonAppearsOnTry: 1,
-    panelAppearsOnPoll: 2,
-  });
-
-  const result = await openComments(page, {
-    wait: async (ms) => {
-      waits.push(ms);
-    },
-  });
-
-  assert.deepEqual(result, { mode: 'shorts', opened: true });
-  assert.equal(page.state.clickCount, 1);
-  assert.equal(page.state.panelPolls, 2);
-  assert.deepEqual(waits, [1000, 1000]);
+await t('쇼츠: 버튼 누르고 목록이 2번째 폴에 그려진다 → opened·threads, 수 2', async () => {
+  const p = fakePage({ panel: { inputOnPoll: 1, threadsOnPoll: 2 } });
+  assert.deepEqual(await openComments(p, { wait }), { mode: 'shorts', opened: true, threads: true, count: 2 });
+  assert.equal(p.st.clicks.length, 1);
 });
-
-await runCase(2, 'shorts: button appears on 3rd try with 2 retry waits before click', async () => {
-  const waits = [];
-  let waitsBeforeClick = null;
-  const page = createFakePage({
-    url: 'https://www.youtube.com/shorts/abc123',
-    buttonAppearsOnTry: 3,
-    panelAppearsOnPoll: 1,
-    onClick: () => {
-      waitsBeforeClick = [...waits];
-    },
-  });
-
-  const result = await openComments(page, {
-    wait: async (ms) => {
-      waits.push(ms);
-    },
-  });
-
-  assert.deepEqual(result, { mode: 'shorts', opened: true });
-  assert.equal(page.state.clickCount, 1);
-  assert.deepEqual(waitsBeforeClick, [1500, 1500]);
-  assert.deepEqual(waits, [1500, 1500, 1000]);
+await t('쇼츠: 버튼이 세 번째에 보인다 → 1500ms 두 번 기다린 뒤 누른다', async () => {
+  const p = fakePage({ btns: [{ y: 1100, label: '댓글 1개 보기', appearOnTry: 3 }] });
+  const r = await openComments(p, { wait });
+  assert.equal(r.opened, true); assert.equal(p.st.clicks.length, 1);
+  assert.deepEqual(waits.slice(0, 2), [1500, 1500]);
 });
-
-await runCase(3, 'shorts: button never appears returns opened false without clicking', async () => {
-  const waits = [];
-  const page = createFakePage({
-    url: 'https://www.youtube.com/shorts/abc123',
-    buttonAppearsOnTry: Infinity,
-  });
-
-  const result = await openComments(page, {
-    wait: async (ms) => {
-      waits.push(ms);
-    },
-  });
-
-  assert.deepEqual(result, { mode: 'shorts', opened: false });
-  assert.equal(page.state.clickCount, 0);
-  assert.equal(page.state.buttonTries, 4);
-  assert.deepEqual(waits, [1500, 1500, 1500]);
+await t('쇼츠: 버튼이 끝내 없다 → opened false, 누르지 않고 던지지 않는다', async () => {
+  const p = fakePage({ btns: [] });
+  assert.deepEqual(await openComments(p, { wait }), { mode: 'shorts', opened: false, threads: false, count: 0 });
+  assert.equal(p.st.clicks.length, 0);
 });
-
-await runCase(4, 'shorts: button clicked but panel never appears returns opened false', async () => {
-  const waits = [];
-  const page = createFakePage({
-    url: 'https://www.youtube.com/shorts/abc123',
-    buttonAppearsOnTry: 1,
-    panelAppearsOnPoll: Infinity,
-  });
-
-  const result = await openComments(page, {
-    wait: async (ms) => {
-      waits.push(ms);
-    },
-  });
-
-  assert.deepEqual(result, { mode: 'shorts', opened: false });
-  assert.equal(page.state.clickCount, 1);
-  assert.equal(page.state.panelPolls, 8);
-  assert.deepEqual(waits, [1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000]);
+await t('쇼츠: 입력 칸은 떴는데 목록이 끝내 없다 → threads false (count 로 덜 불림을 가린다)', async () => {
+  const p = fakePage({ panel: { inputOnPoll: 1, threadsOnPoll: Infinity } });
+  const r = await openComments(p, { wait, polls: 5 });
+  assert.deepEqual(r, { mode: 'shorts', opened: true, threads: false, count: 2 });
 });
-
-await runCase(5, 'watch: watch url returns watch mode without calling locator', async () => {
-  const waits = [];
-  const page = createFakePage({
-    url: 'https://www.youtube.com/watch?v=abc123',
-  });
-
-  const result = await openComments(page, {
-    wait: async (ms) => {
-      waits.push(ms);
-    },
-  });
-
-  assert.deepEqual(result, { mode: 'watch', opened: true });
-  assert.equal(page.state.locatorCalls.length, 0);
-  assert.deepEqual(waits, []);
+await t('쇼츠: 창이 이미 열려 있으면 누르지 않는다(토글이라 닫힌다)', async () => {
+  const p = fakePage({ open: true });
+  const r = await openComments(p, { wait });
+  assert.equal(r.opened, true); assert.equal(p.st.clicks.length, 0);
 });
-
-await runCase(6, 'error: locator().count() error rejects without being swallowed', async () => {
-  const targetClosed = new Error('Target closed');
-  const page = createFakePage({
-    url: 'https://www.youtube.com/shorts/abc123',
-    countError: targetClosed,
-  });
-
-  await assert.rejects(
-    () => openComments(page, { wait: async () => {} }),
-    (err) => err === targetClosed,
-  );
+await t('쇼츠: 화면 밖(미리 불린 옆 릴) 버튼은 건너뛰고 화면 안 버튼을 누른다', async () => {
+  const p = fakePage({ btns: [{ y: -900, label: '댓글 9개 보기' }, { y: 1100, label: '댓글 1개 보기' }, { y: 2500, label: '댓글 5개 보기' }] });
+  const r = await openComments(p, { wait });
+  assert.deepEqual(p.st.clicks, [1100]); assert.equal(r.count, 1);
 });
-
+await t('watch 화면 → 아무것도 안 한다', async () => {
+  const p = fakePage({ url: 'https://www.youtube.com/watch?v=abc' });
+  assert.deepEqual(await openComments(p, { wait }), { mode: 'watch', opened: true, threads: true, count: null });
+  assert.equal(p.st.locatorCalls, 0);
+});
+await t('page 오류(Target closed)는 삼키지 않는다', async () => {
+  const e = new Error('Target closed');
+  await assert.rejects(() => openComments(fakePage({ throwOn: e, open: true }), { wait }), (x) => x === e);
+});
+await t('commentCount: 쉼표·없음', async () => {
+  assert.equal(commentCount('댓글 1,234개 보기'), 1234);
+  assert.equal(commentCount('댓글'), 0);
+  assert.equal(commentCount(null), 0);
+});
+await t('waitUntil: 세 번째에 참 → true, 끝내 거짓 → false', async () => {
+  let k = 0;
+  assert.equal(await waitUntil(async () => ++k >= 3, { wait, tries: 6, ms: 10 }), true);
+  assert.equal(await waitUntil(async () => false, { wait, tries: 2, ms: 10 }), false);
+});
 console.log('yt-comments-panel: all pass');

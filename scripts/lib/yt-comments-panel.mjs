@@ -1,69 +1,59 @@
-// 2026-12-09 이후 쇼츠 영상을 /watch로 열어도 /shorts 화면으로 리다이렉트되는 경우가 많아
-// 댓글 영역이 기본적으로 보이지 않는다.
-// /shorts 경로일 때 액션 바의 댓글 버튼을 눌러 댓글 패널을 열어 주는 헬퍼.
+// 2026-12-09 14:2x~ 쇼츠를 /watch?v= 로 열어도 3번 중 2번 /shorts 화면이 된다 — 댓글이 버튼을 눌러야 그려진다.
+//   /shorts 면 지금 보이는 릴의 '댓글' 버튼으로 창을 열고, 입력 칸만이 아니라 댓글 목록이 그려질 때까지 기다린다
+//   (입력 칸이 먼저 뜬다 — 목록 전에 '우리 댓글 없음' 으로 읽으면 중복 게시). 휠은 쓰지 않는다: 쇼츠 화면에서 휠은 다음 영상이다.
 
-const COMMENT_BUTTON_SELECTOR = 'reel-action-bar-view-model button[aria-label^="댓글"]';
-const PANEL_THREAD_SELECTOR = 'ytd-engagement-panel-section-list-renderer ytd-comment-thread-renderer';
-const SIMPLEBOX_SELECTOR = '#simplebox-placeholder';
+const BUTTON = 'reel-action-bar-view-model button[aria-label^="댓글"]:not([disabled]):not([aria-disabled="true"])';
+const PANEL_THREAD = 'ytd-engagement-panel-section-list-renderer ytd-comment-thread-renderer';
+const PANEL_INPUT = 'ytd-engagement-panel-section-list-renderer #simplebox-placeholder';
 
-const MAX_BUTTON_TRIES = 4;
-const BUTTON_RETRY_MS = 1500;
-const MAX_PANEL_POLLS = 8;
-const PANEL_POLL_MS = 1000;
+export const onShorts = (page) => new URL(page.url()).pathname.startsWith('/shorts/');
+export const sameVideo = (page, id) => page.url().includes(id);
 
-async function hasVisible(page, selector) {
-  const count = await page.locator(selector).filter({ visible: true }).count();
-  return count > 0;
+const visibleCount = (page, sel) => page.locator(sel).filter({ visible: true }).count();
+
+/** 화면 안(뷰포트)에 있는 첫 버튼 — 미리 불러 둔 옆 릴의 버튼은 화면 밖이다 */
+async function activeButton(page) {
+  const vh = page.viewportSize?.()?.height ?? 1400;
+  for (const b of await page.locator(BUTTON).filter({ visible: true }).all()) {
+    const box = await b.boundingBox();
+    if (box && box.y >= 0 && box.y + box.height <= vh) return b;
+  }
+  return null;
 }
 
-export async function openComments(
-  page,
-  { wait = (ms) => page.waitForTimeout(ms), log = () => {} } = {},
-) {
-  const { pathname } = new URL(page.url());
-  if (!pathname.startsWith('/shorts/')) {
-    return { mode: 'watch', opened: true };
+/**
+ * /shorts 면 댓글 창을 열고 목록이 그려질 때까지 기다린다. /watch 면 아무것도 안 한다.
+ * 반환 { mode, opened, threads, count }. threads=false 는 '목록이 끝내 안 그려졌다'(댓글 0개일 수도, 덜 불렸을 수도).
+ * count 는 버튼 이름('댓글 3개 보기')의 수 — 수가 없으면 0. 목록이 없는데 count>0 이면 덜 불린 것이다.
+ */
+export async function openComments(page, { wait = (ms) => page.waitForTimeout(ms), tries = 4, polls = 10 } = {}) {
+  if (!onShorts(page)) return { mode: 'watch', opened: true, threads: true, count: null };
+  const ready = async () => ({ input: (await visibleCount(page, PANEL_INPUT)) > 0, threads: (await visibleCount(page, PANEL_THREAD)) > 0 });
+  let st = await ready();
+  const btn0 = await activeButton(page);
+  const count = commentCount(btn0 ? await btn0.getAttribute('aria-label') : '');
+  if (!st.input && !st.threads) {   // 이미 열려 있으면 누르지 않는다 — 버튼은 열고 닫는 토글이다
+    let btn = btn0;
+    for (let i = 1; i < tries && !btn; i++) { await wait(1500); btn = await activeButton(page); }
+    if (!btn) return { mode: 'shorts', opened: false, threads: false, count };
+    await btn.click();
   }
-
-  const commentButton = page
-    .locator(COMMENT_BUTTON_SELECTOR)
-    .filter({ visible: true })
-    .first();
-
-  let buttonFound = false;
-  for (let attempt = 1; attempt <= MAX_BUTTON_TRIES; attempt += 1) {
-    const count = await commentButton.count();
-    if (count > 0) {
-      buttonFound = true;
-      break;
-    }
-    if (attempt < MAX_BUTTON_TRIES) {
-      log(
-        `[yt-comments-panel] comment button not visible (try ${attempt}/${MAX_BUTTON_TRIES}), retrying in ${BUTTON_RETRY_MS}ms`,
-      );
-      await wait(BUTTON_RETRY_MS);
-    }
+  for (let i = 0; i < polls; i++) {
+    st = await ready();
+    if (st.threads) return { mode: 'shorts', opened: true, threads: true, count };
+    await wait(1000);
   }
+  return { mode: 'shorts', opened: st.input, threads: false, count };
+}
 
-  if (!buttonFound) {
-    log('[yt-comments-panel] comment button not found on /shorts page');
-    return { mode: 'shorts', opened: false };
-  }
+/** '댓글 1,234개 보기' → 1234, 수 없음 → 0 */
+export function commentCount(label) {
+  const m = /([\d,]+)\s*개/.exec(label ?? '');
+  return m ? Number(m[1].replace(/,/g, '')) : 0;
+}
 
-  await commentButton.click();
-  log('[yt-comments-panel] clicked Shorts comment button, polling for panel');
-
-  for (let poll = 1; poll <= MAX_PANEL_POLLS; poll += 1) {
-    await wait(PANEL_POLL_MS);
-    if (
-      (await hasVisible(page, PANEL_THREAD_SELECTOR)) ||
-      (await hasVisible(page, SIMPLEBOX_SELECTOR))
-    ) {
-      log(`[yt-comments-panel] comments panel opened on poll ${poll}/${MAX_PANEL_POLLS}`);
-      return { mode: 'shorts', opened: true };
-    }
-  }
-
-  log('[yt-comments-panel] comments panel did not open before timeout');
-  return { mode: 'shorts', opened: false };
+/** 휠 없이 check() 가 참이 될 때까지 기다린다(쇼츠 창 안의 늦은 렌더용) */
+export async function waitUntil(check, { wait, tries = 6, ms = 1500 }) {
+  for (let i = 0; i < tries; i++) { if (await check()) return true; await wait(ms); }
+  return !!(await check());
 }
