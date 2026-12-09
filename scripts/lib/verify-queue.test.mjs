@@ -239,3 +239,25 @@ function insertRow(db, {
 }
 
 console.log('verify-queue: all pass');
+
+// 12/09 최종 채점(7.4) 지적 회귀
+import { countsAsNoOhlc } from './verify-queue.mjs';
+{
+  const db = makeDb();
+  const old = new Date(Date.now() - 30 * 3600e3).toISOString();
+  const recent = new Date(Date.now() - 2 * 3600e3).toISOString();
+  insertRow(db, { id: 1, evaluatedAt: '2026-12-01T00:00:00Z', detailsJson: JSON.stringify({ verified: true }) });   // 이미 검증 — 다시 안 본다
+  insertRow(db, { id: 2, evaluatedAt: '2026-12-02T00:00:00Z', detailsJson: JSON.stringify({ verifyTries: 1, verifyNoOhlcAt: recent }) });   // 20시간 안 — 아직
+  insertRow(db, { id: 3, evaluatedAt: '2026-12-03T00:00:00Z', detailsJson: JSON.stringify({ verifyTries: 1, verifyNoOhlcAt: old }) });   // 20시간 지남 — 다시
+  insertRow(db, { id: 4, evaluatedAt: '2026-12-04T00:00:00Z', detailsJson: null });
+  assert.deepEqual(db.prepare(UNVERIFIED_SQL(80)).all().map((r) => r.id), [4, 3]);
+  db.close();
+  console.log('[8] ok — 검증된 행 제외 · 실패 행은 20시간 뒤에만(같은 날 재실행으로 시도가 안 쌓인다)');
+}
+{
+  assert.equal(countsAsNoOhlc(null), false);   // 429·시간 초과·망 — 세지 않는다
+  assert.equal(countsAsNoOhlc({ bars: [], days: 0 }), true);
+  assert.equal(countsAsNoOhlc({ bars: [1], days: 1 }), false);
+  console.log('[9] ok — 가져오기 실패는 시도로 안 센다');
+}
+console.log('verify-queue: all pass (+final)');

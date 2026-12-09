@@ -1,6 +1,13 @@
 // 검증 큐 재시도 한도·정렬 SQL·details_json 갱신 유틸(순수 모듈)
 
 export const VERIFY_MAX_TRIES = 3;
+// 같은 날 손으로 몇 번 돌려도 시도가 쌓이지 않게 — 실패한 행은 20시간 뒤에 다시 본다
+export const VERIFY_RETRY_HOURS = 20;
+
+/** 시도로 셀 실패인가 — 응답은 왔는데 봉이 없을 때만. 가져오기 실패(null: 429·시간 초과·망)는 세지 않는다 */
+export function countsAsNoOhlc(ohlc) {
+  return !!ohlc && !ohlc.days;
+}
 
 function safeObj(v) {
   return v && typeof v === 'object' && !Array.isArray(v) ? v : {};
@@ -45,5 +52,8 @@ export const UNVERIFIED_SQL = (limit = 0) => {
       AND r.action = 'buy'
       AND r.entry_high IS NOT NULL
       AND (${TRIES_EXPR}) < ${VERIFY_MAX_TRIES}
+      AND (CASE WHEN json_valid(o.details_json) THEN COALESCE(json_extract(o.details_json, '$.verified'), 0) ELSE 0 END) != 1
+      AND ((${TRIES_EXPR}) = 0 OR (CASE WHEN json_valid(o.details_json) THEN COALESCE(json_extract(o.details_json, '$.verifyNoOhlcAt'), '') ELSE '' END)
+           < strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '-${VERIFY_RETRY_HOURS} hours'))
     ORDER BY (${TRIES_EXPR}) ASC, o.evaluated_at DESC${limitClause}`;
 };

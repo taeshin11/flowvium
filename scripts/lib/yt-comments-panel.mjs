@@ -15,7 +15,7 @@ const visibleCount = (page, sel) => page.locator(sel).filter({ visible: true }).
 
 /** 화면 안(뷰포트)에 있는 첫 버튼 — 미리 불러 둔 옆 릴의 버튼은 화면 밖이다 */
 async function activeButton(page) {
-  const vh = page.viewportSize?.()?.height ?? 1400;
+  const vh = await page.evaluate(() => window.innerHeight);   // 실제 창 높이(viewport: null 인 창도)
   for (const b of await page.locator(BUTTON).filter({ visible: true }).all()) {
     // 그 사이 떨어져 나간 릴(가상 스크롤)은 이 후보가 아닐 뿐이다 — 시간 초과만 건너뛰고 다른 오류는 올린다
     const box = await b.boundingBox({ timeout: 2000 }).catch((e) => { if (e?.name === 'TimeoutError') return null; throw e; });
@@ -49,6 +49,8 @@ export async function openComments(page, { wait = (ms) => page.waitForTimeout(ms
     if (st.threads) return { mode: 'shorts', opened: true, threads: true, count };
     await wait(1000);
   }
+  st = await ready();   // 마지막 기다림 뒤에 그려진 것도 본다
+  if (st.threads) return { mode: 'shorts', opened: true, threads: true, count };
   return { mode: 'shorts', opened: st.panel, threads: false, count };
 }
 

@@ -17,7 +17,7 @@ function fakePage({ url = 'https://www.youtube.com/shorts/abc', btns = [{ y: 110
       return st.polls + 1 >= panel.inputOnPoll ? 1 : 0;
     },
   });
-  return { st, url: () => url, viewportSize: () => ({ width: 1280, height: 1400 }), locator: (sel) => { st.locatorCalls++; return loc(sel); } };
+  return { st, url: () => url, evaluate: async () => 1400, locator: (sel) => { st.locatorCalls++; return loc(sel); } };
 }
 let n = 0; const waits = [];
 const t = async (name, fn) => { waits.length = 0; await fn(); console.log(`[${++n}] ok — ${name}`); };

@@ -186,7 +186,7 @@ try {
       const mineSel = 'ytd-comment-view-model:has-text("@flowvium"):has-text("AISVI")';
       const pinnedVisible = async () => page.evaluate((sel) => [...document.querySelectorAll('ytd-comment-thread-renderer')]
         .some((th) => /@flowvium/.test(th.innerText) && /AISVI/.test(th.innerText) && [...th.querySelectorAll('#pinned-comment-badge')].some((b) => b.offsetWidth || b.offsetHeight)), mineSel);
-      let mine = page.locator(mineSel).first();
+      let mine = page.locator(mineSel).filter({ visible: true }).first();
       // --fix-long-url: 예전 긴 주소(utm_) 댓글을 짧은 판으로 고친다(⋮ → 수정 → 저장). 지우지 않는다.
       const rewrite = REWRITE && await mine.count() && /aisviagent/.test(await mine.innerText());
       if (rewrite && !DRY && rewrittenToday() >= DAY_MAX) { log(`오늘 고쳐 쓰기 ${DAY_MAX}개 상한 — 나머지는 내일`); break; }
@@ -207,7 +207,7 @@ try {
         await page.locator('#submit-button:not([disabled])').filter({ visible: true }).first().click(); await page.waitForTimeout(4000);
         await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(5000);
         await showComments(page, t.id, async () => (await page.locator(mineSel).filter({ visible: true }).count()) > 0);
-        mine = page.locator(mineSel).first();
+        mine = page.locator(mineSel).filter({ visible: true }).first();
         const txt = (await mine.count()) ? await mine.innerText() : '';
         if (/utm_|aisviagent/.test(txt) || !txt.includes(PIN_LINE.slice(0, 20))) throw new Error(`고친 뒤 글이 "${txt.replace(/\s+/g, ' ').slice(0, 60)}"`);
         if (rewrite) state[t.id] = writeEntry(STATE, t.id, (prev = {}) => ({ ...prev, rewrittenAt: new Date().toISOString() }));
@@ -225,7 +225,7 @@ try {
         await box.click(); await page.keyboard.insertText(commentFor(t.kind)); await page.waitForTimeout(800);
         if (DRY) { await page.screenshot({ path: join(shots, `dry-${t.id}.png`) }); log(`${t.id} dry — 글 채움(안 올림) → logs/pin-shots/dry-${t.id}.png`); continue; }
         await page.locator('#submit-button:not([disabled])').first().click(); await page.waitForTimeout(5000);
-        mine = page.locator(mineSel).first();
+        mine = page.locator(mineSel).filter({ visible: true }).first();
         if (!(await mine.count())) throw new Error('올렸는데 우리 댓글이 화면에 없다');
       } else if (DRY) { log(`${t.id} dry — 우리 댓글은 있고 고정만 안 됨`); continue; }
       // ⋮(작업 메뉴) → 고정 → 확인

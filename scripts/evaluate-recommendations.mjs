@@ -19,7 +19,7 @@ import { toYahooTicker } from './lib/ticker-normalize.mjs';
 import { fetchSpySeries, spyReturnBetween, spanOf } from './lib/spy-benchmark.mjs';
 import { openDb, getOverdueRecommendations, getAllRecommendationsForEval, saveOutcome, getSummary,
          getUnverifiedOutcomes, updateVerifiedOutcome, markVerifyNoOhlc } from './lib/db.mjs';
-import { VERIFY_MAX_TRIES, noOhlcDetails, verifiedDetails } from './lib/verify-queue.mjs';
+import { VERIFY_MAX_TRIES, noOhlcDetails, verifiedDetails, countsAsNoOhlc } from './lib/verify-queue.mjs';
 
 const args = process.argv.slice(2);
 const DRY = args.includes('--dry-run');
@@ -82,9 +82,11 @@ async function verifyUnverified(limit) {
     const ohlc = await fetchYahooOHLC(rec.ticker, rec.generated_at, rec.o_evaluated_at);
     let det0 = {}; try { det0 = JSON.parse(rec.o_details_json ?? '{}'); } catch { /* 손상된 details 는 빈 것으로 */ }
     if (!ohlc || !ohlc.days) {
-      const next = noOhlcDetails(det0, new Date().toISOString());
-      markVerifyNoOhlc({ recommendationId: rec.id, evaluatedAt: rec.o_evaluated_at, details: next });
-      if (next.verifyTries >= VERIFY_MAX_TRIES) gaveUp++;
+      if (countsAsNoOhlc(ohlc) && !DRY) {   // 가져오기 실패는 시도로 안 센다 — 장애 3번에 멀쩡한 행이 빠지지 않게
+        const next = noOhlcDetails(det0, new Date().toISOString());
+        markVerifyNoOhlc({ recommendationId: rec.id, evaluatedAt: rec.o_evaluated_at, details: next });
+        if (next.verifyTries >= VERIFY_MAX_TRIES) gaveUp++;
+      }
       stat.no_ohlc++; continue;
     }
     const judge = judgeOutcome(rec, ohlc?.bars ?? []);
@@ -103,7 +105,7 @@ async function verifyUnverified(limit) {
     const outcome = verifiedOutcome(judge, rec.o_outcome);
     const exit = det.exitPrice ?? rec.o_price_at_eval ?? judge.lastClose;
     const pnl = realizedPnlPct({ outcome, entry, stop: judge.exitPrice ?? rec.stop_loss, target: judge.exitPrice ?? rec.target, lastClose: judge.lastClose, exit });
-    updateVerifiedOutcome({
+    if (!DRY) updateVerifiedOutcome({
       recommendationId: rec.id, evaluatedAt: rec.o_evaluated_at,
       outcome, pnlPct: pnl,
       lowSeen: judge.lowSeen ?? null, highSeen: judge.highSeen ?? null, ohlcDays: ohlc.days ?? 0,
