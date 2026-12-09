@@ -18,6 +18,7 @@ import { fileURLToPath } from 'url';
 import { insiderDirection } from './insider-direction.mjs';
 import { isTicker } from './ticker.mjs';
 import { REALIZED, sqlIn } from './outcome-classes.mjs';
+import { UNVERIFIED_SQL } from './verify-queue.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, '../..');
@@ -1800,17 +1801,18 @@ export function getOverdueRecommendations(asOf = new Date().toISOString()) {
  */
 export function getUnverifiedOutcomes(limit = 0) {
   const db = openDb();
-  const sql = `
-    SELECT r.*, o.evaluated_at AS o_evaluated_at, o.outcome AS o_outcome,
-           o.price_at_eval AS o_price_at_eval, o.details_json AS o_details_json
-    FROM recommendation_outcomes o
-    JOIN recommendations r ON r.id = o.recommendation_id
-    WHERE o.low_seen IS NULL
-      AND r.action = 'buy'
-      AND r.entry_high IS NOT NULL
-    ORDER BY o.evaluated_at ASC
-    ${limit > 0 ? 'LIMIT ' + Number(limit) : ''}`;
-  return db.prepare(sql).all();
+  return db.prepare(UNVERIFIED_SQL(limit)).all();
+}
+
+// OHLC 없음 시도 결과만 details_json 에 기록
+export function markVerifyNoOhlc({ recommendationId, evaluatedAt, details }) {
+  const db = openDb();
+  const detailsJson = typeof details === 'string' ? details : JSON.stringify(details ?? {});
+  return db.prepare(`
+    UPDATE recommendation_outcomes
+    SET details_json = @details
+    WHERE recommendation_id = @id AND evaluated_at = @at
+  `).run({ id: recommendationId, at: evaluatedAt, details: detailsJson });
 }
 
 /** 검증된 결과로 기존 outcome 을 갱신한다(재평가). */

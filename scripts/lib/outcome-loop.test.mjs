@@ -57,11 +57,16 @@ overdue === 0
 
 // [3] 최근 한 달 안에 evaluate-recommendations 계열 outcome 이 있어야 한다.
 //     'sold' 는 보고서 파이프라인이 쓰므로 제외해야 '평가가 돌았는지'를 잰다.
-const recent = db.prepare(`
+const a = db.prepare(`
   SELECT COUNT(*) c FROM recommendation_outcomes
   WHERE outcome != 'sold' AND evaluated_at > datetime('now','-30 days')`).get().c;
-recent > 0
-  ? ok(`최근 30일 평가 ${recent}건 (sold 제외 — 그건 다른 경로가 쓴다)`)
+const b = db.prepare(`
+  SELECT COUNT(*) c FROM recommendation_outcomes
+  WHERE CASE WHEN json_valid(details_json)
+    THEN json_extract(details_json, '$.verifiedAt')
+  END > strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '-30 days')`).get().c;
+(a + b) > 0
+  ? ok(`최근 30일 평가 ${a}건 · 체결 검증 ${b}건`)
   : bad('최근 30일 평가 0건 — sold 만 쌓이고 있다(죽은 줄 모르는 상태)');
 
 db.close();

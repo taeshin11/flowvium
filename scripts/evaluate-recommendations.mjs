@@ -18,7 +18,8 @@ import { judgeOutcome, barsFromChart, verifiedOutcome } from './lib/judge-outcom
 import { toYahooTicker } from './lib/ticker-normalize.mjs';
 import { fetchSpySeries, spyReturnBetween, spanOf } from './lib/spy-benchmark.mjs';
 import { openDb, getOverdueRecommendations, getAllRecommendationsForEval, saveOutcome, getSummary,
-         getUnverifiedOutcomes, updateVerifiedOutcome } from './lib/db.mjs';
+         getUnverifiedOutcomes, updateVerifiedOutcome, markVerifyNoOhlc } from './lib/db.mjs';
+import { VERIFY_MAX_TRIES, noOhlcDetails, verifiedDetails } from './lib/verify-queue.mjs';
 
 const args = process.argv.slice(2);
 const DRY = args.includes('--dry-run');
@@ -73,10 +74,19 @@ async function verifyUnverified(limit) {
   const rows = getUnverifiedOutcomes(limit);
   console.log(`체결 미검증 outcome ${rows.length}건 재평가\n`);
   const stat = { verified: 0, reclassified: 0, no_ohlc: 0, skipped: 0 };
+  // 2026-12-09: OHLC 없는 행을 그냥 넘기면 오래된 순 LIMIT 80 의 앞자리를 영영 차지했다(5월 이름 티커·하루 안에 판 건 74행)
+  //   — 11/07 뒤 검증 0건, 418행 굶음. 시도 수를 남기고 3번이면 큐에서 빠진다(lib/verify-queue · verify-queue.test [7]).
+  let gaveUp = 0;
   for (const rec of rows) {
     if (rec.action === 'watch') { stat.skipped++; continue; }
     const ohlc = await fetchYahooOHLC(rec.ticker, rec.generated_at, rec.o_evaluated_at);
-    if (!ohlc || !ohlc.days) { stat.no_ohlc++; continue; }
+    let det0 = {}; try { det0 = JSON.parse(rec.o_details_json ?? '{}'); } catch { /* 손상된 details 는 빈 것으로 */ }
+    if (!ohlc || !ohlc.days) {
+      const next = noOhlcDetails(det0, new Date().toISOString());
+      markVerifyNoOhlc({ recommendationId: rec.id, evaluatedAt: rec.o_evaluated_at, details: next });
+      if (next.verifyTries >= VERIFY_MAX_TRIES) gaveUp++;
+      stat.no_ohlc++; continue;
+    }
     const judge = judgeOutcome(rec, ohlc?.bars ?? []);
     // 2026-10-25: 진입가·청산가는 판정이 본 체결 가능 가격(judge.entryPrice·judge.exitPrice) — 진입 하단·손절가로 꾸미지 않는다.
     const entry = judge.entryPrice ?? rec.entry_low ?? rec.price_at_gen;
@@ -97,7 +107,7 @@ async function verifyUnverified(limit) {
       recommendationId: rec.id, evaluatedAt: rec.o_evaluated_at,
       outcome, pnlPct: pnl,
       lowSeen: judge.lowSeen ?? null, highSeen: judge.highSeen ?? null, ohlcDays: ohlc.days ?? 0,
-      details: JSON.stringify({ ...det, verified: true, verifiedOutcome: judge.outcome, pnlBasis: 'realized', entryUsed: entry, exitUsed: exit }),
+      details: JSON.stringify(verifiedDetails(det, { verifiedOutcome: judge.outcome, pnlBasis: 'realized', entryUsed: entry, exitUsed: exit }, new Date().toISOString())),
     });
     if (outcome !== rec.o_outcome) stat.reclassified++;
     stat.verified++;
@@ -105,6 +115,7 @@ async function verifyUnverified(limit) {
   }
   console.log(`\n=== 검증 결과 ===`);
   console.log(`  검증 완료 ${stat.verified} · 재분류 ${stat.reclassified} · OHLC 없음 ${stat.no_ohlc} · watch skip ${stat.skipped}`);
+  console.log(`  검증 포기(${VERIFY_MAX_TRIES}회 OHLC 없음) 이번에 ${gaveUp}건`);
   return stat;
 }
 
