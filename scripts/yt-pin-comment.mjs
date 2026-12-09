@@ -40,6 +40,7 @@ async function showComments(pg, id, check) {
   let o = await open();
   if (o.mode === 'watch') {
     for (let k = 0; k < 6 && !onShorts(pg) && !(await check()); k++) { await pg.mouse.wheel(0, 900); await w(1500); }
+    if (!sameVideo(pg, id)) throw new Error(`다른 영상으로 넘어갔다(${pg.url().slice(-30)})`);   // 휠이 다음 쇼츠로 넘겼으면 창을 열기 전에 멈춘다
     if (onShorts(pg)) o = await open();
   }
   if (!sameVideo(pg, id)) throw new Error(`다른 영상으로 넘어갔다(${pg.url().slice(-30)})`);
@@ -205,7 +206,7 @@ try {
         await page.keyboard.insertText(commentFor(t.kind)); await page.waitForTimeout(800);
         await page.locator('#submit-button:not([disabled])').filter({ visible: true }).first().click(); await page.waitForTimeout(4000);
         await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(5000);
-        await showComments(page, t.id, async () => (await page.locator(mineSel).count()) > 0);
+        await showComments(page, t.id, async () => (await page.locator(mineSel).filter({ visible: true }).count()) > 0);
         mine = page.locator(mineSel).first();
         const txt = (await mine.count()) ? await mine.innerText() : '';
         if (/utm_|aisviagent/.test(txt) || !txt.includes(PIN_LINE.slice(0, 20))) throw new Error(`고친 뒤 글이 "${txt.replace(/\s+/g, ' ').slice(0, 60)}"`);

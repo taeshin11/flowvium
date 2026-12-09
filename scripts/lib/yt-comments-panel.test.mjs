@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { openComments, commentCount, waitUntil } from './yt-comments-panel.mjs';
 
 // btns: [{ y, label, appearOnTry }] · panel: { inputOnPoll, threadsOnPoll } (클릭 뒤 폴 횟수 기준) · open: 처음부터 열림
-function fakePage({ url = 'https://www.youtube.com/shorts/abc', btns = [{ y: 1100, label: '댓글 2개 보기' }], panel = { inputOnPoll: 1, threadsOnPoll: 1 }, open = false, throwOn = null } = {}) {
+function fakePage({ url = 'https://www.youtube.com/shorts/abc', btns = [{ y: 1100, label: '댓글 2개 보기' }], panel = { inputOnPoll: 1, threadsOnPoll: 1 }, open = false, throwOn = null, noInput = false } = {}) {
   const st = { locatorCalls: 0, clicks: [], btnLooks: 0, polls: 0, clicked: open };
   const btnObj = (b) => ({ boundingBox: async () => ({ y: b.y, height: 48 }), getAttribute: async () => b.label, click: async () => { st.clicks.push(b.y); st.clicked = true; } });
   const loc = (sel) => ({
@@ -13,6 +13,7 @@ function fakePage({ url = 'https://www.youtube.com/shorts/abc', btns = [{ y: 110
       if (throwOn) throw throwOn;
       if (!st.clicked) return 0;
       if (sel.includes('ytd-comment-thread-renderer')) { st.polls++; return st.polls >= panel.threadsOnPoll ? 1 : 0; }
+      if (noInput && sel.includes('simplebox')) return 0;
       return st.polls + 1 >= panel.inputOnPoll ? 1 : 0;
     },
   });
@@ -62,8 +63,20 @@ await t('page 오류(Target closed)는 삼키지 않는다', async () => {
   const e = new Error('Target closed');
   await assert.rejects(() => openComments(fakePage({ throwOn: e, open: true }), { wait }), (x) => x === e);
 });
-await t('commentCount: 쉼표·없음', async () => {
+await t('쇼츠: 버튼을 다시 찾았으면 그 버튼의 수를 쓴다(덜 불림 가드가 0 으로 꺼지지 않게)', async () => {
+  const p = fakePage({ btns: [{ y: 1100, label: '댓글 4개 보기', appearOnTry: 2 }], panel: { inputOnPoll: 1, threadsOnPoll: Infinity } });
+  const r = await openComments(p, { wait, polls: 3 });
+  assert.deepEqual(r, { mode: 'shorts', opened: true, threads: false, count: 4 });
+});
+await t('쇼츠: 로그아웃이라 입력 칸이 없어도 댓글 섹션이 보이면 열린 것', async () => {
+  const p = fakePage({ noInput: true, panel: { inputOnPoll: 1, threadsOnPoll: Infinity } });
+  const r = await openComments(p, { wait, polls: 3 });
+  assert.equal(r.opened, true); assert.equal(r.threads, false);
+});
+await t('commentCount: 쉼표·없음·천·만', async () => {
   assert.equal(commentCount('댓글 1,234개 보기'), 1234);
+  assert.equal(commentCount('댓글 1.2천개 보기'), 1200);
+  assert.equal(commentCount('댓글 3만개 보기'), 30000);
   assert.equal(commentCount('댓글'), 0);
   assert.equal(commentCount(null), 0);
 });
