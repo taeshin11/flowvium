@@ -44,6 +44,8 @@ async function fetchYahooOHLC(rawTicker, fromIso, toIso) {
       headers: { 'user-agent': 'Mozilla/5.0' },
       cache: 'no-store',
     });
+    // 12/09: 404(없는·바뀐 티커 — 5월 'NVIDIA' 같은 이름)는 영영 봉이 없다 → 빈 봉으로 돌려 시도로 센다. 429·5xx 는 일시 장애라 null(안 셈).
+    if (res.status === 404) return { bars: [], days: 0 };
     if (!res.ok) return null;
     const d = await res.json();
     const result = d?.chart?.result?.[0];
