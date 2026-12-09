@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-12-08T22:43:20.266Z",
+  "generatedAt": "2026-12-09T13:00:59.988Z",
   "universe": "US",
   "scanned": 298,
-  "count": 11,
+  "count": 10,
   "strongCount": 0,
-  "watchCount": 11,
+  "watchCount": 10,
   "officialFewAccount": 0,
   "watchlist": [
     {
@@ -55,23 +55,6 @@
       "runup20dPct": -0.1,
       "runup5dPct": 2.2,
       "medDollarVolUsd": 18500186,
-      "smartAccum": false,
-      "official": null
-    },
-    {
-      "ticker": "PKE",
-      "name": "Park Aerospace Corp.",
-      "tier": "watch",
-      "score": 28,
-      "coFire": 2,
-      "lead": [
-        "변동성 수축(coiling) — 돌파 압축",
-        "종가 일중 상단 70%(강한 매수 흡수)",
-        "아래꼬리 매집 4개(저가 매수받침)"
-      ],
-      "runup20dPct": -2.4,
-      "runup5dPct": -2.5,
-      "medDollarVolUsd": 5652915,
       "smartAccum": false,
       "official": null
     },
