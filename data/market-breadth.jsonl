@@ -79,3 +79,4 @@
 {"at":"2026-12-08T07:10:45.675Z","universe":1105,"failed":12,"kr":{"n":421,"below200":325,"deadCross":358,"either":369,"pct":0.876},"us":{"n":660,"below200":301,"deadCross":338,"either":378,"pct":0.573}}
 {"at":"2026-12-08T22:10:43.494Z","universe":1105,"failed":12,"kr":{"n":421,"below200":325,"deadCross":358,"either":369,"pct":0.876},"us":{"n":662,"below200":303,"deadCross":333,"either":371,"pct":0.56}}
 {"at":"2026-12-09T07:10:44.849Z","universe":1105,"failed":12,"kr":{"n":421,"below200":326,"deadCross":360,"either":370,"pct":0.879},"us":{"n":661,"below200":303,"deadCross":333,"either":371,"pct":0.561}}
+{"at":"2026-12-09T22:10:45.872Z","universe":1105,"failed":12,"kr":{"n":421,"below200":326,"deadCross":360,"either":370,"pct":0.879},"us":{"n":661,"below200":306,"deadCross":334,"either":374,"pct":0.566}}
