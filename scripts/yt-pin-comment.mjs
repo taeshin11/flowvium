@@ -22,6 +22,12 @@ import { ROOT } from './lib/project-root.mjs';
 import { PIN_LINE } from './lib/ad-line.mjs';
 import { needsPin, writeEntry, alreadyEntry, verifiedEntry, judgeViewer, dueChecks, rewriteTargets, freshReserve, pinBudgetOk, isNetworkError } from './lib/pin-state.mjs';
 import { appendFileSync } from 'fs';
+import { openComments } from './lib/yt-comments-panel.mjs';
+// 2026-12-09 14:2x~: /watch?v=<쇼츠> 가 3번 중 2번 /shorts 화면으로 바뀐다 — 댓글이 안 그려져 '댓글 입력 칸이 없다'·
+//   '고정 표시가 없다'·v24 '빠짐' 이 났다(API 로는 댓글이 다 달려 있었고 RJZTjYKvVe8 은 시청자 화면에서도 고정돼 있었다).
+//   /shorts 에서는 댓글 버튼으로 창을 연다. 휠은 굴리지 않는다 — 쇼츠 화면에서 휠은 다음 영상으로 넘어간다.
+const onShorts = (pg) => new URL(pg.url()).pathname.startsWith('/shorts/');
+const sameVideo = (pg, id) => pg.url().includes(id);
 
 const argv = process.argv.slice(2);
 const arg = (k, d = null) => { const i = argv.indexOf(`--${k}`); return i >= 0 && argv[i + 1] && !argv[i + 1].startsWith('--') ? argv[i + 1] : d; };
@@ -153,7 +159,10 @@ try {
     try {
       await page.goto(`https://www.youtube.com/watch?v=${t.id}`, { waitUntil: 'domcontentloaded', timeout: 60000 });
       await page.waitForTimeout(5000);
-      for (let k = 0; k < 6 && !(await page.locator('#simplebox-placeholder').count()); k++) { await page.mouse.wheel(0, 900); await page.waitForTimeout(1500); }
+      await openComments(page);
+      for (let k = 0; k < 6 && !onShorts(page) && !(await page.locator('#simplebox-placeholder').count()); k++) { await page.mouse.wheel(0, 900); await page.waitForTimeout(1500); }
+      if (!onShorts(page) && !(await page.locator('#simplebox-placeholder').count())) await openComments(page);   // 휠 뒤에 /shorts 로 바뀐 경우
+      if (!sameVideo(page, t.id)) throw new Error(`다른 영상으로 넘어갔다(${page.url().slice(-30)})`);
       const ph = page.locator('#simplebox-placeholder').first();
       if (!(await ph.count())) throw new Error('댓글 입력 칸이 없다(댓글 꺼짐?)');
       // 우리 홍보 댓글이 이미 있나(@flowvium + AISVI — 11/25 새 문구엔 aisviagent 가 없다. 옛 문구도 AISVI 를 담는다). 있으면 다시 달지 않는다 — 고정만 확인/보정한다.
@@ -180,8 +189,8 @@ try {
         await box.click(); await page.keyboard.press('Meta+A'); await page.keyboard.press('Backspace');
         await page.keyboard.insertText(commentFor(t.kind)); await page.waitForTimeout(800);
         await page.locator('#submit-button:not([disabled])').filter({ visible: true }).first().click(); await page.waitForTimeout(4000);
-        await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(5000);
-        for (let k = 0; k < 6 && !(await page.locator(mineSel).count()); k++) { await page.mouse.wheel(0, 900); await page.waitForTimeout(1500); }
+        await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(5000); await openComments(page);
+        for (let k = 0; k < 6 && !onShorts(page) && !(await page.locator(mineSel).count()); k++) { await page.mouse.wheel(0, 900); await page.waitForTimeout(1500); }
         mine = page.locator(mineSel).first();
         const txt = (await mine.count()) ? await mine.innerText() : '';
         if (/utm_|aisviagent/.test(txt) || !txt.includes(PIN_LINE.slice(0, 20))) throw new Error(`고친 뒤 글이 "${txt.replace(/\s+/g, ' ').slice(0, 60)}"`);
@@ -213,8 +222,8 @@ try {
       const ok = page.locator('tp-yt-paper-dialog button:has-text("고정"), yt-confirm-dialog-renderer button:has-text("고정"), #confirm-button button').filter({ visible: true }).last();
       if (await ok.count()) { await ok.click(); await page.waitForTimeout(3000); }
       // 되읽기 — 다시 열어서 우리 댓글에 고정 표시가 **보이는지**
-      await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(5000);
-      for (let k = 0; k < 6 && !(await pinnedVisible()); k++) { await page.mouse.wheel(0, 900); await page.waitForTimeout(1500); }
+      await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(5000); await openComments(page);
+      for (let k = 0; k < 6 && !onShorts(page) && !(await pinnedVisible()); k++) { await page.mouse.wheel(0, 900); await page.waitForTimeout(1500); }
       if (!(await pinnedVisible())) throw new Error('다시 읽었더니 우리 댓글에 고정 표시가 없다');
       done++; state[t.id] = writeEntry(STATE, t.id, () => ({ at: new Date().toISOString(), kind: t.kind })); log(`${t.id} ✅ 댓글·고정`);
     } catch (e) {
@@ -258,8 +267,11 @@ if ((AFTER > 0 || VERIFY_ONLY || DUE) && !DRY && vlist.length) {
     if (failedNow.has(t.id)) { log(`[verify] ${t.id} — 달기·고정이 실패해 재확인하지 않는다`); bad++; continue; }
     try {
       await vp.goto(`https://www.youtube.com/watch?v=${t.id}`, { waitUntil: 'domcontentloaded', timeout: 60000 }); await vp.waitForTimeout(5000);
-      let r = null;
-      for (let k = 0; k < 8 && !r?.ok; k++) { await vp.mouse.wheel(0, 900); await vp.waitForTimeout(1500); r = judgeViewer(await viewerThreads(vp)); }
+      await openComments(vp);
+      let r = onShorts(vp) ? judgeViewer(await viewerThreads(vp)) : null;
+      for (let k = 0; k < 8 && !r?.ok && !onShorts(vp); k++) { await vp.mouse.wheel(0, 900); await vp.waitForTimeout(1500); r = judgeViewer(await viewerThreads(vp)); }
+      if (!r.ok && !onShorts(vp)) { await openComments(vp); if (onShorts(vp)) r = judgeViewer(await viewerThreads(vp)); }   // 휠 뒤에 /shorts 로 바뀐 경우
+      if (!sameVideo(vp, t.id)) throw new Error(`다른 영상으로 넘어갔다(${vp.url().slice(-30)})`);
       state[t.id] = writeEntry(STATE, t.id, (prev) => verifiedEntry(prev, r, new Date().toISOString(), t.check));
       if (!r.ok) { bad++; await vp.screenshot({ path: join(shots, `verify-fail-${t.id}.png`) }).catch(() => {}); }
       log(`[verify ${t.check}] ${t.id} ${r.ok ? '✅ 시청자 화면에 우리 고정 댓글(작성자·고정·한 줄 다 보임)' : `❌ 빠짐: ${r.missing.join(',')}${r.missing.includes('present') ? '(안 달렸거나 스팸 필터)' : ''}`}`);
