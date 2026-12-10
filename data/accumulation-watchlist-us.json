@@ -1,29 +1,12 @@
 {
-  "generatedAt": "2026-12-09T22:43:24.294Z",
+  "generatedAt": "2026-12-10T13:01:06.602Z",
   "universe": "US",
   "scanned": 298,
-  "count": 11,
+  "count": 10,
   "strongCount": 0,
-  "watchCount": 11,
+  "watchCount": 10,
   "officialFewAccount": 0,
   "watchlist": [
-    {
-      "ticker": "SQNS",
-      "name": "Sequans Communications S.A.",
-      "tier": "watch",
-      "score": 36,
-      "coFire": 2,
-      "lead": [
-        "거래량 추세 2.6× 상승(지속 매집)",
-        "거래량 5.2× 급증(가격 평탄)",
-        "아래꼬리 매집 3개(저가 매수받침)"
-      ],
-      "runup20dPct": -11.4,
-      "runup5dPct": -7,
-      "medDollarVolUsd": 122760,
-      "smartAccum": false,
-      "official": null
-    },
     {
       "ticker": "CBLL",
       "name": "CeriBell, Inc.",
