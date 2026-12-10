@@ -34,7 +34,14 @@ const sec = d ? +d[1] * 3600 + +d[2] * 60 + +d[3] : 0;
 const size = /,\s(\d{3,4})x(\d{3,4})[,\s]/.exec(info);
 const hz = /(\d+) Hz/.exec(info)?.[1];
 const y = /YAVG=([\d.]+)/.exec(String(spawnSync(ffmpegPath, ['-hide_banner', '-ss', '1', '-i', TMP, '-vf', 'signalstats,metadata=print:key=lavfi.signalstats.YAVG', '-frames:v', '1', '-f', 'null', '-'], { encoding: 'utf8' }).stderr))?.[1];
+// 12/10 폰 안전영역(lib/shorts-layout SAFE): 글자 자리 밖(위 0~250·오른쪽 x 930~·아래 1400~)의 가장 밝은 값.
+//   바탕 그라디언트·빛 번짐은 ~42, 글자는 150 넘는다(옛 카드 실측) — 80 을 넘으면 글자가 밖에 있다.
+const { SAFE } = await import('./lib/shorts-layout.mjs');
+const outMax = (crop) => Math.max(0, ...[...String(spawnSync(ffmpegPath, ['-hide_banner', '-i', TMP, '-an', '-vf', `fps=10,crop=${crop},signalstats,metadata=print:key=lavfi.signalstats.YMAX`, '-f', 'null', '-'], { encoding: 'utf8' }).stderr)
+  .matchAll(/YMAX=(\d+)/g)].map((m) => Number(m[1])));
+const outside = { 위: outMax(`1080:${SAFE.top}:0:0`), 오른쪽: outMax(`${1080 - SAFE.right}:${SAFE.bottom - SAFE.top}:${SAFE.right}:${SAFE.top}`), 아래: outMax(`1080:${1920 - SAFE.bottom}:0:${SAFE.bottom}`) };
 const bad = [
+  ...Object.entries(outside).filter(([, v]) => v > 80).map(([k, v]) => `안전영역 ${k} 밝기 ${v}(글자)`),
   !(sec >= 1.8 && sec <= 2.3) && `길이 ${sec.toFixed(2)}초`,
   !(size && size[1] === '1080' && size[2] === '1920') && `규격 ${size?.[0] ?? '?'}`,
   hz !== '44100' && `음성 ${hz ?? '?'}Hz`,
@@ -42,7 +49,7 @@ const bad = [
 ].filter(Boolean);
 if (bad.length) { rmSync(TMP, { force: true }); log(`재 보니 안 맞다(${bad.join(' · ')}) — 어제 카드를 그대로 쓴다`); process.exit(1); }
 renameSync(TMP, OUT);
-log(`✅ 바꿔 끼웠다 — ${sec.toFixed(2)}초 · 1080x1920 · ${hz}Hz · 밝기 ${Number(y).toFixed(0)}`);
+log(`✅ 바꿔 끼웠다 — ${sec.toFixed(2)}초 · 1080x1920 · ${hz}Hz · 밝기 ${Number(y).toFixed(0)} · 안전영역 밖 최고 ${Math.max(...Object.values(outside))}`);
 // 2026-10-23 롱폼(증시 요약) 끝 광고 가로 긴 버전도 같은 날 같은 적중으로 다시 굽는다(make-brief-ads). 실패해도 쇼츠 카드는 이미 바뀌었다.
 {
   const a = spawnSync(process.execPath, [resolve(ROOT, 'scripts/video/make-brief-ads.mjs'), '--brand', 'flowvium'],

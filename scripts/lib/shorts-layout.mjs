@@ -202,6 +202,7 @@ body{font-family:-apple-system,'Apple SD Gothic Neo',Helvetica,sans-serif;positi
 .bot{position:absolute;left:0;right:0;top:${g.caption.top}px;height:${g.caption.height}px;background:#000;
   display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:${g.caption.padTop}px ${g.W - SAFE.right}px 0 ${SAFE.left}px;text-align:center}
 .fit{max-width:100%;white-space:pre}
+.fit.wrap{white-space:pre-line;word-break:keep-all;overflow-wrap:anywhere}
 /* 훅: 1줄 흰색, 2줄 노랑. 참고 화면과 같은 위계 — 눈이 노란 줄에 먼저 간다. */
 .h1{font-size:96px;font-weight:900;color:#fff;line-height:1.16;letter-spacing:-.02em}
 .h2{font-size:104px;font-weight:900;color:#ffd400;line-height:1.16;letter-spacing:-.02em;margin-top:6px}
@@ -210,7 +211,7 @@ body{font-family:-apple-system,'Apple SD Gothic Neo',Helvetica,sans-serif;positi
   text-shadow:0 3px 0 rgba(0,0,0,.55);
   /* 자막 라이브러리가 접어 준 줄바꿈을 그대로 지킨다. 종전엔 호출부가 \n 을 공백으로 바꿔
      브라우저가 다시 흘렸고, 그래서 "…예 / 고를" 처럼 낱말 한가운데서 잘렸다(첫 렌더 실측).
-     12/10: 넘치면 브라우저가 줄을 더 만들지 않고(white-space:pre, .fit) 글씨를 줄인다 — 셋째 줄은 SAFE.bottom 밖이다. */
+     12/10: 두 줄까지는 접고(.wrap — 큐 없이 대사 24자가 한 줄로 오는 경로가 있다), 그래도 넘치면 글씨를 줄인다 — 셋째 줄은 SAFE.bottom 밖이다. */
   }
 /* 출처 — 소재 위 우하단. 참고 화면과 같은 자리다. */
 .credit{position:absolute;right:${g.W - SAFE.right}px;top:${g.media.top + g.media.height - 62}px;
@@ -222,7 +223,7 @@ body{font-family:-apple-system,'Apple SD Gothic Neo',Helvetica,sans-serif;positi
   background:rgba(0,0,0,.45);padding:8px 14px}
 </style>
 <div class="top">${o.series ? `<div class="series">${esc(o.series)}</div>` : ''}<div class="h1 fit">${esc(l1)}</div><div class="h2 fit">${esc(l2)}</div></div>
-<div class="bot"><div class="cap fit">${esc(capText(o.caption))}</div></div>
+<div class="bot"><div class="cap fit wrap" data-lines="2">${esc(capText(o.caption))}</div></div>
 ${o.credit ? `<div class="credit">${esc(o.credit)}</div>` : ''}
 ${o.brand ? `<div class="brand">${esc(o.brand)}</div>` : ''}${FIT_JS}`;
 }
@@ -235,7 +236,21 @@ const capText = (t) => tightenNumbers(t).split('\n').map((l) => l.replace(/[ \t]
  *   훅 한 줄 11자·자막 한 줄 12자가 상한이지만 글자마다 폭이 달라 상한만으로는 x 930 을 못 지킨다(1036 까지 실측 가능).
  *   Playwright 가 setContent 하며 바로 돈다(스크린샷 전).
  */
-export const FIT_JS = `<script>for(const e of document.querySelectorAll('.fit')){const f0=parseFloat(getComputedStyle(e).fontSize);let f=f0;while(e.scrollWidth>e.clientWidth+1&&f>f0*0.6){f-=2;e.style.fontSize=f+'px';}}</script>`;
+export const FIT_CSS = '.fit{max-width:100%;white-space:pre}.fit.wrap{white-space:pre-line;word-break:keep-all;overflow-wrap:anywhere}';
+// 12/10 neon 6.5 지적 반영: 폭은 글자 Range 의 소수점 폭 vs 상자 안쪽 폭(정수 scrollWidth 는 0.5px 넘침을 놓친다),
+//   줄 수는 Range 줄 조각의 서로 다른 top 개수(data-lines, 기본 1 — .wrap 은 접히되 그 줄 수를 넘으면 줄인다),
+//   [data-safe-bottom] 상자는 자식 아래 끝이 그 값을 넘으면 통째로 zoom 을 줄인다(끝 카드처럼 여러 줄이 쌓이는 곳).
+export const FIT_JS = `<script>(()=>{
+const rr=(e)=>{const r=document.createRange();r.selectNodeContents(e);return r;};
+const over=(e)=>{const cs=getComputedStyle(e),b=e.getBoundingClientRect();
+  const inner=b.width-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-parseFloat(cs.borderLeftWidth)-parseFloat(cs.borderRightWidth);
+  const r=rr(e),w=r.getBoundingClientRect().width,tops=new Set([...r.getClientRects()].filter((q)=>q.width>0).map((q)=>Math.round(q.top)));
+  return w>inner+0.01||tops.size>(+e.dataset.lines||1);};
+for(const e of document.querySelectorAll('.fit')){const f0=parseFloat(getComputedStyle(e).fontSize);let f=f0;while(over(e)&&f>f0*0.6){f-=1;e.style.fontSize=f+'px';}}
+for(const B of document.querySelectorAll('[data-safe-bottom]')){const lim=+B.dataset.safeBottom;let z=1;
+  const bot=()=>Math.max(...[...B.children].map((c)=>c.getBoundingClientRect().bottom));
+  while(bot()>lim&&z>0.7){z-=0.02;B.style.zoom=z;}}
+})()</script>`;
 
 /**
  * 소재를 가운데 영역에 맞추는 ffmpeg 필터.

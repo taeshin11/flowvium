@@ -27,6 +27,15 @@ const cases = [
   ['넓은 영문·숫자', L.shortsOverlayHtml({ hook: 'WWWWWWWWWWW MMMMMMMMMMM', caption: 'WWWWWWWWWWWW\nMMMMMMMMMMMM', credit: '출처- biz.chosun.com', series: '플로비움 경제 브리핑' })],
   ['한 줄 훅·자막', L.shortsOverlayHtml({ hook: '반등,', caption: '헌정사 첫 탄핵입니다.', credit: '출처- yna.co.kr', series: '플로비움 경제 브리핑' })],
   ['숫자 카드', O.numberCardHtml({ value: '1,234,567억원', label: '외국인 순매수 규모 역대' })],
+  // 12/10 neon: 큐가 없으면 대사 24자가 줄바꿈 없이 온다(make-shorts·make-evergreen-short say.slice(0, 24)) · 긴 이름표 · 끊을 데 없는 낱말
+  ['줄바꿈 없는 긴 자막', L.shortsOverlayHtml({ hook: '훅', caption: '오늘 코스피가 장중 내내 하락세를 이어가며 마감했다' })],
+  ['끊을 데 없는 자막', L.shortsOverlayHtml({ hook: '훅', caption: 'https://flowvium.net/ko/company/005930.KS' })],
+  ['긴 이름표 숫자 카드', O.numberCardHtml({ value: '1,234,567억원', label: '외국인 기관 동반 순매수 역대 최대 규모 경신' })],
+  // 끝 카드처럼 줄이 쌓이는 상자(data-safe-bottom) — 아래 끝이 넘치면 통째로 줄인다
+  ['쌓인 상자', `<!doctype html><meta charset="utf-8"><style>*{margin:0;padding:0}body{width:1080px;height:1920px;display:flex;flex-direction:column}
+.top{height:806px}.body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;padding:0 150px 520px 90px}
+${L.FIT_CSS}.body .fit{white-space:nowrap}.x{font-size:80px;font-weight:900}</style><div class="top"></div>
+<div class="body" data-safe-bottom="1400">${Array.from({ length: 7 }, (_, i) => `<div class="x fit">줄 ${i + 1} 가나다라마바</div>`).join('')}</div>${L.FIT_JS}`],
 ];
 
 const b = await chromium.launch();
@@ -54,6 +63,8 @@ try {
       ? ok(`[1] ${name}: 글자 ${boxes.length}상자 ${ext}`)
       : bad(`[1] ${name}: 밖 ${outs.map((x) => `「${x.t}」(${x.cls}) y${Math.round(x.top)}~${Math.round(x.bottom)} x${Math.round(x.left)}~${Math.round(x.right)}`).join(' · ') || '글자 없음'}`);
     // 줄인 글씨도 읽혀야 한다 — 자막 48px·훅 60px 아래면 실패(안전영역만 맞추고 못 읽는 글씨는 해법이 아니다).
+    const capTops = new Set(boxes.filter((x) => /cap/.test(x.cls)).map((x) => Math.round(x.top)));
+    capTops.size <= 2 ? ok(`[2b] ${name}: 자막 ${capTops.size}줄`) : bad(`[2b] ${name}: 자막 ${capTops.size}줄 — 셋째 줄`);
     const tiny = boxes.filter((x) => (/cap/.test(x.cls) && x.fs < 48) || (/h[12]/.test(x.cls) && x.fs < 60));
     !tiny.length ? ok(`[2] ${name}: 글씨 최소 ${Math.min(...boxes.map((x) => x.fs))}px`) : bad(`[2] ${name}: 너무 작게 줄었다 ${tiny.map((x) => `${x.t} ${x.fs}px`).join(', ')}`);
   }

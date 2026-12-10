@@ -480,15 +480,15 @@ ${CARD ? `.p::after{background:linear-gradient(180deg,rgba(5,7,15,.15) 0%,rgba(5
   border:3px solid rgba(207,227,255,.55);border-radius:999px;padding:10px 30px}
 </style>
 ${hasPhoto ? `<div class="p">${T.line && !DEMO && !CARD ? `<div class="say"><i></i>“${T.line}”</div>` : ''}</div>` : ''}
-<div class="body">
-${CARD && T.cardLines ? T.cardLines.map((l, k) => `<div class="${['k1', 'u', 'k3', 'k4'][k] ?? 'k3'}">${l}</div>`).join('\n') : ''}
+<div class="body"${CARD ? ` data-safe-bottom="${SAFE.bottom}"` : ''}>
+${CARD && T.cardLines ? T.cardLines.map((l, k) => `<div class="${['k1', 'u', 'k3', 'k4'][k] ?? 'k3'} fit"${k === 0 ? ' data-lines="2"' : ''}>${l}</div>`).join('\n') : ''}
 ${CARD && T.cardLines ? '' : `<div class="t fit">${T.tagline}</div>
 <div class="w fit">${B.word}</div><div class="r"></div>
 ${CARD ? '' : `<div class="d">${T.desc}</div>`}
 <div class="u fit">${B.site}</div>
 <!-- cta 는 주소에 이어 읽히는 꼬리다("aisviagent.com 에서 다운로드").
      무료 안내를 그 사이에 끼웠더니 "에서 다운로드" 만 떨어져 나와 붕 떴다(2026-09-18 눈검증). -->
-${T.cta ? `<div class="c">${T.cta}</div>` : ''}
+${T.cta ? `<div class="c fit">${T.cta}</div>` : ''}
 ${T.freeCta ? `<div class="f fit">${T.freeCta}</div>` : ''}
 ${CARD ? '' : `<div class="c2">${T.note}</div>`}
 ${T.subCta ? `<div class="s fit">${T.subCta}</div>` : ''}`}

@@ -72,17 +72,17 @@ assert.ok(data.items.length >= 15, `36시간치(15편) 이상: ${data.items.leng
   assert.equal(isStale({ hooks: ['새 훅', 'h2'], hookLines: lines, bodies: ['새 첫 대사입니다. 둘째 대사입니다.'], opening3s: op, safeArea: SAFE_VER }, item), false);
   assert.equal(isStale({ hooks: ['새 훅', 'h2'], hookLines: lines, bodies: ['새 첫 대사입니다. 둘째 대사입니다.'], opening3s: op }, item), true, '12/10 안전영역 전 배치로 구운 편');
   // 12/05 첫 3초(lib/opening-check) 전에 구운 편은 다시 굽는다 — 그림은 캐시라 음성·합성만.
-  assert.equal(isStale({ hooks: ['새 훅', 'h2'], hookLines: lines, bodies: ['새 첫 대사입니다. 둘째 대사입니다.'] }, item), true, '첫 3초 전 편');
-  assert.equal(isStale({ hooks: ['옛 훅', 'h2'], hookLines: lines, bodies: ['새 첫 대사입니다. 둘째 대사입니다.'], opening3s: op }, item), true, '훅이 다르다');
-  assert.equal(isStale({ hooks: ['새 훅', 'h2'], hookLines: lines, bodies: ['옛 첫 대사입니다. 둘째 대사입니다.'], opening3s: op }, item), true, '대사가 다르다');
+  assert.equal(isStale({ hooks: ['새 훅', 'h2'], hookLines: lines, bodies: ['새 첫 대사입니다. 둘째 대사입니다.'], safeArea: SAFE_VER }, item), true, '첫 3초 전 편');
+  assert.equal(isStale({ hooks: ['옛 훅', 'h2'], hookLines: lines, bodies: ['새 첫 대사입니다. 둘째 대사입니다.'], opening3s: op, safeArea: SAFE_VER }, item), true, '훅이 다르다');
+  assert.equal(isStale({ hooks: ['새 훅', 'h2'], hookLines: lines, bodies: ['옛 첫 대사입니다. 둘째 대사입니다.'], opening3s: op, safeArea: SAFE_VER }, item), true, '대사가 다르다');
   assert.equal(isStale({}, item), true, '메타에 없으면 다시');
   // 10/28 Mac mini2 "공포 / 지수, 바닥 신호일까": 대본이 같아도 훅 줄바꿈 규칙이 바뀌면 화면이 다르다 — 구운 줄을 메타에 두고 비교
   const { hookLines } = await import('./shorts-layout.mjs');
   const fg = { id: 'fg', title: 'T', scenes: [{ hook: '공포 지수, 바닥 신호일까', say: '첫 대사입니다.' }] };
   const base = { hooks: ['공포 지수, 바닥 신호일까'], bodies: ['첫 대사입니다.'] };
-  assert.equal(isStale({ ...base, hookLines: [['공포', '지수, 바닥 신호일까']] }, fg), true, '옛 줄바꿈으로 구운 편');
+  assert.equal(isStale({ ...base, hookLines: [['공포', '지수, 바닥 신호일까']], opening3s: op, safeArea: SAFE_VER }, fg), true, '옛 줄바꿈으로 구운 편');
   assert.equal(isStale({ ...base, hookLines: fg.scenes.map((x) => hookLines(x.hook)), opening3s: op, safeArea: SAFE_VER }, fg), false, '지금 규칙대로 구운 편');
-  assert.equal(isStale(base, fg), true, '줄 기록이 없으면 한 번 다시');
+  assert.equal(isStale({ ...base, opening3s: op, safeArea: SAFE_VER }, fg), true, '줄 기록이 없으면 한 번 다시');
 }
 // 12/05 22:00 보고 점검: 풀 36편 중 15편이 첫 3초 전 그대로 — 다시 굽기가 표지 점검 고리 안에 있어
 //   썸네일 관문을 끈 11/02 부터 그 고리가 첫 줄에서 break → 낡은 편을 한 번도 다시 굽지 않았다.

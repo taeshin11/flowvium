@@ -81,7 +81,8 @@ body{font-family:-apple-system,'Apple SD Gothic Neo',Helvetica,sans-serif;positi
 .card{position:absolute;left:${SAFE.left}px;right:${g.W - SAFE.right}px;top:${top}px;height:${h}px;background:rgba(0,0,0,.78);border-radius:28px;
   display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 30px}
 .fit{max-width:100%;white-space:pre}
-.lb{font-size:64px;font-weight:800;color:#fff;letter-spacing:-.01em}
+.fit.wrap{white-space:pre-line;word-break:keep-all;overflow-wrap:anywhere}
+.lb{font-size:64px;font-weight:800;color:#fff;letter-spacing:-.01em;line-height:1.2}
 .v{font-size:150px;font-weight:900;color:#ffd400;letter-spacing:-.03em;line-height:1.05;margin-top:12px}
-</style><div class="card">${label ? `<div class="lb fit">${escHtml(label)}</div>` : ''}<div class="v fit">${escHtml(value)}</div></div>${FIT_JS}`;
+</style><div class="card">${label ? `<div class="lb fit wrap" data-lines="2">${escHtml(label)}</div>` : ''}<div class="v fit">${escHtml(value)}</div></div>${FIT_JS}`;
 }
