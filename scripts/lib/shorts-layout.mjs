@@ -48,7 +48,7 @@ const CAP_PAD_TOP = 24, CAP_FONT = 76, CAP_LINE = 1.28;
 // 자막 두 줄 끝은 SAFE.bottom 과 10/20 iPhone 13 실측 기준(72%, shorts-layout-ab.test [5]) 중 엄한 쪽.
 const CAP_TOP = Math.floor(Math.min(SAFE.bottom - 8, 0.72 * 1920) - CAP_PAD_TOP - 2 * CAP_FONT * CAP_LINE);
 // 짝수로 — 홀수(593)면 zoom 자르기 뒤 scale 이 594 로 올려 pad 가 실패했다(12/10 실제 렌더 'Padded dimensions cannot be smaller').
-const MEDIA_H = Number(process.env.SHORTS_MEDIA_H || ((CAP_TOP - HOOK_H) & ~1));
+const MEDIA_H = Number(process.env.SHORTS_MEDIA_H || (CAP_TOP - HOOK_H)) & ~1;
 export const SHORTS = {
   W: 1080,
   H: 1920,
@@ -202,7 +202,7 @@ body{font-family:-apple-system,'Apple SD Gothic Neo',Helvetica,sans-serif;positi
 .bot{position:absolute;left:0;right:0;top:${g.caption.top}px;height:${g.caption.height}px;background:#000;
   display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:${g.caption.padTop}px ${g.W - SAFE.right}px 0 ${SAFE.left}px;text-align:center}
 .fit{max-width:100%;white-space:pre}
-.fit.wrap{white-space:pre-line;word-break:keep-all;overflow-wrap:anywhere}
+.fit.wrap{white-space:pre-line;word-break:keep-all;overflow-wrap:normal}
 /* 훅: 1줄 흰색, 2줄 노랑. 참고 화면과 같은 위계 — 눈이 노란 줄에 먼저 간다. */
 .h1{font-size:96px;font-weight:900;color:#fff;line-height:1.16;letter-spacing:-.02em}
 .h2{font-size:104px;font-weight:900;color:#ffd400;line-height:1.16;letter-spacing:-.02em;margin-top:6px}
@@ -214,7 +214,7 @@ body{font-family:-apple-system,'Apple SD Gothic Neo',Helvetica,sans-serif;positi
      12/10: 두 줄까지는 접고(.wrap — 큐 없이 대사 24자가 한 줄로 오는 경로가 있다), 그래도 넘치면 글씨를 줄인다 — 셋째 줄은 SAFE.bottom 밖이다. */
   }
 /* 출처 — 소재 위 우하단. 참고 화면과 같은 자리다. */
-.credit{position:absolute;right:${g.W - SAFE.right}px;top:${g.media.top + g.media.height - 62}px;
+.credit{position:absolute;right:${g.W - SAFE.right}px;max-width:${SAFE.right - SAFE.left}px;top:${g.media.top + g.media.height - 62}px;
   font-size:34px;font-weight:700;color:rgba(255,255,255,.92);text-shadow:0 2px 6px rgba(0,0,0,.9)}
 .series{font-size:30px;font-weight:800;color:#000;background:#ffd400;padding:5px 16px;border-radius:6px;
   letter-spacing:.02em;margin-bottom:12px}
@@ -222,9 +222,9 @@ body{font-family:-apple-system,'Apple SD Gothic Neo',Helvetica,sans-serif;positi
   font-size:28px;font-weight:900;letter-spacing:.22em;color:rgba(255,255,255,.85);
   background:rgba(0,0,0,.45);padding:8px 14px}
 </style>
-<div class="top">${o.series ? `<div class="series">${esc(o.series)}</div>` : ''}<div class="h1 fit">${esc(l1)}</div><div class="h2 fit">${esc(l2)}</div></div>
+<div class="top">${o.series ? `<div class="series fit">${esc(o.series)}</div>` : ''}<div class="h1 fit">${esc(l1)}</div><div class="h2 fit">${esc(l2)}</div></div>
 <div class="bot"><div class="cap fit wrap" data-lines="2">${esc(capText(o.caption))}</div></div>
-${o.credit ? `<div class="credit">${esc(o.credit)}</div>` : ''}
+${o.credit ? `<div class="credit fit">${esc(o.credit)}</div>` : ''}
 ${o.brand ? `<div class="brand">${esc(o.brand)}</div>` : ''}${FIT_JS}`;
 }
 
@@ -236,9 +236,10 @@ const capText = (t) => tightenNumbers(t).split('\n').map((l) => l.replace(/[ \t]
  *   훅 한 줄 11자·자막 한 줄 12자가 상한이지만 글자마다 폭이 달라 상한만으로는 x 930 을 못 지킨다(1036 까지 실측 가능).
  *   Playwright 가 setContent 하며 바로 돈다(스크린샷 전).
  */
-export const FIT_CSS = '.fit{max-width:100%;white-space:pre}.fit.wrap{white-space:pre-line;word-break:keep-all;overflow-wrap:anywhere}';
+export const FIT_CSS = '.fit{max-width:100%;white-space:pre}.fit.wrap{white-space:pre-line;word-break:keep-all;overflow-wrap:normal}';
 // 12/10 neon 6.5 지적 반영: 폭은 글자 Range 의 소수점 폭 vs 상자 안쪽 폭(정수 scrollWidth 는 0.5px 넘침을 놓친다),
 //   줄 수는 Range 줄 조각의 서로 다른 top 개수(data-lines, 기본 1 — .wrap 은 접히되 그 줄 수를 넘으면 줄인다),
+//   .wrap 은 낱말 단위로만 접고 먼저 글씨를 80% 까지 줄인다 — 그래도 넘칠 때만 낱말 가운데를 끊는다(neon 8.5: 띄어쓰기 없는 13자 자막이 '…에 / 너지').
 //   [data-safe-bottom]([data-safe-top]) 상자는 자식이 그 위아래를 넘으면 통째로 zoom 을 줄인다(끝 카드처럼 여러 줄이 쌓이는 곳).
 //   zoom 은 글줄만 담은 안쪽 상자에 건다 — 여백을 가진 바깥 상자에 걸면 여백도 같이 줄어 가운데가 내려간다(neon 7.5).
 export const FIT_JS = `<script>(()=>{
@@ -247,7 +248,8 @@ const over=(e)=>{const cs=getComputedStyle(e),b=e.getBoundingClientRect();
   const inner=b.width-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-parseFloat(cs.borderLeftWidth)-parseFloat(cs.borderRightWidth);
   const r=rr(e),w=r.getBoundingClientRect().width,tops=new Set([...r.getClientRects()].filter((q)=>q.width>0).map((q)=>Math.round(q.top)));
   return w>inner+0.01||tops.size>(+e.dataset.lines||1);};
-for(const e of document.querySelectorAll('.fit')){const f0=parseFloat(getComputedStyle(e).fontSize);let f=f0;while(over(e)&&f>f0*0.6){f-=1;e.style.fontSize=f+'px';}}
+for(const e of document.querySelectorAll('.fit')){const f0=parseFloat(getComputedStyle(e).fontSize);let f=f0;
+  while(over(e)&&f>f0*0.6){if(e.classList.contains('wrap')&&f<=f0*0.8&&e.style.overflowWrap!=='anywhere'){e.style.overflowWrap='anywhere';continue;}f-=1;e.style.fontSize=f+'px';}}
 for(const B of document.querySelectorAll('[data-safe-bottom]')){const lo=+B.dataset.safeBottom,hi=+(B.dataset.safeTop||0);let z=1;
   const rs=()=>[...B.children].map((c)=>c.getBoundingClientRect());
   const out=()=>{const r=rs();return Math.max(...r.map((q)=>q.bottom))>lo||Math.min(...r.map((q)=>q.top))<hi;};

@@ -114,9 +114,9 @@ const g = M.SHORTS;
     ? ok(`시리즈 이름 상수 "${M.SERIES_LABEL}"`) : bad(`SERIES_LABEL 없음/길이 이상: ${M.SERIES_LABEL}`);
   const html = M.shortsOverlayHtml({ hook: '두바이 하늘이 갈라졌다', caption: 'x', series: M.SERIES_LABEL });
   const top = html.slice(html.indexOf('<div class="top">'), html.indexOf('<div class="bot">'));
-  (top.includes(`class="series"`) && top.indexOf('class="series"') < top.indexOf('class="h1') && top.includes(M.SERIES_LABEL))
+  (top.includes(`class="series`) && top.indexOf('class="series') < top.indexOf('class="h1') && top.includes(M.SERIES_LABEL))
     ? ok('시리즈 표지는 위 띠 안, 훅 위') : bad('시리즈 표지가 위 띠 안 훅 위에 없다');
-  !/class="series"/.test(M.shortsOverlayHtml({ hook: 'a b', caption: 'x' }).replace(/\.series\{[^}]*\}/, ''))
+  !/class="series/.test(M.shortsOverlayHtml({ hook: 'a b', caption: 'x' }).replace(/\.series\{[^}]*\}/, ''))
     ? ok('series 를 안 주면 표지 없음') : bad('series 없이도 표지가 찍힌다');
   !/<b>/.test(M.shortsOverlayHtml({ hook: 'a b', caption: 'x', series: '<b>' })) ? ok('시리즈 이스케이프') : bad('시리즈 이스케이프 안 됨');
   // 모든 경로(뉴스 쇼츠 장면·첫 3초 컷·상시 쇼츠)가 같은 표지를 단다 — 한 곳만 달면 예비·상시 편이 빠진다

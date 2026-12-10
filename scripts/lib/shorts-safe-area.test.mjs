@@ -37,6 +37,8 @@ const cases = [
   ['줄바꿈 없는 긴 자막', L.shortsOverlayHtml({ hook: '훅', caption: '오늘 코스피가 장중 내내 하락세를 이어가며 마감했다' })],
   ['끊을 데 없는 자막', L.shortsOverlayHtml({ hook: '훅', caption: 'https://flowvium.net/ko/company/005930.KS' })],
   ['긴 이름표 숫자 카드', O.numberCardHtml({ value: '1,234,567억원', label: '외국인 기관 동반 순매수 역대 최대 규모 경신' })],
+  // neon 8.5: 긴 시리즈 이름·긴 출처·띄어쓰기 없는 자막
+  ['긴 시리즈·출처', L.shortsOverlayHtml({ hook: '삼성전자 반도체 수출 역대 최대', caption: '자막', series: '가나다라마바사아자차카타파하가나다라마바사아자차카타파하', credit: '출처- commons.wikimedia.org/wiki/File:Very_Long_Attribution_Name_2026' })],
   // 끝 카드처럼 줄이 쌓이는 상자(data-safe-bottom) — 아래 끝이 넘치면 통째로 줄인다
   // make-outro-clip --card 와 같은 짜임: 띠(flex:none 806) + .body(여백) + .stack(글줄, zoom 대상). 5줄 + 접힌 2줄 × 80px 는 594px 칸을 넘는다.
   ['쌓인 상자', STACK_HTML],
@@ -79,6 +81,11 @@ try {
   const after = await page.evaluate(() => ({ z: +(document.querySelector('.stack').style.zoom || 1), bot: Math.max(...[...document.querySelector('.stack').children].map((c) => c.getBoundingClientRect().bottom)) }));
   (before > 1400 && after.z < 1 && after.bot <= 1400)
     ? ok(`[5] 쌓인 상자: 줄이기 전 끝 ${Math.round(before)} → zoom ${after.z.toFixed(2)} 끝 ${Math.round(after.bot)}`) : bad(`[5] before ${Math.round(before)} after ${JSON.stringify(after)}`);
+  // [6] 띄어쓰기 없는 자막은 낱말 가운데서 끊지 않고 글씨를 줄인다(한 줄).
+  await page.setContent(L.shortsOverlayHtml({ hook: '훅', caption: '삼성전자하이닉스엘지에너지' }));
+  const one = await page.evaluate(() => { const e = document.querySelector('.cap'); const r = document.createRange(); r.selectNodeContents(e);
+    return { tops: new Set([...r.getClientRects()].filter((q) => q.width > 0).map((q) => Math.round(q.top))).size, fs: parseFloat(getComputedStyle(e).fontSize), right: r.getBoundingClientRect().right }; });
+  (one.tops === 1 && one.right <= 930) ? ok(`[6] 띄어쓰기 없는 자막 한 줄 ${one.fs}px, 오른쪽 ${Math.round(one.right)}`) : bad(`[6] ${JSON.stringify(one)}`);
   // 자막 줄 수는 늘지 않는다 — 넘친다고 브라우저가 셋째 줄을 만들면 SAFE.bottom 밖이다.
   await page.setContent(L.shortsOverlayHtml({ hook: '훅', caption: '가나다라마바사아자차카타\n파하가나다라마바사아자차' }));
   const lines = await page.evaluate(() => { const e = document.querySelector('.cap'); return Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight)); });
