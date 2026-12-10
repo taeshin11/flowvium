@@ -239,7 +239,8 @@ const capText = (t) => tightenNumbers(t).split('\n').map((l) => l.replace(/[ \t]
 export const FIT_CSS = '.fit{max-width:100%;white-space:pre}.fit.wrap{white-space:pre-line;word-break:keep-all;overflow-wrap:anywhere}';
 // 12/10 neon 6.5 지적 반영: 폭은 글자 Range 의 소수점 폭 vs 상자 안쪽 폭(정수 scrollWidth 는 0.5px 넘침을 놓친다),
 //   줄 수는 Range 줄 조각의 서로 다른 top 개수(data-lines, 기본 1 — .wrap 은 접히되 그 줄 수를 넘으면 줄인다),
-//   [data-safe-bottom] 상자는 자식 아래 끝이 그 값을 넘으면 통째로 zoom 을 줄인다(끝 카드처럼 여러 줄이 쌓이는 곳).
+//   [data-safe-bottom]([data-safe-top]) 상자는 자식이 그 위아래를 넘으면 통째로 zoom 을 줄인다(끝 카드처럼 여러 줄이 쌓이는 곳).
+//   zoom 은 글줄만 담은 안쪽 상자에 건다 — 여백을 가진 바깥 상자에 걸면 여백도 같이 줄어 가운데가 내려간다(neon 7.5).
 export const FIT_JS = `<script>(()=>{
 const rr=(e)=>{const r=document.createRange();r.selectNodeContents(e);return r;};
 const over=(e)=>{const cs=getComputedStyle(e),b=e.getBoundingClientRect();
@@ -247,9 +248,10 @@ const over=(e)=>{const cs=getComputedStyle(e),b=e.getBoundingClientRect();
   const r=rr(e),w=r.getBoundingClientRect().width,tops=new Set([...r.getClientRects()].filter((q)=>q.width>0).map((q)=>Math.round(q.top)));
   return w>inner+0.01||tops.size>(+e.dataset.lines||1);};
 for(const e of document.querySelectorAll('.fit')){const f0=parseFloat(getComputedStyle(e).fontSize);let f=f0;while(over(e)&&f>f0*0.6){f-=1;e.style.fontSize=f+'px';}}
-for(const B of document.querySelectorAll('[data-safe-bottom]')){const lim=+B.dataset.safeBottom;let z=1;
-  const bot=()=>Math.max(...[...B.children].map((c)=>c.getBoundingClientRect().bottom));
-  while(bot()>lim&&z>0.7){z-=0.02;B.style.zoom=z;}}
+for(const B of document.querySelectorAll('[data-safe-bottom]')){const lo=+B.dataset.safeBottom,hi=+(B.dataset.safeTop||0);let z=1;
+  const rs=()=>[...B.children].map((c)=>c.getBoundingClientRect());
+  const out=()=>{const r=rs();return Math.max(...r.map((q)=>q.bottom))>lo||Math.min(...r.map((q)=>q.top))<hi;};
+  while(out()&&z>0.6){z-=0.02;B.style.zoom=z;}}
 })()</script>`;
 
 /**

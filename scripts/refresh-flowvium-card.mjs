@@ -37,8 +37,12 @@ const y = /YAVG=([\d.]+)/.exec(String(spawnSync(ffmpegPath, ['-hide_banner', '-s
 // 12/10 폰 안전영역(lib/shorts-layout SAFE): 글자 자리 밖(위 0~250·오른쪽 x 930~·아래 1400~)의 가장 밝은 값.
 //   바탕 그라디언트·빛 번짐은 ~42, 글자는 150 넘는다(옛 카드 실측) — 80 을 넘으면 글자가 밖에 있다.
 const { SAFE } = await import('./lib/shorts-layout.mjs');
-const outMax = (crop) => Math.max(0, ...[...String(spawnSync(ffmpegPath, ['-hide_banner', '-i', TMP, '-an', '-vf', `fps=10,crop=${crop},signalstats,metadata=print:key=lavfi.signalstats.YMAX`, '-f', 'null', '-'], { encoding: 'utf8' }).stderr)
-  .matchAll(/YMAX=(\d+)/g)].map((m) => Number(m[1])));
+//   못 재면(ffmpeg 실패·잰 프레임 0) 검정으로 치지 않고 막는다 — 모르면 통과가 아니다.
+const outMax = (crop) => {
+  const r = spawnSync(ffmpegPath, ['-hide_banner', '-i', TMP, '-an', '-vf', `fps=10,crop=${crop},signalstats,metadata=print:key=lavfi.signalstats.YMAX`, '-f', 'null', '-'], { encoding: 'utf8' });
+  const v = [...String(r.stderr).matchAll(/YMAX=(\d+)/g)].map((m) => Number(m[1]));
+  return r.status === 0 && v.length ? Math.max(...v) : Infinity;
+};
 const outside = { 위: outMax(`1080:${SAFE.top}:0:0`), 오른쪽: outMax(`${1080 - SAFE.right}:${SAFE.bottom - SAFE.top}:${SAFE.right}:${SAFE.top}`), 아래: outMax(`1080:${1920 - SAFE.bottom}:0:${SAFE.bottom}`) };
 const bad = [
   ...Object.entries(outside).filter(([, v]) => v > 80).map(([k, v]) => `안전영역 ${k} 밝기 ${v}(글자)`),

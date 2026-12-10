@@ -28,7 +28,7 @@ import { createRequire } from 'module';
 import { ROOT } from '../lib/project-root.mjs';
 import { AD_LINE, AD_VERSIONS, AD_CTA, AD_SPOKEN_BY, AD_WHERE } from '../lib/ad-line.mjs';
 import { synthesizeKoreanAuto } from '../lib/tts-korean.mjs';
-import { audioArgs, AUDIO_SPEC, SAFE, FIT_JS } from '../lib/shorts-layout.mjs';
+import { audioArgs, AUDIO_SPEC, SAFE, FIT_JS, FIT_CSS } from '../lib/shorts-layout.mjs';
 
 const ffmpeg = createRequire(import.meta.url)('ffmpeg-static');
 const W = 1080; const H = 1920;
@@ -455,9 +455,12 @@ body{background:${bgVideo ? 'transparent' : '#05070f'};color:#eef3ff;
 /* 12/10 쇼츠 끝 카드는 폰 안전영역(lib/shorts-layout SAFE) 안 — 아래는 y ${SAFE.bottom} 에서 끝, 오른쪽 버튼 줄(x ${SAFE.right}~) 비움.
    실측: 옛 카드는 구독 안내가 y 1350~1430, 띠 위 'AI 추천 실제 수익' 이 y 190 이었다. 넘치는 줄은 글씨를 줄인다(FIT_JS). */
 ${CARD ? `.p::after{background:linear-gradient(180deg,rgba(5,7,15,.15) 0%,rgba(5,7,15,0) 30%,rgba(5,7,15,0) 94%,#05070f 100%)}
-.body{gap:18px;padding:0 ${W - SAFE.right}px ${H - SAFE.bottom}px ${SAFE.left}px}
-.body>div{max-width:100%}
-.body .fit{white-space:nowrap}` : ''}
+.body{padding:0 ${W - SAFE.right}px ${H - SAFE.bottom}px ${SAFE.left}px}
+/* 글줄은 .stack 하나에 담고, 넘치면 FIT_JS 가 .stack 만 줄인다(zoom) — .body 의 안전영역 여백은 그대로(neon 7.5 지적). */
+.stack{width:100%;display:flex;flex-direction:column;align-items:center;gap:18px;flex:none}
+.stack>div{max-width:100%}
+${FIT_CSS}
+.stack .fit:not(.wrap){white-space:nowrap}` : ''}
 .t{font-size:64px;font-weight:800;color:${B.tag};letter-spacing:.04em}
 .w{font-size:112px;font-weight:900;letter-spacing:.20em;text-indent:.20em;color:#fff}
 .r{width:150px;height:8px;background:linear-gradient(90deg,${B.r1},${B.r2})}
@@ -480,8 +483,8 @@ ${CARD ? `.p::after{background:linear-gradient(180deg,rgba(5,7,15,.15) 0%,rgba(5
   border:3px solid rgba(207,227,255,.55);border-radius:999px;padding:10px 30px}
 </style>
 ${hasPhoto ? `<div class="p">${T.line && !DEMO && !CARD ? `<div class="say"><i></i>“${T.line}”</div>` : ''}</div>` : ''}
-<div class="body"${CARD ? ` data-safe-bottom="${SAFE.bottom}"` : ''}>
-${CARD && T.cardLines ? T.cardLines.map((l, k) => `<div class="${['k1', 'u', 'k3', 'k4'][k] ?? 'k3'} fit"${k === 0 ? ' data-lines="2"' : ''}>${l}</div>`).join('\n') : ''}
+<div class="body">${CARD ? `<div class="stack" data-safe-top="${SAFE.top}" data-safe-bottom="${SAFE.bottom}">` : ''}
+${CARD && T.cardLines ? T.cardLines.map((l, k) => `<div class="${['k1', 'u', 'k3', 'k4'][k] ?? 'k3'} fit${k === 0 ? ' wrap" data-lines="2"' : '"'}>${l}</div>`).join('\n') : ''}
 ${CARD && T.cardLines ? '' : `<div class="t fit">${T.tagline}</div>
 <div class="w fit">${B.word}</div><div class="r"></div>
 ${CARD ? '' : `<div class="d">${T.desc}</div>`}
@@ -492,7 +495,7 @@ ${T.cta ? `<div class="c fit">${T.cta}</div>` : ''}
 ${T.freeCta ? `<div class="f fit">${T.freeCta}</div>` : ''}
 ${CARD ? '' : `<div class="c2">${T.note}</div>`}
 ${T.subCta ? `<div class="s fit">${T.subCta}</div>` : ''}`}
-</div>${CARD ? FIT_JS : ''}`);
+${CARD ? '</div>' : ''}</div>${CARD ? FIT_JS : ''}`);
 // 영상이면 알파를 살려 찍는다 — 띠 자리가 뚫려야 아래 영상이 보인다.
 await page.screenshot({ path: `${WORK}/bg.png`, omitBackground: !!bgVideo });
 // 앞단계 글자판. 영상 자리(VID_Y ~ VID_Y+VID_H)만 비워 둔다 — 그 아래로 영상이 보인다.
