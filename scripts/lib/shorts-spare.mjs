@@ -11,6 +11,7 @@ import { existsSync, readdirSync, readFileSync, copyFileSync, rmSync, statSync }
 import { join, resolve } from 'path';
 import { createHash } from 'crypto';
 import { tmpdir } from 'os';
+import { SAFE_VER } from './shorts-layout.mjs';
 
 /**
  * 예비 폴더. 2026-09-28: 드라이브(MEDIA_ROOT/spares) → **로컬 임시폴더**. 드라이브 파일은 온라인 전용으로 내려가거나
@@ -51,9 +52,16 @@ export function preferOtherCombo(list, prev) {
   return [...list.filter((s) => !same(s)), ...list.filter(same)];
 }
 
+/** 12/10 폰 안전영역 배치(meta.safeArea = SAFE_VER)로 구운 편을 먼저 — 옛 배치 편은 그것밖에 없을 때만(빈 칸보다는 낫다).
+ *  안에서는 앞 편과 다른 구성 먼저(preferOtherCombo) 그대로. */
+export function safeFirst(list, prev) {
+  const isNew = (s) => s.meta?.safeArea === SAFE_VER;
+  return [...preferOtherCombo(list.filter(isNew), prev), ...preferOtherCombo(list.filter((s) => !isNew(s)), prev)];
+}
+
 /** 쓸 수 있는 예비 하나(앞 편과 다른 구성 중 가장 새것, 없으면 가장 새것) 또는 null. */
 export function pickSpare({ dir, maxAgeH = 6, isPublished = () => false, now = Date.now(), prev = null }) {
-  return preferOtherCombo(listSpares(dir).filter((s) => now - s.createdAt <= maxAgeH * 3600e3 && !isPublished(s.meta.keyword)), prev)[0] ?? null;
+  return safeFirst(listSpares(dir).filter((s) => now - s.createdAt <= maxAgeH * 3600e3 && !isPublished(s.meta.keyword)), prev)[0] ?? null;
 }
 
 /** 예비 목표(시간). 2026-12-05 사장님(Mac mini2 경유): 모든 채널 120시간(전에는 36시간).
@@ -108,7 +116,7 @@ export function reuseScoredJudges(c, videoSha, base) {
 
 /** 풀에서 하나 — 이미 나간 주제 빼고, 먼저 만든 것부터. 만드는 중(<id>.part)은 집지 않는다. ok 로 더 거른다(표지 통과 등). */
 export function pickEvergreen({ dir, isPublished = () => false, ok = () => true, prev = null }) {
-  return preferOtherCombo(listSpares(dir).filter((s) => !s.dir.endsWith('.part') && !isPublished(s.meta.keyword) && ok(s))
+  return safeFirst(listSpares(dir).filter((s) => !s.dir.endsWith('.part') && !isPublished(s.meta.keyword) && ok(s))
     .sort((a, b) => a.createdAt - b.createdAt), prev)[0] ?? null;
 }
 

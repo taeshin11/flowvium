@@ -1,4 +1,5 @@
 // evergreen-check.test.mjs — 상시 쇼츠(예비 풀) 대본 규칙(10/28 Mac mini2 경유). node scripts/lib/evergreen-check.test.mjs
+import { SAFE_VER } from './shorts-layout.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -68,7 +69,8 @@ assert.ok(data.items.length >= 15, `36시간치(15편) 이상: ${data.items.leng
   const item = { id: 'x', title: 'T', scenes: [{ hook: '새 훅', say: '새 첫 대사입니다.' }, { hook: 'h2', say: '둘째 대사입니다.' }] };
   const lines = item.scenes.map((x) => hl(x.hook));
   const op = { soundAt: 0.02, motion0: 0.3, cuts: [0.9, 1.8, 2.7], y0: 50, hookMax: 240 };
-  assert.equal(isStale({ hooks: ['새 훅', 'h2'], hookLines: lines, bodies: ['새 첫 대사입니다. 둘째 대사입니다.'], opening3s: op }, item), false);
+  assert.equal(isStale({ hooks: ['새 훅', 'h2'], hookLines: lines, bodies: ['새 첫 대사입니다. 둘째 대사입니다.'], opening3s: op, safeArea: SAFE_VER }, item), false);
+  assert.equal(isStale({ hooks: ['새 훅', 'h2'], hookLines: lines, bodies: ['새 첫 대사입니다. 둘째 대사입니다.'], opening3s: op }, item), true, '12/10 안전영역 전 배치로 구운 편');
   // 12/05 첫 3초(lib/opening-check) 전에 구운 편은 다시 굽는다 — 그림은 캐시라 음성·합성만.
   assert.equal(isStale({ hooks: ['새 훅', 'h2'], hookLines: lines, bodies: ['새 첫 대사입니다. 둘째 대사입니다.'] }, item), true, '첫 3초 전 편');
   assert.equal(isStale({ hooks: ['옛 훅', 'h2'], hookLines: lines, bodies: ['새 첫 대사입니다. 둘째 대사입니다.'], opening3s: op }, item), true, '훅이 다르다');
@@ -79,7 +81,7 @@ assert.ok(data.items.length >= 15, `36시간치(15편) 이상: ${data.items.leng
   const fg = { id: 'fg', title: 'T', scenes: [{ hook: '공포 지수, 바닥 신호일까', say: '첫 대사입니다.' }] };
   const base = { hooks: ['공포 지수, 바닥 신호일까'], bodies: ['첫 대사입니다.'] };
   assert.equal(isStale({ ...base, hookLines: [['공포', '지수, 바닥 신호일까']] }, fg), true, '옛 줄바꿈으로 구운 편');
-  assert.equal(isStale({ ...base, hookLines: fg.scenes.map((x) => hookLines(x.hook)), opening3s: op }, fg), false, '지금 규칙대로 구운 편');
+  assert.equal(isStale({ ...base, hookLines: fg.scenes.map((x) => hookLines(x.hook)), opening3s: op, safeArea: SAFE_VER }, fg), false, '지금 규칙대로 구운 편');
   assert.equal(isStale(base, fg), true, '줄 기록이 없으면 한 번 다시');
 }
 // 12/05 22:00 보고 점검: 풀 36편 중 15편이 첫 3초 전 그대로 — 다시 굽기가 표지 점검 고리 안에 있어
@@ -90,7 +92,7 @@ assert.ok(data.items.length >= 15, `36시간치(15편) 이상: ${data.items.leng
   assert.equal(typeof staleRebakes, 'function', 'staleRebakes 가 있다');
   const { hookLines } = await import('./shorts-layout.mjs');
   const it = (id) => ({ id, title: 'T', scenes: [{ hook: '훅 하나', say: '첫 대사입니다.' }] });
-  const fresh = (id, extra = {}) => ({ id, hooks: ['훅 하나'], bodies: ['첫 대사입니다.'], hookLines: [hookLines('훅 하나')], opening3s: { soundAt: 0.03 }, ...extra });
+  const fresh = (id, extra = {}) => ({ id, hooks: ['훅 하나'], bodies: ['첫 대사입니다.'], hookLines: [hookLines('훅 하나')], opening3s: { soundAt: 0.03 }, safeArea: SAFE_VER, ...extra });
   const items = [it('a'), it('b'), it('c')];
   const spares = [
     { dir: '/p/a', meta: fresh('a') },

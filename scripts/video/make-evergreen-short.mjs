@@ -32,7 +32,7 @@ import { mixBgm } from '../lib/bgm-mix.mjs';
 import { licensedBeds } from '../lib/bgm-beds.mjs';
 import { cuesFromAlignment, fillGaps } from '../lib/subtitle.mjs';
 import { synthesizeKoreanAuto } from '../lib/tts-korean.mjs';
-import { SHORTS as G, shortsOverlayHtml, mediaFilter, audioArgs, LAYOUT, hookLines, SERIES_LABEL } from '../lib/shorts-layout.mjs';
+import { SHORTS as G, shortsOverlayHtml, mediaFilter, audioArgs, LAYOUT, hookLines, SERIES_LABEL, SAFE_VER } from '../lib/shorts-layout.mjs';
 import { checkEvergreen } from '../lib/evergreen-check.mjs';
 import { evergreenDir, listSpares } from '../lib/shorts-spare.mjs';
 import { generateImage } from '../lib/agy-image.mjs';
@@ -208,6 +208,7 @@ async function render(item) {
     promo: pick.path ? 'flowvium' : null, explore: false, layout: LAYOUT, opener: null, motion: MOTION, trend: false,
     seconds: Number(totalSec.toFixed(1)), createdAt: new Date().toISOString(),
     opening3s,   // 12/05 첫 3초 관문 잰 값
+    safeArea: SAFE_VER,   // 12/10 폰 안전영역 배치로 구웠다
   };
   writeFileSync(`${WORK}/shorts-ko-meta.json`, JSON.stringify(meta, null, 2));
 

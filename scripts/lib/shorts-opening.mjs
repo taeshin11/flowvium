@@ -1,7 +1,7 @@
 /**
  * shorts-opening.mjs — 첫 장면 0~3초를 세 컷으로. 12/05 부터 0초가 숫자 카드(없으면 당긴 컷)·모든 컷이 움직인다. 근거는 shorts-opening.test.mjs 머리말.
  */
-import { mediaFilter, SHORTS } from './shorts-layout.mjs';
+import { mediaFilter, SHORTS, SAFE, FIT_JS } from './shorts-layout.mjs';
 
 // 핵심 숫자로 칠 단위. 날짜·차수·나이·시각(일·차·세·년·월·시)은 넣지 않는다 — 기사 뼈대이지 핵심이 아니다.
 const UNIT = '(?:억달러|만달러|조원|억원|만원|천원|달러|원|%|퍼센트|조|억|만|배|선|명|건|대|톤|개국|개)';
@@ -78,9 +78,10 @@ export function numberCardHtml({ value, label }) {
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{width:${g.W}px;height:${g.H}px;background:transparent}
 body{font-family:-apple-system,'Apple SD Gothic Neo',Helvetica,sans-serif;position:relative;overflow:hidden}
-.card{position:absolute;left:60px;right:60px;top:${top}px;height:${h}px;background:rgba(0,0,0,.78);border-radius:28px;
+.card{position:absolute;left:${SAFE.left}px;right:${g.W - SAFE.right}px;top:${top}px;height:${h}px;background:rgba(0,0,0,.78);border-radius:28px;
   display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 30px}
+.fit{max-width:100%;white-space:pre}
 .lb{font-size:64px;font-weight:800;color:#fff;letter-spacing:-.01em}
 .v{font-size:150px;font-weight:900;color:#ffd400;letter-spacing:-.03em;line-height:1.05;margin-top:12px}
-</style><div class="card">${label ? `<div class="lb">${escHtml(label)}</div>` : ''}<div class="v">${escHtml(value)}</div></div>`;
+</style><div class="card">${label ? `<div class="lb fit">${escHtml(label)}</div>` : ''}<div class="v fit">${escHtml(value)}</div></div>${FIT_JS}`;
 }

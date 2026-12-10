@@ -43,7 +43,7 @@ import { tagBriefScenes, briefMeta, leadStory, thumbHeadline, footageFloor, scen
 import { personPortraits, searchTerms, searchCommons, searchOpenverse, searchArchiveVideo, searchKoglCommons, pickFootageMany, preferKorean, creditLine, titleRelevant, hasDistinctiveTerm, isRealFootage, koreanEntities, properNounsFrom, preferRecent, dropArchival, needsKoreaAnchor, looksKorean, isBarePlace, canSearchAlone, isVaguePlaceQuery } from '../lib/footage.mjs';
 import { cuesFromAlignment, fillGaps } from '../lib/subtitle.mjs';
 import { synthesizeKorean, synthesizeKoreanAuto, koTtsReady, meloTtsReady, qwenTtsReady } from '../lib/tts-korean.mjs';
-import { SHORTS as G, shortsOverlayHtml, mediaFilter, tightenNumbers, audioArgs, LAYOUT, SERIES_LABEL } from '../lib/shorts-layout.mjs';
+import { SHORTS as G, shortsOverlayHtml, mediaFilter, tightenNumbers, audioArgs, LAYOUT, SERIES_LABEL, SAFE_VER } from '../lib/shorts-layout.mjs';
 const LAYOUT_IS_ZOOM = LAYOUT === 'zoom';   // 이미 줌 배치면 첫 화면 미리 매기기의 줌 판은 같은 그림이라 건너뛴다
 import { isProudHeadline } from '../lib/video-meta.mjs';
 import { fillMediaGaps, leadName } from '../lib/face-check.mjs';
@@ -2605,6 +2605,7 @@ writeFileSync(join(OUT_DIR, 'shorts-ko-meta.json'), JSON.stringify({
   adVersion: AD_VERSION_USED,   // 2026-10-28: aisvi 카드 판(lib/ad-line) — 실제로 붙은 것
   explore: EXPLORE,    // 2026-09-30: 실험 칸 편인가(lib/explore-slot) — 따로 잰다
   opening3s: OPENING3S,   // 2026-12-05 첫 3초 관문 잰 값(lib/opening-check)
+  safeArea: SAFE_VER,     // 2026-12-10 폰 안전영역 배치(lib/shorts-layout SAFE)
   layout: LAYOUT,      // 2026-10-03: 화면 배분 A/B(classic|zoom) — lib/shorts-layout
   opener: BRIEF ? OPENER : null,   // 2026-10-11 첫 문장 A/B → 2026-11-18 한 이슈 편은 뼈대 규칙이 첫 문장을 정한다(질문형 안 씀)
   motion: MOTION,      // 2026-10-17: 첫 장면 움직임 A/B(push|still) — lib/explore-slot motionFor

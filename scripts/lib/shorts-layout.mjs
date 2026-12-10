@@ -34,16 +34,26 @@ export const LAYOUT = process.env.SHORTS_LAYOUT === 'zoom' ? 'zoom' : 'classic';
 // 2026-10-20 자막 가림: 로그아웃 iPhone 13 실측 — 자막 둘째 줄(72~81% 지점)이 유튜브 채널명·구독 줄(~77%)에 가렸다.
 //   두 갈래 모두 위 띠·사진을 줄여 자막 두 줄 끝을 72% 안으로(classic 560/760 → 460/700, zoom 440/820 → 400/760).
 //   근거·검사는 shorts-layout-ab.test.mjs [5]. 갈래 차이(zoom 이 위 띠 작고 사진 60px 큼)는 그대로.
-const HOOK_H = Number(process.env.SHORTS_HOOK_H || (LAYOUT === 'zoom' ? 400 : 460));
-const MEDIA_H = Number(process.env.SHORTS_MEDIA_H || (LAYOUT === 'zoom' ? 760 : 700));
+// 2026-12-10 폰 안전영역(사장님, Mac mini2 경유): 폰에서 쇼츠 위 아이콘·아래 채널명·구독·제목·칩·오른쪽 버튼 줄이
+//   글자를 덮는다. 1080×1920 기준 글자는 y 250~1400, x 930 안(오른쪽 버튼 줄 ~150px). 실측(12/10 07:54 예비 편 0.5·2초):
+//   시리즈 표지·훅 첫 줄이 y 70~235, 출처가 x 1054 까지, 긴 훅·자막은 x 1036 까지 나갈 수 있었다.
+//   → 위 띠 글자는 SAFE.top 아래에서 시작, 자막 두 줄 끝은 SAFE.bottom 안, 모든 글자 상자는 SAFE.left~SAFE.right.
+//   넘치는 글자는 줄이지 않고 글씨를 줄여 맞춘다(FIT_JS). 두 갈래 모두 같은 띠 — zoom 은 사진을 영역에 꽉 채우는 쪽.
+export const SAFE = { top: 250, bottom: 1400, left: 90, right: 930 };
+/** 구운 편 메타 safeArea — 이 값이 다른(옛 배치) 상시 편은 다시 굽고(lib/evergreen-check isStale), 예비 고르기에선 뒤로 민다(lib/shorts-spare). */
+export const SAFE_VER = '2026-12-10';
+const HOOK_H = Number(process.env.SHORTS_HOOK_H || 570);
 /** 자막 글자 — 위 여백·크기·줄 높이. 오버레이 CSS 와 가림 검사가 같은 값을 쓴다. */
 const CAP_PAD_TOP = 24, CAP_FONT = 76, CAP_LINE = 1.28;
-
+// 자막 두 줄 끝은 SAFE.bottom 과 10/20 iPhone 13 실측 기준(72%, shorts-layout-ab.test [5]) 중 엄한 쪽.
+const CAP_TOP = Math.floor(Math.min(SAFE.bottom - 8, 0.72 * 1920) - CAP_PAD_TOP - 2 * CAP_FONT * CAP_LINE);
+// 짝수로 — 홀수(593)면 zoom 자르기 뒤 scale 이 594 로 올려 pad 가 실패했다(12/10 실제 렌더 'Padded dimensions cannot be smaller').
+const MEDIA_H = Number(process.env.SHORTS_MEDIA_H || ((CAP_TOP - HOOK_H) & ~1));
 export const SHORTS = {
   W: 1080,
   H: 1920,
   FPS: 30,
-  /** 위 검은 띠(훅). 기본은 화면의 약 29% — 두 줄 훅이 이만큼 차지한다. */
+  /** 위 검은 띠(훅). 글자는 SAFE.top 아래에만 — 그 위는 폰 위쪽 아이콘 자리다. */
   hook: { top: 0, height: HOOK_H },
   /** 소재 영역. 위·아래 띠 사이. */
   media: { top: HOOK_H, height: MEDIA_H },
@@ -188,32 +198,44 @@ html,body{width:${g.W}px;height:${g.H}px;background:transparent}
 body{font-family:-apple-system,'Apple SD Gothic Neo',Helvetica,sans-serif;position:relative;overflow:hidden}
 /* 위아래 검은 띠 — 소재를 가운데로 몰고 글자 자리를 만든다 */
 .top{position:absolute;left:0;right:0;top:0;height:${g.hook.height}px;background:#000;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 44px;text-align:center}
+  display:flex;flex-direction:column;align-items:center;justify-content:center;padding:${SAFE.top}px ${g.W - SAFE.right}px 0 ${SAFE.left}px;text-align:center}
 .bot{position:absolute;left:0;right:0;top:${g.caption.top}px;height:${g.caption.height}px;background:#000;
-  display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:${g.caption.padTop}px 44px 0;text-align:center}
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:${g.caption.padTop}px ${g.W - SAFE.right}px 0 ${SAFE.left}px;text-align:center}
+.fit{max-width:100%;white-space:pre}
 /* 훅: 1줄 흰색, 2줄 노랑. 참고 화면과 같은 위계 — 눈이 노란 줄에 먼저 간다. */
-.h1{font-size:104px;font-weight:900;color:#fff;line-height:1.16;letter-spacing:-.02em}
-.h2{font-size:112px;font-weight:900;color:#ffd400;line-height:1.16;letter-spacing:-.02em;margin-top:6px}
+.h1{font-size:96px;font-weight:900;color:#fff;line-height:1.16;letter-spacing:-.02em}
+.h2{font-size:104px;font-weight:900;color:#ffd400;line-height:1.16;letter-spacing:-.02em;margin-top:6px}
 /* 캡션: 형광 연두. 검은 띠 위에서 가장 잘 읽히는 색이다. */
 .cap{font-size:${CAP_FONT}px;font-weight:900;color:#b6ff3b;line-height:${CAP_LINE};letter-spacing:-.01em;
   text-shadow:0 3px 0 rgba(0,0,0,.55);
   /* 자막 라이브러리가 접어 준 줄바꿈을 그대로 지킨다. 종전엔 호출부가 \n 을 공백으로 바꿔
-     브라우저가 다시 흘렸고, 그래서 "…예 / 고를" 처럼 낱말 한가운데서 잘렸다(첫 렌더 실측). */
-  white-space:pre-line}
+     브라우저가 다시 흘렸고, 그래서 "…예 / 고를" 처럼 낱말 한가운데서 잘렸다(첫 렌더 실측).
+     12/10: 넘치면 브라우저가 줄을 더 만들지 않고(white-space:pre, .fit) 글씨를 줄인다 — 셋째 줄은 SAFE.bottom 밖이다. */
+  }
 /* 출처 — 소재 위 우하단. 참고 화면과 같은 자리다. */
-.credit{position:absolute;right:26px;top:${g.media.top + g.media.height - 62}px;
+.credit{position:absolute;right:${g.W - SAFE.right}px;top:${g.media.top + g.media.height - 62}px;
   font-size:34px;font-weight:700;color:rgba(255,255,255,.92);text-shadow:0 2px 6px rgba(0,0,0,.9)}
-.series{font-size:34px;font-weight:800;color:#000;background:#ffd400;padding:6px 18px;border-radius:6px;
-  letter-spacing:.02em;margin-bottom:14px}
+.series{font-size:30px;font-weight:800;color:#000;background:#ffd400;padding:5px 16px;border-radius:6px;
+  letter-spacing:.02em;margin-bottom:12px}
 .brand{position:absolute;left:26px;top:${g.hook.height + 18}px;
   font-size:28px;font-weight:900;letter-spacing:.22em;color:rgba(255,255,255,.85);
   background:rgba(0,0,0,.45);padding:8px 14px}
 </style>
-<div class="top">${o.series ? `<div class="series">${esc(o.series)}</div>` : ''}<div class="h1">${esc(l1)}</div><div class="h2">${esc(l2)}</div></div>
-<div class="bot"><div class="cap">${esc(tightenNumbers(o.caption))}</div></div>
+<div class="top">${o.series ? `<div class="series">${esc(o.series)}</div>` : ''}<div class="h1 fit">${esc(l1)}</div><div class="h2 fit">${esc(l2)}</div></div>
+<div class="bot"><div class="cap fit">${esc(capText(o.caption))}</div></div>
 ${o.credit ? `<div class="credit">${esc(o.credit)}</div>` : ''}
-${o.brand ? `<div class="brand">${esc(o.brand)}</div>` : ''}`;
+${o.brand ? `<div class="brand">${esc(o.brand)}</div>` : ''}${FIT_JS}`;
 }
+
+/** 자막 줄 — 줄 안 공백은 하나로, 줄 앞뒤 공백·빈 줄은 뺀다(white-space:pre 라 그대로 그려진다). */
+const capText = (t) => tightenNumbers(t).split('\n').map((l) => l.replace(/[ \t]+/g, ' ').trim()).filter(Boolean).join('\n');
+
+/**
+ * .fit 글자가 제 상자(안전영역 폭)보다 넓으면 글씨를 2px 씩 줄여 맞춘다 — 최저 원래의 60%.
+ *   훅 한 줄 11자·자막 한 줄 12자가 상한이지만 글자마다 폭이 달라 상한만으로는 x 930 을 못 지킨다(1036 까지 실측 가능).
+ *   Playwright 가 setContent 하며 바로 돈다(스크린샷 전).
+ */
+export const FIT_JS = `<script>for(const e of document.querySelectorAll('.fit')){const f0=parseFloat(getComputedStyle(e).fontSize);let f=f0;while(e.scrollWidth>e.clientWidth+1&&f>f0*0.6){f-=2;e.style.fontSize=f+'px';}}</script>`;
 
 /**
  * 소재를 가운데 영역에 맞추는 ffmpeg 필터.
@@ -265,7 +287,10 @@ export function mediaFilter(inLabel, outLabel, { motion = false, zoom: zoomOn = 
     : '';
   // zoom: 영역 비율(약 4:3)까지만 가운데를 잘라 사진을 키운다. 폭은 70% 아래로 안 자른다(가장자리 인물 보호).
   // 10/28: 장면별로도 켠다(zoomOn) — 첫 화면 미리 매기기에서 '주인공이 작다'면 같은 사진을 가운데로 당긴다(make-shorts 5b).
-  const zoom = zoomOn ? `crop='max(iw*0.7\\,min(iw\\,ih*${(W / MH).toFixed(4)}))':ih,` : '';
+  // 12/10: 영역이 사진보다 넓어졌다(약 1080×600) — 좁은 쪽 대신 높이를 잘라 폭을 채운다. 어느 쪽이든 70% 이상은 남기고,
+  //   위아래를 자를 땐 위쪽을 더 남긴다(얼굴은 대개 위에 있다).
+  const R = (W / MH).toFixed(4);
+  const zoom = zoomOn ? `crop='max(iw*0.7\\,min(iw\\,ih*${R}))':'max(ih*0.7\\,min(ih\\,iw/${R}))':'(iw-ow)/2':'(ih-oh)*0.35',` : '';
   const tc = tight ? `crop=iw*${tight.f}:ih*${tight.f}:(iw-ow)/2:(ih-oh)*${tight.y},` : '';
   const M = `mrg${tag}`, M2 = `mrg2${tag}`;
   return [

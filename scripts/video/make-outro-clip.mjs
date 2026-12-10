@@ -28,7 +28,7 @@ import { createRequire } from 'module';
 import { ROOT } from '../lib/project-root.mjs';
 import { AD_LINE, AD_VERSIONS, AD_CTA, AD_SPOKEN_BY, AD_WHERE } from '../lib/ad-line.mjs';
 import { synthesizeKoreanAuto } from '../lib/tts-korean.mjs';
-import { audioArgs, AUDIO_SPEC } from '../lib/shorts-layout.mjs';
+import { audioArgs, AUDIO_SPEC, SAFE, FIT_JS } from '../lib/shorts-layout.mjs';
 
 const ffmpeg = createRequire(import.meta.url)('ffmpeg-static');
 const W = 1080; const H = 1920;
@@ -365,18 +365,21 @@ if (DEMO || CARD) {
     await hp.setContent(`<!doctype html><meta charset="utf-8"><style>
 *{margin:0;padding:0;box-sizing:border-box}
 body{width:1080px;height:806px;background:radial-gradient(120% 90% at 50% 20%,#1d1b3a 0%,#0b0a1a 60%,#05070f 100%);
-  font-family:-apple-system,'Apple SD Gothic Neo',Helvetica,sans-serif;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+  font-family:-apple-system,'Apple SD Gothic Neo',Helvetica,sans-serif;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+  /* 12/10 폰 안전영역(lib/shorts-layout SAFE): 이 판은 화면 맨 위(0~806)에 앉는다 — 글자는 y ${SAFE.top} 아래, x ${SAFE.right} 안 */
+  padding:${SAFE.top}px ${1080 - SAFE.right}px 0 ${SAFE.left}px;text-align:center}
+.fit{max-width:100%;white-space:pre}
 .k{font-size:44px;font-weight:800;color:#c4b5fd;letter-spacing:.02em}
 .n{font-size:210px;font-weight:900;color:#22c55e;line-height:1;letter-spacing:-.02em;text-shadow:0 8px 40px rgba(34,197,94,.35)}
 .t{font-size:52px;font-weight:800}
 .d{font-size:38px;font-weight:700;color:#cbd5e1}
-.f{font-size:28px;color:#94a3b8;margin-top:14px}
+.f{font-size:28px;color:#94a3b8;margin-top:14px;word-break:keep-all;line-height:1.35}
 </style>
-<div class="k">AI 추천 실제 수익</div>
-<div class="n">+${esc(h.pnl)}%</div>
-<div class="t">${esc(h.name)} <span style="color:#94a3b8;font-weight:700">${esc(h.ticker.replace(/\.(KS|KQ)$/, ''))}</span></div>
-<div class="d">${md(h.from)} 추천 → ${md(h.to)} ${h.outcome === 'hit_target' ? '목표가 도달' : '매도'}</div>
-<div class="f">추천 ${Number(hit.evaluated).toLocaleString('ko-KR')}건 중 ${hit.of > 1 ? `수익 20% 이상 ${hit.of}건 중 하나` : '최고 기록'} · 과거 수익이 미래 수익을 보장하지 않습니다</div>`);
+<div class="k fit">AI 추천 실제 수익</div>
+<div class="n fit">+${esc(h.pnl)}%</div>
+<div class="t fit">${esc(h.name)} <span style="color:#94a3b8;font-weight:700">${esc(h.ticker.replace(/\.(KS|KQ)$/, ''))}</span></div>
+<div class="d fit">${md(h.from)} 추천 → ${md(h.to)} ${h.outcome === 'hit_target' ? '목표가 도달' : '매도'}</div>
+<div class="f">추천 ${Number(hit.evaluated).toLocaleString('ko-KR')}건 중 ${hit.of > 1 ? `수익 20% 이상 ${hit.of}건 중 하나` : '최고 기록'} · 과거 수익이 미래 수익을 보장하지 않습니다</div>${FIT_JS}`);
     await hp.screenshot({ path: panel });
     await bw.close();
     given = panel;
@@ -449,6 +452,12 @@ body{background:${bgVideo ? 'transparent' : '#05070f'};color:#eef3ff;
 /* 남은 아래 공간 전체를 쓰고 그 안에서 가운데 정렬 — 아래가 휑하게 비지 않는다. */
 .body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
   gap:26px;text-align:center;padding:0 70px ${Math.round(H * 0.32)}px}
+/* 12/10 쇼츠 끝 카드는 폰 안전영역(lib/shorts-layout SAFE) 안 — 아래는 y ${SAFE.bottom} 에서 끝, 오른쪽 버튼 줄(x ${SAFE.right}~) 비움.
+   실측: 옛 카드는 구독 안내가 y 1350~1430, 띠 위 'AI 추천 실제 수익' 이 y 190 이었다. 넘치는 줄은 글씨를 줄인다(FIT_JS). */
+${CARD ? `.p::after{background:linear-gradient(180deg,rgba(5,7,15,.15) 0%,rgba(5,7,15,0) 30%,rgba(5,7,15,0) 94%,#05070f 100%)}
+.body{gap:18px;padding:0 ${W - SAFE.right}px ${H - SAFE.bottom}px ${SAFE.left}px}
+.body>div{max-width:100%}
+.body .fit{white-space:nowrap}` : ''}
 .t{font-size:64px;font-weight:800;color:${B.tag};letter-spacing:.04em}
 .w{font-size:112px;font-weight:900;letter-spacing:.20em;text-indent:.20em;color:#fff}
 .r{width:150px;height:8px;background:linear-gradient(90deg,${B.r1},${B.r2})}
@@ -473,17 +482,17 @@ body{background:${bgVideo ? 'transparent' : '#05070f'};color:#eef3ff;
 ${hasPhoto ? `<div class="p">${T.line && !DEMO && !CARD ? `<div class="say"><i></i>“${T.line}”</div>` : ''}</div>` : ''}
 <div class="body">
 ${CARD && T.cardLines ? T.cardLines.map((l, k) => `<div class="${['k1', 'u', 'k3', 'k4'][k] ?? 'k3'}">${l}</div>`).join('\n') : ''}
-${CARD && T.cardLines ? '' : `<div class="t">${T.tagline}</div>
-<div class="w">${B.word}</div><div class="r"></div>
+${CARD && T.cardLines ? '' : `<div class="t fit">${T.tagline}</div>
+<div class="w fit">${B.word}</div><div class="r"></div>
 ${CARD ? '' : `<div class="d">${T.desc}</div>`}
-<div class="u">${B.site}</div>
+<div class="u fit">${B.site}</div>
 <!-- cta 는 주소에 이어 읽히는 꼬리다("aisviagent.com 에서 다운로드").
      무료 안내를 그 사이에 끼웠더니 "에서 다운로드" 만 떨어져 나와 붕 떴다(2026-09-18 눈검증). -->
 ${T.cta ? `<div class="c">${T.cta}</div>` : ''}
-${T.freeCta ? `<div class="f">${T.freeCta}</div>` : ''}
+${T.freeCta ? `<div class="f fit">${T.freeCta}</div>` : ''}
 ${CARD ? '' : `<div class="c2">${T.note}</div>`}
-${T.subCta ? `<div class="s">${T.subCta}</div>` : ''}`}
-</div>`);
+${T.subCta ? `<div class="s fit">${T.subCta}</div>` : ''}`}
+</div>${CARD ? FIT_JS : ''}`);
 // 영상이면 알파를 살려 찍는다 — 띠 자리가 뚫려야 아래 영상이 보인다.
 await page.screenshot({ path: `${WORK}/bg.png`, omitBackground: !!bgVideo });
 // 앞단계 글자판. 영상 자리(VID_Y ~ VID_Y+VID_H)만 비워 둔다 — 그 아래로 영상이 보인다.

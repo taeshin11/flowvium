@@ -103,7 +103,7 @@ const g = M.SHORTS;
 
   // 사용자 입력이 그대로 HTML 로 들어가면 화면이 깨진다
   const evil = M.shortsOverlayHtml({ hook: '<script>x</script>', caption: 'a & b' });
-  !/<script>/.test(evil) && /&amp;/.test(evil)
+  !/<script>x/.test(evil) && /&lt;script/.test(evil) && /&amp;/.test(evil)
     ? ok('HTML 이스케이프') : bad('이스케이프가 안 된다 — 오버레이가 깨진다');
 }
 
@@ -114,7 +114,7 @@ const g = M.SHORTS;
     ? ok(`시리즈 이름 상수 "${M.SERIES_LABEL}"`) : bad(`SERIES_LABEL 없음/길이 이상: ${M.SERIES_LABEL}`);
   const html = M.shortsOverlayHtml({ hook: '두바이 하늘이 갈라졌다', caption: 'x', series: M.SERIES_LABEL });
   const top = html.slice(html.indexOf('<div class="top">'), html.indexOf('<div class="bot">'));
-  (top.includes(`class="series"`) && top.indexOf('class="series"') < top.indexOf('class="h1"') && top.includes(M.SERIES_LABEL))
+  (top.includes(`class="series"`) && top.indexOf('class="series"') < top.indexOf('class="h1') && top.includes(M.SERIES_LABEL))
     ? ok('시리즈 표지는 위 띠 안, 훅 위') : bad('시리즈 표지가 위 띠 안 훅 위에 없다');
   !/class="series"/.test(M.shortsOverlayHtml({ hook: 'a b', caption: 'x' }).replace(/\.series\{[^}]*\}/, ''))
     ? ok('series 를 안 주면 표지 없음') : bad('series 없이도 표지가 찍힌다');
