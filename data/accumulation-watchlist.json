@@ -1,30 +1,12 @@
 {
-  "generatedAt": "2026-12-10T07:20:26.235Z",
+  "generatedAt": "2026-12-10T22:20:24.016Z",
   "universe": "KOSDAQ",
   "scanned": 224,
-  "count": 4,
-  "strongCount": 2,
-  "watchCount": 2,
+  "count": 5,
+  "strongCount": 1,
+  "watchCount": 4,
   "officialFewAccount": 0,
   "watchlist": [
-    {
-      "ticker": "025900.KQ",
-      "name": "동화기업",
-      "tier": "strong",
-      "score": 46,
-      "coFire": 2,
-      "lead": [
-        "거래량 추세 4.0× 상승(지속 매집)",
-        "거래량 5.3× 급증(가격 평탄)",
-        "아래꼬리 매집 4개(저가 매수받침)",
-        "세력 매집(기관·외인 순매수)"
-      ],
-      "runup20dPct": -13.4,
-      "runup5dPct": -10.3,
-      "medDollarVolUsd": 263048,
-      "smartAccum": true,
-      "official": null
-    },
     {
       "ticker": "352480.KQ",
       "name": "씨앤씨인터내셔널",
@@ -32,8 +14,8 @@
       "score": 42,
       "coFire": 3,
       "lead": [
-        "거래량 추세 3.2× 상승(지속 매집)",
-        "거래량 6.0× 급증(가격 평탄)",
+        "거래량 추세 2.9× 상승(지속 매집)",
+        "거래량 5.4× 급증(가격 평탄)",
         "종가 일중 상단 60%",
         "아래꼬리 매집 5개(저가 매수받침)"
       ],
@@ -41,6 +23,24 @@
       "runup5dPct": -17.1,
       "medDollarVolUsd": 210286,
       "smartAccum": false,
+      "official": null
+    },
+    {
+      "ticker": "031330.KQ",
+      "name": "에스에이엠티",
+      "tier": "watch",
+      "score": 41,
+      "coFire": 2,
+      "lead": [
+        "거래량 추세 2.7× 상승(지속 매집)",
+        "거래량 2.9× 급증(가격 평탄)",
+        "아래꼬리 매집 3개(저가 매수받침)",
+        "세력 매집(기관·외인 순매수)"
+      ],
+      "runup20dPct": 3.1,
+      "runup5dPct": -1.1,
+      "medDollarVolUsd": 3176363,
+      "smartAccum": true,
       "official": null
     },
     {
@@ -62,20 +62,36 @@
       "official": null
     },
     {
-      "ticker": "089600.KQ",
-      "name": "KT나스미디어",
+      "ticker": "950160.KQ",
+      "name": "코오롱티슈진",
       "tier": "watch",
       "score": 38,
       "coFire": 2,
       "lead": [
-        "변동성 수축(coiling) — 돌파 압축",
-        "종가 일중 상단 80%(강한 매수 흡수)",
-        "아래꼬리 매집 8개(저가 매수받침)",
+        "거래량 추세 8.9× 상승(지속 매집)",
+        "거래량 13.9× 급증(가격 평탄)",
         "세력 매집(기관·외인 순매수)"
       ],
-      "runup20dPct": 7.5,
-      "runup5dPct": 4.1,
-      "medDollarVolUsd": 123362,
+      "runup20dPct": 5.7,
+      "runup5dPct": -14.4,
+      "medDollarVolUsd": 4925821,
+      "smartAccum": true,
+      "official": null
+    },
+    {
+      "ticker": "027830.KQ",
+      "name": "대성창투",
+      "tier": "watch",
+      "score": 35,
+      "coFire": 2,
+      "lead": [
+        "거래량 추세 3.4× 상승(지속 매집)",
+        "흡수 매집봉 2개(대량거래·변동폭 억제)",
+        "세력 매집(기관·외인 순매수)"
+      ],
+      "runup20dPct": -1.6,
+      "runup5dPct": -1.3,
+      "medDollarVolUsd": 35956,
       "smartAccum": true,
       "official": null
     }
