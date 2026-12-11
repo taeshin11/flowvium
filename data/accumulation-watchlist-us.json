@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-12-10T23:03:16.578Z",
+  "generatedAt": "2026-12-11T13:00:24.519Z",
   "universe": "US",
   "scanned": 298,
-  "count": 14,
+  "count": 12,
   "strongCount": 0,
-  "watchCount": 14,
+  "watchCount": 12,
   "officialFewAccount": 0,
   "watchlist": [
     {
@@ -54,23 +54,6 @@
       "runup20dPct": 2.1,
       "runup5dPct": 3,
       "medDollarVolUsd": 19370016,
-      "smartAccum": false,
-      "official": null
-    },
-    {
-      "ticker": "HSHP",
-      "name": "Himalaya Shipping Ltd.",
-      "tier": "watch",
-      "score": 28,
-      "coFire": 2,
-      "lead": [
-        "변동성 수축(coiling) — 돌파 압축",
-        "종가 일중 상단 70%(강한 매수 흡수)",
-        "아래꼬리 매집 6개(저가 매수받침)"
-      ],
-      "runup20dPct": 0.5,
-      "runup5dPct": 1.5,
-      "medDollarVolUsd": 7134761,
       "smartAccum": false,
       "official": null
     },
@@ -139,23 +122,6 @@
       "runup20dPct": 3.4,
       "runup5dPct": -1,
       "medDollarVolUsd": 9709840,
-      "smartAccum": false,
-      "official": null
-    },
-    {
-      "ticker": "ASC",
-      "name": "Ardmore Shipping Corporation",
-      "tier": "watch",
-      "score": 24,
-      "coFire": 2,
-      "lead": [
-        "변동성 수축(coiling) — 돌파 압축",
-        "종가 일중 상단 60%",
-        "아래꼬리 매집 4개(저가 매수받침)"
-      ],
-      "runup20dPct": 5.1,
-      "runup5dPct": 7.2,
-      "medDollarVolUsd": 12863136,
       "smartAccum": false,
       "official": null
     },
