@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-12-11T07:20:27.970Z",
+  "generatedAt": "2026-12-11T22:20:26.130Z",
   "universe": "KOSDAQ",
   "scanned": 224,
-  "count": 6,
+  "count": 3,
   "strongCount": 1,
-  "watchCount": 5,
+  "watchCount": 2,
   "officialFewAccount": 0,
   "watchlist": [
     {
@@ -26,24 +26,6 @@
       "official": null
     },
     {
-      "ticker": "031330.KQ",
-      "name": "에스에이엠티",
-      "tier": "watch",
-      "score": 41,
-      "coFire": 2,
-      "lead": [
-        "거래량 추세 2.3× 상승(지속 매집)",
-        "거래량 2.8× 급증(가격 평탄)",
-        "아래꼬리 매집 3개(저가 매수받침)",
-        "세력 매집(기관·외인 순매수)"
-      ],
-      "runup20dPct": -9.6,
-      "runup5dPct": -5.2,
-      "medDollarVolUsd": 3220277,
-      "smartAccum": true,
-      "official": null
-    },
-    {
       "ticker": "095910.KQ",
       "name": "에스에너지",
       "tier": "watch",
@@ -62,53 +44,20 @@
       "official": null
     },
     {
-      "ticker": "950160.KQ",
-      "name": "코오롱티슈진",
+      "ticker": "089600.KQ",
+      "name": "KT나스미디어",
       "tier": "watch",
       "score": 38,
       "coFire": 2,
       "lead": [
-        "거래량 추세 10.0× 상승(지속 매집)",
-        "거래량 14.7× 급증(가격 평탄)",
+        "변동성 수축(coiling) — 돌파 압축",
+        "종가 일중 상단 80%(강한 매수 흡수)",
+        "아래꼬리 매집 8개(저가 매수받침)",
         "세력 매집(기관·외인 순매수)"
       ],
-      "runup20dPct": -6.7,
-      "runup5dPct": -10.6,
-      "medDollarVolUsd": 4925821,
-      "smartAccum": true,
-      "official": null
-    },
-    {
-      "ticker": "065350.KQ",
-      "name": "신성델타테크",
-      "tier": "watch",
-      "score": 38,
-      "coFire": 2,
-      "lead": [
-        "거래량 추세 6.9× 상승(지속 매집)",
-        "거래량 6.0× 급증(가격 평탄)",
-        "세력 매집(기관·외인 순매수)"
-      ],
-      "runup20dPct": 8.8,
-      "runup5dPct": -20.2,
-      "medDollarVolUsd": 1766014,
-      "smartAccum": true,
-      "official": null
-    },
-    {
-      "ticker": "083450.KQ",
-      "name": "GST",
-      "tier": "watch",
-      "score": 38,
-      "coFire": 2,
-      "lead": [
-        "거래량 추세 2.8× 상승(지속 매집)",
-        "거래량 4.2× 급증(가격 평탄)",
-        "세력 매집(기관·외인 순매수)"
-      ],
-      "runup20dPct": 5.2,
-      "runup5dPct": -4.8,
-      "medDollarVolUsd": 4830758,
+      "runup20dPct": 6.3,
+      "runup5dPct": 2.1,
+      "medDollarVolUsd": 123362,
       "smartAccum": true,
       "official": null
     }
