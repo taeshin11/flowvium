@@ -721,11 +721,11 @@
     "fy": "2026"
   },
   "COO": {
-    "revUsd": 4092400000,
-    "revYoYPct": 5.1,
-    "opMarginPct": 16.7,
-    "roePct": 4.6,
-    "fy": "2025"
+    "revUsd": 4246300000,
+    "revYoYPct": 3.8,
+    "opMarginPct": 13.8,
+    "roePct": 7.2,
+    "fy": "2026"
   },
   "WST": {
     "revUsd": 3074100000,
@@ -2618,11 +2618,11 @@
     "fy": "2025"
   },
   "CIEN": {
-    "revUsd": 4769507000,
-    "revYoYPct": 18.8,
-    "opMarginPct": 4.1,
-    "roePct": 4.5,
-    "fy": "2025"
+    "revUsd": 6466491000,
+    "revYoYPct": 35.6,
+    "opMarginPct": 14.9,
+    "roePct": 27,
+    "fy": "2026"
   },
   "CINF": {
     "revUsd": 12631000000,
