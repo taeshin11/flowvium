@@ -1,8 +1,8 @@
 {
   "version": 2,
   "source": "initial-seed-with-guru-tech-fund",
-  "tunedAt": "2026-12-05T19:05:00.152Z",
-  "sampleSize": 2307,
+  "tunedAt": "2026-12-12T19:05:00.163Z",
+  "sampleSize": 2351,
   "note": "tune-sell-rules.mjs 가 매주 sell_outcomes 평가 후 임계값 자동 조정. 가격 + 기술 + 기본 + 구루 framework 통합. | 2026-06-06: micro_insider_selling 추가(매수·매도 대칭). | 2026-06-19: selflearn/guru 매도 갭 보강 3룰 추가(banListSell·marksEuphoria·druckTrendBreak).",
   "rules": [
     {
@@ -467,8 +467,8 @@
       "goodCall": 41,
       "missedUpside": 9,
       "neutral": 14,
-      "avgDelta": -11,
-      "deltaSum": -707.1000000000003,
+      "avgDelta": -11.1,
+      "deltaSum": -708.4000000000002,
       "precisionPct": 64
     },
     "rotation_profit": {
@@ -497,8 +497,8 @@
       "goodCall": 5,
       "missedUpside": 2,
       "neutral": 3,
-      "avgDelta": -7.1,
-      "deltaSum": -70.60000000000001,
+      "avgDelta": -6.9,
+      "deltaSum": -68.8,
       "precisionPct": 50
     },
     "fund_margin_decline": {
@@ -512,13 +512,13 @@
       "precisionPct": 20
     },
     "macro_high_risk": {
-      "n": 575,
-      "evaluated": 574,
-      "goodCall": 201,
-      "missedUpside": 84,
-      "neutral": 289,
+      "n": 593,
+      "evaluated": 592,
+      "goodCall": 210,
+      "missedUpside": 89,
+      "neutral": 293,
       "avgDelta": -2.8,
-      "deltaSum": -1617.499999999998,
+      "deltaSum": -1669.199999999997,
       "precisionPct": 35
     },
     "tech_volume_dry": {
@@ -564,12 +564,12 @@
     "guru_drucken_trend_break": {
       "n": 136,
       "evaluated": 136,
-      "goodCall": 46,
+      "goodCall": 47,
       "missedUpside": 44,
-      "neutral": 46,
-      "avgDelta": -0.5,
-      "deltaSum": -66.89999999999999,
-      "precisionPct": 34
+      "neutral": 45,
+      "avgDelta": -0.6,
+      "deltaSum": -82.89999999999999,
+      "precisionPct": 35
     },
     "forensic_overextended_200ma": {
       "n": 7,
@@ -582,14 +582,14 @@
       "precisionPct": 86
     },
     "micro_region_bearish": {
-      "n": 109,
-      "evaluated": 109,
-      "goodCall": 46,
-      "missedUpside": 18,
-      "neutral": 45,
-      "avgDelta": -3.4,
-      "deltaSum": -375.4000000000001,
-      "precisionPct": 42
+      "n": 130,
+      "evaluated": 130,
+      "goodCall": 47,
+      "missedUpside": 21,
+      "neutral": 62,
+      "avgDelta": -2.7,
+      "deltaSum": -346.80000000000007,
+      "precisionPct": 36
     },
     "rotation_neutral": {
       "n": 30,
@@ -637,37 +637,37 @@
       {
         "threshold": 0.85,
         "truePos": 69,
-        "falsePos": 397,
+        "falsePos": 398,
         "missed": 29,
-        "total": 495,
-        "precision": 0.148068669527897,
+        "total": 496,
+        "precision": 0.14775160599571735,
         "recall": 0.7040816326530612
       },
       {
         "threshold": 0.88,
         "truePos": 69,
-        "falsePos": 366,
+        "falsePos": 367,
         "missed": 29,
-        "total": 464,
-        "precision": 0.15862068965517243,
+        "total": 465,
+        "precision": 0.15825688073394495,
         "recall": 0.7040816326530612
       },
       {
         "threshold": 0.9,
         "truePos": 69,
-        "falsePos": 334,
+        "falsePos": 335,
         "missed": 29,
-        "total": 432,
-        "precision": 0.17121588089330025,
+        "total": 433,
+        "precision": 0.1707920792079208,
         "recall": 0.7040816326530612
       },
       {
         "threshold": 0.92,
         "truePos": 69,
-        "falsePos": 242,
+        "falsePos": 243,
         "missed": 29,
-        "total": 340,
-        "precision": 0.22186495176848875,
+        "total": 341,
+        "precision": 0.22115384615384615,
         "recall": 0.7040816326530612
       },
       {
@@ -685,33 +685,33 @@
         "threshold": 1.02,
         "truePos": 210,
         "falsePos": 0,
-        "missed": 242,
+        "missed": 243,
         "precision": 1,
-        "recall": 0.4646017699115044
+        "recall": 0.46357615894039733
       },
       {
         "threshold": 1.05,
         "truePos": 210,
         "falsePos": 18,
-        "missed": 242,
+        "missed": 243,
         "precision": 0.9210526315789473,
-        "recall": 0.4646017699115044
+        "recall": 0.46357615894039733
       },
       {
         "threshold": 1.08,
         "truePos": 210,
         "falsePos": 88,
-        "missed": 242,
+        "missed": 243,
         "precision": 0.7046979865771812,
-        "recall": 0.4646017699115044
+        "recall": 0.46357615894039733
       },
       {
         "threshold": 1.1,
         "truePos": 210,
         "falsePos": 92,
-        "missed": 242,
+        "missed": 243,
         "precision": 0.695364238410596,
-        "recall": 0.4646017699115044
+        "recall": 0.46357615894039733
       }
     ],
     "best": {
@@ -738,7 +738,7 @@
         "id": "tech_dead_cross",
         "fired": 16,
         "evaluated": 15,
-        "edge": 0.2,
+        "edge": 0.19,
         "current": 9,
         "applied": 9,
         "proposed": 9,
@@ -788,7 +788,7 @@
         "id": "price_target_near",
         "fired": 140,
         "evaluated": 134,
-        "edge": 0.49,
+        "edge": 0.5,
         "current": 7,
         "applied": 7,
         "proposed": 7,
@@ -856,8 +856,8 @@
       },
       {
         "id": "macro_high_risk",
-        "fired": 575,
-        "evaluated": 574,
+        "fired": 593,
+        "evaluated": 592,
         "edge": 0.05,
         "current": 8,
         "applied": 8,
@@ -896,9 +896,9 @@
       },
       {
         "id": "micro_region_bearish",
-        "fired": 109,
-        "evaluated": 109,
-        "edge": 0.14,
+        "fired": 130,
+        "evaluated": 130,
+        "edge": 0.05,
         "current": 10,
         "applied": 10,
         "proposed": 10,
@@ -988,7 +988,7 @@
         "id": "guru_drucken_trend_break",
         "fired": 136,
         "evaluated": 136,
-        "edge": -0.1,
+        "edge": -0.09,
         "current": 3,
         "applied": 3,
         "proposed": 3,
