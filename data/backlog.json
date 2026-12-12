@@ -6,9 +6,9 @@
     "tag": "deferred"
   },
   "NVDA": {
-    "rpoUsd": 3200000000,
-    "rpoYoYPct": 68.4,
-    "end": "2026-07-26",
+    "rpoUsd": 3900000000,
+    "rpoYoYPct": 56,
+    "end": "2026-10-25",
     "tag": "RPO"
   },
   "GOOGL": {
@@ -828,9 +828,9 @@
     "tag": "RPO"
   },
   "DELL": {
-    "rpoUsd": 132000000000,
-    "rpoYoYPct": 200,
-    "end": "2026-07-31",
+    "rpoUsd": 174000000000,
+    "rpoYoYPct": 241.2,
+    "end": "2026-10-30",
     "tag": "RPO"
   },
   "CTSH": {
@@ -1194,10 +1194,10 @@
     "tag": "RPO"
   },
   "AMAT": {
-    "rpoUsd": 3271000000,
-    "rpoYoYPct": 32.4,
-    "end": "2026-07-26",
-    "tag": "deferred"
+    "rpoUsd": 1200000000,
+    "rpoYoYPct": null,
+    "end": "2026-10-25",
+    "tag": "RPO"
   },
   "LRCX": {
     "rpoUsd": 2661231000,
@@ -1380,9 +1380,9 @@
     "tag": "RPO"
   },
   "CIEN": {
-    "rpoUsd": 2500000000,
-    "rpoYoYPct": 25,
-    "end": "2026-08-01",
+    "rpoUsd": 4100000000,
+    "rpoYoYPct": 95.2,
+    "end": "2026-10-31",
     "tag": "RPO"
   },
   "FIX": {
@@ -2250,9 +2250,9 @@
     "tag": "RPO"
   },
   "PATH": {
-    "rpoUsd": 1377600000,
-    "rpoYoYPct": 14,
-    "end": "2026-07-31",
+    "rpoUsd": 1418600000,
+    "rpoYoYPct": 12.2,
+    "end": "2026-10-31",
     "tag": "RPO"
   },
   "ESTC": {
