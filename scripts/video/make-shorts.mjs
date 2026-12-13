@@ -857,7 +857,7 @@ if (quote) log(`[인용] "${quote.text.slice(0, 40)}…" — ${quote.speaker ?? 
 // ── 2. 대본 — 짧고 훅이 강해야 한다 ─────────────────────────────────────────────
 const { resolveLlm } = await import('../lib/llm-config.mjs');
 const { agyText, agyLastWhy } = await import('../lib/agy.mjs');
-const { agyTextChain } = await import('../lib/agy-chain.mjs');
+const { agyTextChain, claudeLastWhy } = await import('../lib/agy-chain.mjs');
 const llm = { url: process.env.VIDEO_LLM_URL ?? resolveLlm('web').url, model: process.env.VIDEO_LLM_MODEL ?? 'mlx-community/Qwen3.5-4B-4bit' };
 // 한국어는 초당 약 6.7자로 읽힌다(Piper 실측: 47자 / 7.0초).
 const CPS = 6.7;
@@ -1021,11 +1021,17 @@ ${issue.__followup ? `${FOLLOWUP_LINE}
 //   공개됐다(g8fnIYbmeaw, 비공개로 내림). 사장님 9/19 "4B는 끄자". 사람이 SHORTS_ALLOW_LOCAL_SCRIPT=1 로 켤 때만 내려간다.
 class NoScriptModel extends Error {}
 async function rawScript(activePrompt) {
+  // 2026-12-13 사장님 12/11 "항상 클로드가 fallback으로 대기해": agy 가 다 막히면 Claude(sonnet)가 대본을 쓴다(lib/agy-chain).
+  //   12/11~13 할당량 소진으로 뉴스 대본 16회가 전부 실패했다. 사실 검사·눈검증 관문은 그대로 거친다.
+  let claudeWhy = null;
   const viaAgy = agyTextChain(activePrompt, { timeoutMs: 180_000,
-    onFallback: (m, why) => log(`  ↩ agy ${m} 실패(${why}) → 다음 모델`) });
+    onFallback: (m, why) => log(`  ↩ agy ${m} 실패(${why}) → 다음 모델`),
+    onClaude: (why) => { claudeWhy = why; log(`  ↩ agy 못 씀(${why}) → Claude sonnet 이 대본을 쓴다`); } });
   if (typeof viaAgy === 'string' && viaAgy.trim()) return viaAgy;
-  if (process.env.SHORTS_ALLOW_LOCAL_SCRIPT !== '1') throw new NoScriptModel(`agy 사슬 전부 실패(${agyLastWhy() ?? '응답 없음'}) — 로컬 4B 로 대본을 쓰지 않는다`);
-  log(`  ↩ agy 실패 → 로컬 ${llm.model} 로 (${agyLastWhy() ?? '응답 없음'})`);
+  const whyAll = claudeWhy ? `${claudeWhy} · Claude ${claudeLastWhy() ?? '응답 없음'}` : (agyLastWhy() ?? '응답 없음');
+  const who = claudeWhy ? 'agy·Claude 모두' : 'agy 사슬 전부';
+  if (process.env.SHORTS_ALLOW_LOCAL_SCRIPT !== '1') throw new NoScriptModel(`${who} 실패(${whyAll}) — 로컬 4B 로 대본을 쓰지 않는다`);
+  log(`  ↩ ${who} 실패 → 로컬 ${llm.model} 로 (${whyAll})`);
   const r = await fetch(`${llm.url}/chat/completions`, {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({

@@ -53,9 +53,83 @@ const bad = (m) => { console.log(`  FAIL  ${m}`); fail++; };
 //     못 하면 못 했다고 하고 다음 회차에 다시 한다. 틀린 번역을 사전에 박는 것이 더 나쁘다.
 {
   const seen = [];
-  const out = agyTextChain('x', { impl: (p, o) => { seen.push(o.model); return null; } });
+  const out = agyTextChain('x', { impl: (p, o) => { seen.push(o.model); return null; }, claudeImpl: () => null });
   out === null && seen.length === AGY_TEXT_CHAIN.length
     ? ok(`[5] 전부 실패 → null (${seen.length}단 다 시도)`) : bad(`[5] out=${out} seen=${seen.length}`);
+}
+
+// [6] 2026-12-13 사장님 12/11 "항상 클로드가 fallback으로 대기해" — agy 가 전부 막히면 Claude(sonnet)가 바로 쓴다.
+//     12/11 14:10~12/13 07시 agy 할당량 소진으로 뉴스 쇼츠 대본이 16회 전부 실패, 상시 풀만 나갔다.
+{
+  const calls = []; const notes = [];
+  const out = agyTextChain('대본', { impl: () => null, lastWhy: () => '응답 없음',
+    claudeImpl: (p) => { calls.push(p); return '클로드 대본'; }, onClaude: (why) => notes.push(why) });
+  (out === '클로드 대본' && calls.length === 1 && calls[0] === '대본' && notes.length === 1)
+    ? ok('[6] agy 전부 실패 → Claude 가 쓴다') : bad(`[6] out=${out} calls=${calls.length} notes=${notes.length}`);
+}
+
+// [7] 할당량 소진은 계정 단위라 다음 gemini 모델도 같은 이유로 죽는다 — 더 돌지 않고 바로 Claude 로(1회 ~3초 × 사슬 낭비 없이).
+{
+  const seen = []; const notes = [];
+  const out = agyTextChain('대본', { impl: (p, o) => { seen.push(o.model); return null; },
+    lastWhy: () => '할당량 소진(Resets in 9h18m59s)', claudeImpl: () => '클로드', onClaude: (why) => notes.push(why) });
+  (out === '클로드' && seen.length === 1 && /할당량/.test(notes[0] ?? ''))
+    ? ok('[7] 할당량 소진이면 agy 1회 뒤 바로 Claude') : bad(`[7] out=${out} seen=${seen.length} notes=${JSON.stringify(notes)}`);
+}
+
+// [8] 끄는 손잡이 — AGY_CLAUDE_FALLBACK=0 이면 예전처럼 null(부르는 쪽이 회차를 거른다).
+{
+  process.env.AGY_CLAUDE_FALLBACK = '0';
+  let called = 0;
+  const out = agyTextChain('x', { impl: () => null, lastWhy: () => '응답 없음', claudeImpl: () => { called++; return 'y'; } });
+  delete process.env.AGY_CLAUDE_FALLBACK;
+  (out === null && called === 0) ? ok('[8] AGY_CLAUDE_FALLBACK=0 이면 Claude 안 부름') : bad(`[8] out=${out} called=${called}`);
+}
+
+// [9] 로그에 진짜 이유 — agy 는 실패해도 종료코드 0 에 {"status":"ERROR","error":"…"} 를 낸다. "비어 있음"으로 뭉개면 원인이 가려진다.
+{
+  const { whyFromEnvelope } = await import('./agy.mjs');
+  const q = whyFromEnvelope({ status: 'ERROR', response: '', error: 'Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 9h18m59s.' });
+  const m = whyFromEnvelope({ status: 'ERROR', error: 'invalid model selection (--model "x")\nAvailable models:\n  Gemini 4 Neon (High)' });
+  const e = whyFromEnvelope({ status: 'SUCCESS', structured_output: {} });
+  (/할당량 소진/.test(q) && /9h18m59s/.test(q) && /invalid model selection/.test(m) && !/Available/.test(m) && /비어 있음/.test(e))
+    ? ok(`[9] 이유: ${q} · ${m}`) : bad(`[9] q=${q} m=${m} e=${e}`);
+}
+
+// [10] Claude 실행 결과 읽기 — 이유를 뭉개지 않는다(neon 6점 지적: 빈 result·subtype 실패·ANSI·종료코드·신호)
+{
+  const { parseClaudeRun, CLAUDE_TEXT_ARGS } = await import('./claude-text.mjs');
+  const { whyFromEnvelope } = await import('./agy.mjs');
+  const cases = [
+    [{ status: 0, stdout: '\x1b[0m{"type":"result","subtype":"success","is_error":false,"result":"대본"}' }, (p) => p.text === '대본'],
+    [{ status: 1, stdout: '{"is_error":true,"result":"","errors":["Credit balance is too low"]}' }, (p) => /Credit balance/.test(p.why)],
+    [{ status: 0, stdout: '{"subtype":"error_max_turns","is_error":false,"num_turns":1}' }, (p) => /error_max_turns/.test(p.why)],
+    [{ status: 1, stdout: '{"is_error":false,"result":"partial"}', stderr: '' }, (p) => !p.text && /종료코드 1/.test(p.why)],
+    [{ status: 1, stdout: 'Error: Not logged in', stderr: '' }, (p) => /Not logged in/.test(p.why)],
+    [{ status: null, signal: 'SIGKILL', stdout: '' }, (p) => /SIGKILL/.test(p.why)],
+    [{ status: null, error: { code: 'ENOENT', message: 'spawn x ENOENT' } }, (p) => /ENOENT/.test(p.why)],
+  ];
+  const badc = cases.map(([r, f], i) => (f(parseClaudeRun(r, 1000)) ? null : `${i}:${JSON.stringify(parseClaudeRun(r, 1000))}`)).filter(Boolean);
+  const argsOk = CLAUDE_TEXT_ARGS.includes('--tools') && CLAUDE_TEXT_ARGS[CLAUDE_TEXT_ARGS.indexOf('--tools') + 1] === ''
+    && CLAUDE_TEXT_ARGS.includes('--strict-mcp-config') && CLAUDE_TEXT_ARGS.includes('--no-session-persistence')
+    && CLAUDE_TEXT_ARGS[CLAUDE_TEXT_ARGS.indexOf('--model') + 1] === 'sonnet';
+  const r1 = whyFromEnvelope({ status: 'ERROR', error: 'Individual quota reached. Resets in 1d 2h 30m.' });
+  const r2 = whyFromEnvelope({ status: 'ERROR', error: 'Individual quota reached. Resets in 9h 18m 59s.' });
+  (!badc.length && argsOk && /1d 2h 30m\)/.test(r1) && /9h 18m 59s\)/.test(r2))
+    ? ok(`[10] Claude 결과 ${cases.length}가지·도구 없음·리셋 시각(${r1})`) : bad(`[10] ${badc.join(' | ')} args=${argsOk} r1=${r1} r2=${r2}`);
+}
+
+// [11] neon 8점 지적 — 숫자 아닌 JSON·OSC·객체 errors·풀어 쓴 단위·lastWhy 예외가 좋은 답을 버리지 않는다
+{
+  const { parseClaudeRun } = await import('./claude-text.mjs');
+  const { whyFromEnvelope } = await import('./agy.mjs');
+  const a = parseClaudeRun({ status: 1, stdout: '"Invalid API key"', stderr: '' });
+  const b = parseClaudeRun({ status: 0, stdout: '\x1b]0;claude\x07{"type":"result","subtype":"success","is_error":false,"result":"대본"}' });
+  const c = parseClaudeRun({ status: 1, stdout: '{"is_error":true,"result":"","errors":[{"message":"overloaded"}]}' });
+  const d = whyFromEnvelope({ status: 'ERROR', error: 'Individual quota reached. Resets in 2 hours 30 minutes.' });
+  const e = agyTextChain('p', { impl: () => '대본', lastWhy: () => { throw new Error('x'); }, claudeImpl: () => 'no' });
+  (/Invalid API key/.test(a.why) && b.text === '대본' && /overloaded/.test(c.why) && /2 hours 30 minutes\)/.test(d) && e === '대본')
+    ? ok('[11] 이상한 출력 다섯 가지') : bad(`[11] a=${a.why} b=${JSON.stringify(b)} c=${c.why} d=${d} e=${e}`);
 }
 
 console.log(fail ? `\n  ❌ ${fail}건 실패` : '\n  ✅ 전부 통과');

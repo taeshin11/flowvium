@@ -67,6 +67,8 @@ async function translate(text, locale) {
     let used = AGY_TEXT_CHAIN[0];
     const out = agyTextChain(prompt, {
       timeoutMs: Number(process.env.SEED_TIMEOUT_MS) || 300_000,
+      // 2026-12-13: Claude 대신 쓰기는 끈다 — 하루 수백 건이라 Claude 토큰이 크고, 못 넣은 건은 다음 회차에 다시 한다.
+      claudeImpl: null,
       onFallback: (m, why) => {
         const next = AGY_TEXT_CHAIN[AGY_TEXT_CHAIN.indexOf(m) + 1];
         console.log(`  ↩ ${m} 실패(${why}) → ${next}`);

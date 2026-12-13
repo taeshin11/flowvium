@@ -13,6 +13,7 @@
  *   틀린 번역이 사전에 박히는 것이 한 회차 거르는 것보다 나쁘다.
  */
 import { agyText, agyLastWhy } from './agy.mjs';
+import { claudeText, claudeLastWhy } from './claude-text.mjs';
 import { AGY_MODEL_CHAIN } from './agy-report.mjs';
 
 /** 보고서 사슬과 **같은 목록**을 쓴다(2026-09-25). 따로 적어 두면 한쪽만 바뀐다 — 실제로 두 곳에 같은 목록이 있었다. */
@@ -21,22 +22,35 @@ export const AGY_TEXT_CHAIN = process.env.AGY_TEXT_CHAIN
   : AGY_MODEL_CHAIN;
 
 /**
+ * 2026-12-13 사장님 12/11 "항상 클로드가 fallback으로 대기해": agy 사슬이 다 못 하면 Claude(sonnet)가 바로 쓴다.
+ *   할당량 소진은 계정 단위라 다음 gemini 모델도 같은 이유로 죽는다 — 그 이유가 보이면 사슬을 더 돌지 않는다.
+ *   AGY_CLAUDE_FALLBACK=0 이면 예전처럼 null. (agy-chain.test [6]~[9])
  * @param {string} prompt
- * @param {{timeoutMs?:number, impl?:Function, onFallback?:(m:string,why:string)=>void}} opt
+ * @param {{timeoutMs?:number, impl?:Function, lastWhy?:()=>string|null, claudeImpl?:Function|null,
+ *   onFallback?:(m:string,why:string)=>void, onClaude?:(why:string)=>void}} opt
  * @returns {string|null} 다듬은 본문, 전부 실패하면 null
  */
 export function agyTextChain(prompt, opt = {}) {
   const impl = opt.impl ?? agyText;
+  const whyOf = opt.lastWhy ?? (opt.impl ? () => '응답 없음' : agyLastWhy);
+  let why = null;
   for (let i = 0; i < AGY_TEXT_CHAIN.length; i++) {
     const model = AGY_TEXT_CHAIN[i];
-    let out = null;
+    let out = null; why = null;
     try { out = impl(prompt, { model, timeoutMs: opt.timeoutMs }); }
-    catch (e) { out = null; opt.onFallback?.(model, `예외 ${String(e?.message ?? e).slice(0, 60)}`); }
+    catch (e) { out = null; why = `예외 ${String(e?.message ?? e).slice(0, 60)}`; }
     // 공백만 온 것을 성공으로 세면 빈 번역이 사전에 박힌다.
     if (typeof out === 'string' && out.trim()) return out.trim();
-    if (i < AGY_TEXT_CHAIN.length - 1) {
-      opt.onFallback?.(model, (opt.impl ? '응답 없음' : agyLastWhy()) ?? '응답 없음');
-    }
+    if (!why?.startsWith('예외')) { try { why = whyOf() ?? '응답 없음'; } catch { why = '응답 없음'; } }
+    if (/할당량 소진/.test(why)) break;
+    if (i < AGY_TEXT_CHAIN.length - 1) opt.onFallback?.(model, why);
   }
-  return null;
+  if (process.env.AGY_CLAUDE_FALLBACK === '0') return null;
+  const claude = opt.claudeImpl === undefined ? claudeText : opt.claudeImpl;
+  if (!claude) return null;
+  opt.onClaude?.(why ?? '응답 없음');
+  let out = null;
+  try { out = claude(prompt, { timeoutMs: opt.timeoutMs }); } catch { out = null; }
+  return typeof out === 'string' && out.trim() ? out.trim() : null;
 }
+export { claudeLastWhy };

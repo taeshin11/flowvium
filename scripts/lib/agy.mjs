@@ -65,6 +65,23 @@ let _why = null;
 /** 마지막 agyText 가 왜 못 돌려줬는지. 폴백한 사유를 로그에 남기려고 둔다. */
 export function agyLastWhy() { return _why; }
 
+/**
+ * agy 가 답을 못 낸 진짜 이유. (2026-12-13)
+ * agy 는 실패해도 **종료코드 0** 에 {"status":"ERROR","error":"…"} 를 stdout 으로 낸다.
+ * 12/11~13 할당량 소진("Individual quota reached … Resets in 9h18m59s")이 이틀 동안
+ * "structured_output.text 비어 있음" 으로만 남아 원인이 가려졌다 — error 를 그대로 옮긴다.
+ */
+export function whyFromEnvelope(j) {
+  const err = typeof j?.error === 'string' ? j.error.trim() : '';
+  if (/quota reached|RESOURCE_EXHAUSTED/i.test(err)) {
+    const reset = err.match(/Resets in\s+((?:\d+\s*(?:days?|hours?|minutes?|seconds?|[dhms])(?![a-z])[\s,]*)+)/i)?.[1]?.replace(/[\s,]+$/, '');
+    return `할당량 소진${reset ? `(Resets in ${reset})` : ''}`;
+  }
+  if (err) return `agy 오류: ${err.split('\n')[0].slice(0, 120)}`;
+  if (j?.status && j.status !== 'SUCCESS') return `agy 상태 ${j.status}`;
+  return 'structured_output.text 비어 있음';
+}
+
 export function agyText(prompt, opt = {}) {
   _why = null;
   const bin = agyBin();
@@ -89,7 +106,7 @@ export function agyText(prompt, opt = {}) {
     const j = JSON.parse(r.stdout.replace(/\x1b\[[0-9;?]*[a-zA-Z]/g, '').trim());
     const t = j?.structured_output?.text;
     if (typeof t === 'string' && t.trim()) return t.trim();
-    _why = 'structured_output.text 비어 있음';
+    _why = whyFromEnvelope(j);
     return null;
   } catch (e) { _why = `예외 ${e?.message ?? e}`; return null; } finally { try { rmSync(dir, { recursive: true, force: true }); } catch { /* 비치명 */ } }
 }
