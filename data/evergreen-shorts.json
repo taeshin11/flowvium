@@ -1,5 +1,5 @@
 {
- "_note": "상시 쇼츠(예비 풀) 대본 — 날짜·가격·종목 권유 없음. scripts/video/make-evergreen-short.mjs 가 렌더, lib/evergreen-check 가 검사. 2026-10-28 Mac mini2(사장님 위임): 정규 렌더 실패·뉴스 파이프라인 고장 때만 나간다. 2026-12-05 사장님 예비 목표 120h — 25편 더(사람이 쓰고 agy 감수 7곳 반영).",
+ "_note": "상시 쇼츠(예비 풀) 대본 — 날짜·가격·종목 권유 없음. scripts/video/make-evergreen-short.mjs 가 렌더, lib/evergreen-check 가 검사. 2026-10-28 Mac mini2(사장님 위임): 정규 렌더 실패·뉴스 파이프라인 고장 때만 나간다. 2026-12-05 사장님 예비 목표 120h — 25편 더(사람이 쓰고 agy 감수 7곳 반영). 2026-12-13 대본 바닥(풀 27/38) — 16편 추가(agy neon 초안, Claude 사실 검토 1곳 고침).",
  "style": "flat vector illustration, clean modern editorial style, dark navy background with warm yellow and red accents, simple shapes, no text, no letters, no numbers, no digits, no charts with labels, no logos, no watermark",
  "items": [
   {
@@ -1221,6 +1221,422 @@
      "hook": "기억할 것 두 가지",
      "say": "첫째, 인적분할은 주주가 새 회사 주식을 나눠 받는 다른 방식입니다. 둘째, 자회사 상장 계획이 있는지 공시를 보세요.",
      "image": "a checklist with two ticked boxes beside a document with a stamp"
+    }
+   ]
+  },
+  {
+   "id": "currency-hedged-etf",
+   "title": "환헤지 ETF, 환율 걱정 없을까?",
+   "scenes": [
+    {
+     "hook": "환율 변동을 막아준다고?",
+     "say": "해외 주식을 살 때 환율이 오르내려 수익이 흔들리는 경우가 많습니다.",
+     "image": "a small wooden boat rocking on gentle waves with a stack of gold coins aboard"
+    },
+    {
+     "hook": "환율 영향을 줄이는 장치",
+     "say": "환헤지는 환율 변동 위험을 줄이려 미리 환율을 묶어두는 방식입니다. 주가 움직임에만 집중하려는 상품입니다.",
+     "image": "an umbrella shielding a glass jar of coins from falling raindrops"
+    },
+    {
+     "hook": "공짜가 아닌 방어막",
+     "say": "다만 두 나라 금리 차에 따라 헤지 비용이 들 수 있고, 환율이 오를 때 얻는 환차익도 포기합니다.",
+     "image": "a balance scale with a sturdy shield on one side and a small pouch of coins on the other"
+    },
+    {
+     "hook": "투자 기간과 목적을 본다",
+     "say": "환율 변동을 피하고 싶으면 환헤지, 외화 자산 분산까지 원하면 환노출형을 비교해 고릅니다.",
+     "image": "two wooden signposts pointing along two calm garden paths"
+    }
+   ]
+  },
+  {
+   "id": "leveraged-etf-decay",
+   "title": "레버리지 ETF, 제자리인데 손실?",
+   "scenes": [
+    {
+     "hook": "본전인데 왜 손실일까?",
+     "say": "지수가 오르내리다 원래 자리로 돌아왔는데, 레버리지 상품은 오히려 손실이 날 수 있습니다.",
+     "image": "a seesaw tilting back and forth while a stack of coins beside it shrinks slightly"
+    },
+    {
+     "hook": "하루 수익률의 배수 구조",
+     "say": "레버리지 ETF는 기간 전체가 아니라 하루 수익률의 몇 배를 따라가도록 설계됩니다.",
+     "image": "a mechanical gear turning a larger gear twice as fast on a clean workbench"
+    },
+    {
+     "hook": "흔들릴수록 깎이는 원금",
+     "say": "지수가 내렸다 본전으로 돌아와도, 배수로 움직인 상품은 원금이 덜 회복될 수 있습니다.",
+     "image": "a rolling ice cube melting slightly smaller as it slides back and forth in a shallow bowl"
+    },
+    {
+     "hook": "장기 보유 전 구조 확인",
+     "say": "단기 방향성에 맞춘 상품이므로 변동성이 큰 시장에서 오래 들고 가면 불리할 수 있습니다.",
+     "image": "a bright yellow warning cone placed beside a winding mountain trail"
+    }
+   ]
+  },
+  {
+   "id": "averaging-down-risk",
+   "title": "떨어질 때 더 사는 물타기, 괜찮을까?",
+   "scenes": [
+    {
+     "hook": "평균 단가만 낮추면 될까?",
+     "say": "주가가 내릴 때마다 추가 매수해 평균 매입 가격을 낮추는 행동을 물타기라고 부릅니다.",
+     "image": "a watering can pouring water into a leaking clay pot"
+    },
+    {
+     "hook": "비중만 눈덩이처럼 커진다",
+     "say": "손실률 숫자는 줄어 보이지만, 그 종목에 묶인 돈이 커져 하락 시 피해도 함께 커집니다.",
+     "image": "a small basket overflowing with too many heavy stones on one side of a beam"
+    },
+    {
+     "hook": "기업이 망가지면 회복 불가",
+     "say": "일시적 조정이 아니라 사업 경쟁력이 꺾인 것이라면, 물타기는 손실만 키울 수 있습니다.",
+     "image": "a cracked ship hull taking on water while someone adds more cargo"
+    },
+    {
+     "hook": "이유가 그대로인지 점검",
+     "say": "추가 매수 전에는 처음 산 이유가 유효한지, 전체 자산 비중이 넘지 않는지 먼저 확인합니다.",
+     "image": "a magnifying glass inspecting a clean checklist next to a balanced pie of wooden blocks"
+    }
+   ]
+  },
+  {
+   "id": "stop-loss-basics",
+   "title": "손절 기준, 왜 사기 전에 정할까?",
+   "scenes": [
+    {
+     "hook": "왜 손절은 늘 어려울까?",
+     "say": "손실을 확정 짓고 주식을 파는 손절은, 막상 손실이 나면 감정이 앞서 실행하기 어렵습니다.",
+     "image": "a hand hesitating over a red safety brake lever on a quiet desk"
+    },
+    {
+     "hook": "큰 손실은 복구가 어렵다",
+     "say": "원금이 반 토막 나면, 남은 돈이 두 배로 불어나야 겨우 본전입니다.",
+     "image": "a deep pit with a very tall ladder needed to climb back up to ground level"
+    },
+    {
+     "hook": "가격만이 기준은 아니다",
+     "say": "하락 폭뿐 아니라 기업의 핵심 사업이 꺾였는지도 중요한 손절 기준이 될 수 있습니다.",
+     "image": "a compass and a cracked building block resting side by side on a table"
+    },
+    {
+     "hook": "매수 전에 규칙을 적는다",
+     "say": "냉정할 때 미리 매도 기준을 정해 두면, 큰 손실로부터 계좌를 지키는 안전장치가 됩니다.",
+     "image": "a notebook and pen next to a sturdy padlock protecting a piggy bank"
+    }
+   ]
+  },
+  {
+   "id": "trading-halt",
+   "title": "내 주식이 갑자기 거래정지? 이유와 대처",
+   "scenes": [
+    {
+     "hook": "주문 버튼이 멈췄다면?",
+     "say": "호재 공시를 앞두고 멈추기도 하고, 회사에 문제가 생겨 멈추기도 합니다.",
+     "image": "a traffic light glowing solid red in front of a closed shop shutter"
+    },
+    {
+     "hook": "시장 보호를 위한 멈춤",
+     "say": "거래정지는 투자자 보호를 위해 거래소가 매매를 일시 중단하는 조치입니다. 모든 정지가 악재는 아닙니다.",
+     "image": "a referee whistle resting on a wooden gavel"
+    },
+    {
+     "hook": "좋은 이유와 나쁜 이유",
+     "say": "주식 분할이나 합병 같은 절차 때문일 수도 있고, 회계 문제나 급등락 때문일 수도 있습니다.",
+     "image": "two closed envelopes on a desk, one tied with a green ribbon and one with an orange ribbon"
+    },
+    {
+     "hook": "공시에서 사유부터 확인",
+     "say": "당황해 소문에 흔들리기보다 거래소 공식 공시에서 정지 사유와 재개 일정을 먼저 확인합니다.",
+     "image": "a magnifying glass hovering over an official folded document with a wax seal"
+    }
+   ]
+  },
+  {
+   "id": "delisting-warning",
+   "title": "상장폐지 전 자주 보이는 위험 신호",
+   "scenes": [
+    {
+     "hook": "시장에서 퇴출되는 주식?",
+     "say": "상장폐지는 기업이 주식시장 자격을 잃어 거래소에서 퇴출되는 일입니다. 팔기 매우 어려워집니다.",
+     "image": "a storefront pulling down its metal gate while other shops stay brightly lit"
+    },
+    {
+     "hook": "적자와 자본잠식이 쌓인다",
+     "say": "오랜 적자로 순자산이 자본금보다 적어지는 자본잠식이나 잦은 자금 조달은 대표적 경고입니다.",
+     "image": "a wooden pillar with deep cracks slowly losing support under a small roof"
+    },
+    {
+     "hook": "비적정 감사의견은 적신호",
+     "say": "외부 회계 감사의견이 비적정이거나 보고서 제출이 반복해 늦어지면 위험이 크게 높아집니다.",
+     "image": "a glowing red alarm beacon sitting next to a stack of untied folders"
+    },
+    {
+     "hook": "싼 가격보다 재무 건전성",
+     "say": "주가가 싸 보여도 먼저 적자가 이어지는지, 감사의견이 적정인지 살핍니다.",
+     "image": "a stethoscope resting on a solid brick foundation of a small office building"
+    }
+   ]
+  },
+  {
+   "id": "tracking-error",
+   "title": "같은 지수 ETF인데 수익이 다른 이유",
+   "scenes": [
+    {
+     "hook": "수익률 차이의 정체",
+     "say": "똑같은 주가지수를 따라가는 ETF라도 실제 수익률은 지수와 조금씩 벌어질 수 있습니다.",
+     "image": "two runners jogging along parallel tracks, one slightly behind the other"
+    },
+    {
+     "hook": "지수와의 거리, 추적오차",
+     "say": "ETF 수익률이 지수에서 얼마나 들쭉날쭉 벗어나는지를 추적오차라고 합니다. 작을수록 잘 따라갑니다.",
+     "image": "a wooden ruler measuring a narrow gap between two parallel footsteps on sand"
+    },
+    {
+     "hook": "수수료와 운용 방식이 원인",
+     "say": "운용 보수, 종목 교체 비용, 배당금 재투자 시점 차이 때문에 지수와 완벽히 같아지기 어렵습니다.",
+     "image": "a small sieve sifting golden pebbles with a few tiny grains slipping through"
+    },
+    {
+     "hook": "보수와 추적오차 함께 비교",
+     "say": "인덱스 ETF를 고를 때는 총보수뿐 아니라 추적오차가 꾸준히 낮은지도 함께 확인합니다.",
+     "image": "two neatly aligned compasses side by side pointing in the exact same direction"
+    }
+   ]
+  },
+  {
+   "id": "rebalancing",
+   "title": "비중 맞추기, 리밸런싱이 중요한 이유",
+   "scenes": [
+    {
+     "hook": "방치하면 비중이 무너진다?",
+     "say": "처음에 주식과 채권을 반씩 나눴더라도 시간이 지나면 많이 오른 쪽으로 비중이 쏠립니다.",
+     "image": "a wooden balance scale heavily tilted to one side with a tall stack of coins"
+    },
+    {
+     "hook": "목표 비율로 되돌리는 작업",
+     "say": "리밸런싱은 불어난 자산을 일부 줄이고 줄어든 자산을 채워 원래 비중으로 맞추는 관리법입니다.",
+     "image": "a pair of hands moving a few coins from a tall stack to a shorter stack to make them level"
+    },
+    {
+     "hook": "위험 조절과 기계적 매매",
+     "say": "많이 오른 자산을 덜고 비중이 줄어든 자산을 채워, 감정을 줄이고 변동성을 관리하는 데 도움이 됩니다.",
+     "image": "a calm sailboat adjusting its sails to stay steady in the wind"
+    },
+    {
+     "hook": "너무 자주 말고 주기적으로",
+     "say": "잦은 매매는 수수료와 세금을 키우므로 반기나 연 단위, 또는 비중이 크게 어긋날 때 점검합니다.",
+     "image": "a blank wall calendar with a single gentle bookmark ribbon beside a balanced scale"
+    }
+   ]
+  },
+  {
+   "id": "ipo-subscription",
+   "title": "공모주 청약, 상장 전 주식을 사는 법",
+   "scenes": [
+    {
+     "hook": "상장 전에 미리 산다고?",
+     "say": "증권사 앱에서 신청하고, 상장 전에 정해진 가격으로 주식을 받는 방식입니다.",
+     "image": "a ribbon-cutting ceremony in front of a brand new modern building with a queue of small tokens"
+    },
+    {
+     "hook": "수요예측으로 공모가 결정",
+     "say": "먼저 기관 투자자들이 희망 가격을 적어내는 수요예측을 거쳐 최종 판매가인 공모가가 정해집니다.",
+     "image": "several sealed paper ballots dropping into a wooden box beside a small blank wooden tag"
+    },
+    {
+     "hook": "경쟁률 높으면 배정이 적다",
+     "say": "신청자가 몰리면 원하는 수량을 다 받지 못하고, 상장 뒤 주가가 공모가 아래로 내릴 수도 있습니다.",
+     "image": "a single small pie being sliced into many tiny equal wedges on a plate"
+    },
+    {
+     "hook": "공모가와 기업 가치 확인",
+     "say": "무조건 수익이 나는 상품이 아니므로, 공모가가 적정한지 투자설명서와 기관 경쟁률을 먼저 살핍니다.",
+     "image": "a pair of reading glasses resting on an open booklet beside a small building model"
+    }
+   ]
+  },
+  {
+   "id": "dividend-tax",
+   "title": "배당금이 적게 들어온 이유, 원천징수",
+   "scenes": [
+    {
+     "hook": "발표보다 적은 입금",
+     "say": "배당금을 받아 보면 발표한 금액보다 적게 입금되어 의아한 경험이 생깁니다.",
+     "image": "a small stack of gold coins with a few coins set aside in a separate dish"
+    },
+    {
+     "hook": "세금을 먼저 떼는 원천징수",
+     "say": "배당소득세를 지급 단계에서 미리 떼고 남은 금액을 주는 방식이 원천징수입니다.",
+     "image": "a funnel splitting a stream of coins into a larger jar and a smaller jar"
+    },
+    {
+     "hook": "해외 주식과 종합과세 주의",
+     "say": "해외 주식은 현지 세금이 먼저 빠지고, 이자·배당이 한 해 기준 금액을 넘으면 종합소득세 신고 대상입니다.",
+     "image": "a globe next to two small wooden treasure chests and a neat folder"
+    },
+    {
+     "hook": "세후 수익률로 계산한다",
+     "say": "배당 투자를 계획할 때는 세금을 뺀 실제 수령액과 절세 계좌 활용 여부를 함께 따져 봅니다.",
+     "image": "a neat notebook beside a small coin stack and a protective dome over a piggy bank"
+    }
+   ]
+  },
+  {
+   "id": "stock-dilution",
+   "title": "내 지분이 줄어든다? 주식 희석의 뜻",
+   "scenes": [
+    {
+     "hook": "주식 수는 같은데 지분이?",
+     "say": "내가 가진 주식 수는 그대로인데, 회사에서 차지하는 내 몫이 갑자기 줄어드는 일이 있습니다.",
+     "image": "a whole pizza being cut into more and more slices so each slice gets narrower"
+    },
+    {
+     "hook": "전체 주식 수가 늘어날 때",
+     "say": "회사가 새 주식을 발행해 기존 주주의 지분 비율이 낮아지는 현상을 주식 희석이라고 합니다.",
+     "image": "a glass of dark juice becoming lighter in color as plain water is poured into it"
+    },
+    {
+     "hook": "전환사채와 스톡옵션도 원인",
+     "say": "주식으로 바꿀 수 있는 채권인 전환사채나 임직원 스톡옵션이 행사될 때도 주식 수가 늘어날 수 있습니다.",
+     "image": "folded paper vouchers transforming into a pile of identical round tokens"
+    },
+    {
+     "hook": "잠재 주식 물량을 체크",
+     "say": "앞으로 주식으로 바뀔 잠재 물량이 얼마나 있는지, 모은 돈이 성장에 쓰이는지 함께 살핍니다.",
+     "image": "a magnifying glass examining a small blueprint beside a growing potted sapling"
+    }
+   ]
+  },
+  {
+   "id": "quarterly-report",
+   "title": "초보가 실적 보고서에서 꼭 볼 세 가지",
+   "scenes": [
+    {
+     "hook": "기업 성적표, 어디 볼까?",
+     "say": "상장사는 분기·반기·사업보고서로 실적과 재무 상태를 정기적으로 공개합니다. 다 읽을 필요는 없습니다.",
+     "image": "a thick hardcover binder on a desk with three colorful bookmark tabs sticking out"
+    },
+    {
+     "hook": "매출과 영업이익 흐름 확인",
+     "say": "먼저 물건을 판 매출과 본업에서 남긴 영업이익이 지난해 같은 기간보다 늘었는지 봅니다.",
+     "image": "a small shop awning with a rising row of golden coin stacks beside it"
+    },
+    {
+     "hook": "현금과 빚의 균형을 본다",
+     "say": "장부상 이익뿐 아니라 실제로 들어온 영업현금흐름과 갚아야 할 빚 규모도 함께 점검합니다.",
+     "image": "a balance scale with a bright wallet of bills on one side and a heavy iron weight on the other"
+    },
+    {
+     "hook": "사업 내용과 위험 요인까지",
+     "say": "핵심 재무 지표를 본 뒤 경영진이 적은 사업 현황과 위험 요인 요약만 훑어도 큰 도움이 됩니다.",
+     "image": "a highlighter pen resting beside an open summary page with three green checkmarks"
+    }
+   ]
+  },
+  {
+   "id": "bid-ask-spread",
+   "title": "사자마자 손실? 호가 스프레드의 비밀",
+   "scenes": [
+    {
+     "hook": "사자마자 마이너스인 이유",
+     "say": "사자마자 수익률이 마이너스로 찍히는 건 수수료 외에 호가 간격 때문이기도 합니다.",
+     "image": "two market stalls facing each other with a narrow gap between their counters"
+    },
+    {
+     "hook": "살 가격과 팔 가격의 간격",
+     "say": "가장 비싸게 사려는 가격과 가장 싸게 팔려는 가격의 차이를 호가 스프레드라고 부릅니다.",
+     "image": "two wooden stepping stones separated by a small stream, with a ruler bridging them"
+    },
+    {
+     "hook": "거래가 적으면 간격이 넓다",
+     "say": "거래량이 적은 종목이나 ETF는 이 간격이 넓어, 시장가로 사고팔면 숨은 비용이 커집니다.",
+     "image": "a wide gap between two cliffs with a single tiny bridge connecting them"
+    },
+    {
+     "hook": "호가창 보고 지정가 활용",
+     "say": "주문 전 매수·매도 가격 간격이 촘촘한지 확인하고, 넓을 때는 원하는 가격을 적어 주문합니다.",
+     "image": "a carpenter measuring carefully with a caliper before placing a wooden block"
+    }
+   ]
+  },
+  {
+   "id": "after-hours-trading",
+   "title": "정규장 밖 시간외 거래, 주의할 점",
+   "scenes": [
+    {
+     "hook": "장 닫힌 뒤 급등한 주가?",
+     "say": "실적 발표가 장 마감 뒤에 나오면, 주가가 먼저 움직이는 곳이 이 시간대입니다.",
+     "image": "a quiet city street at dusk with a single small corner shop light glowing warmly"
+    },
+    {
+     "hook": "거래 적어 변동이 크다",
+     "say": "이 시간대는 거래량이 적어 작은 주문만 들어와도 가격이 크게 튀거나 호가가 비기 쉽습니다.",
+     "image": "a tiny pebble creating huge ripples in a very small still pond"
+    },
+    {
+     "hook": "정규장에서 뒤집히기도 한다",
+     "say": "실적 발표 직후 시간외에서 급등락해도, 다음 정규장이 열리면 정반대로 움직이는 일도 있습니다.",
+     "image": "a weather vane spinning from one direction to the opposite as morning sunlight appears"
+    },
+    {
+     "hook": "급한 추격보다 정규장 대기",
+     "say": "시간외 거래는 대부분 지정가로만 주문하고 값이 튀기 쉬워, 초보자는 정규장을 기다리는 편이 안전합니다.",
+     "image": "a glowing sunrise over a calm open marketplace with neatly arranged stalls"
+    }
+   ]
+  },
+  {
+   "id": "disposition-effect",
+   "title": "오른 건 빨리 팔고 잃은 건 버티는 심리",
+   "scenes": [
+    {
+     "hook": "왜 오른 주식부터 팔까?",
+     "say": "조금만 올라도 얼른 팔아버리고, 손실 난 주식은 본전 올 때까지 붙드는 투자자가 많습니다.",
+     "image": "a gardener pruning a blooming flower while leaving a weed untouched in a pot"
+    },
+    {
+     "hook": "손실을 피하려는 처분효과",
+     "say": "이익은 서둘러 확정하고 손실은 인정하기 싫어 미루는 심리를 처분효과라고 부릅니다.",
+     "image": "two jars on a shelf, one tightly sealed with a small ribbon and one cracked open"
+    },
+    {
+     "hook": "결국 부실한 종목만 남는다",
+     "say": "이 습관이 쌓이면 잘 크는 기업은 일찍 떠나보내고, 계좌에는 부진한 종목만 남기 쉽습니다.",
+     "image": "a fruit basket filled only with bruised apples while fresh green apples sit outside"
+    },
+    {
+     "hook": "매수가 대신 미래를 본다",
+     "say": "내가 얼마에 샀는지는 잊고, 지금 현금이 있다면 이 주식을 다시 살지 스스로 물어봅니다.",
+     "image": "a pair of binoculars pointed toward a bright horizon over a clean desk"
+    }
+   ]
+  },
+  {
+   "id": "tax-deferred-account",
+   "title": "절세 계좌의 힘, 세금을 미루는 과세이연",
+   "scenes": [
+    {
+     "hook": "계좌만 바꿔도 달라질까?",
+     "say": "똑같은 상품에 투자해도 어떤 계좌를 쓰느냐에 따라 오래 뒤 남는 돈이 달라질 수 있습니다.",
+     "image": "two identical saplings planted in two different pots, one growing noticeably taller"
+    },
+    {
+     "hook": "세금을 나중으로 미룬다",
+     "say": "연금계좌나 ISA에서는 국내 과세 대상 수익의 세금을 인출하거나 해지할 때로 미루는 과세이연이 적용됩니다.",
+     "image": "a greenhouse dome sheltering a growing stack of golden coins from the wind"
+    },
+    {
+     "hook": "미룬 세금도 함께 불어난다",
+     "say": "당장 빠져나갈 세금을 그대로 재투자할 수 있어, 시간이 길어질수록 복리 효과가 커집니다.",
+     "image": "a snowball rolling down a gentle slope gathering extra snowflakes along the way"
+    },
+    {
+     "hook": "인출 조건과 한도를 확인",
+     "say": "중도 해지 시 불이익이 있을 수 있으니, 의무 가입 기간과 인출 조건을 먼저 확인하고 활용합니다.",
+     "image": "a key and a small hourglass sitting neatly beside a locked wooden treasure box"
     }
    ]
   }
