@@ -1,7 +1,7 @@
 {
- "at": "2026-12-14T07:20:00.162Z",
- "recorded": 164,
- "scored": 162,
+ "at": "2026-12-14T22:20:00.193Z",
+ "recorded": 166,
+ "scored": 164,
  "contaminated": {
   "n": 4,
   "ids": [
@@ -16,15 +16,15 @@
  },
  "coverage": {
   "kr": {
-   "sessions": 42,
-   "recorded": 41,
+   "sessions": 41,
+   "recorded": 40,
    "missing": [
     "2026-11-24"
    ]
   },
   "us": {
-   "sessions": 41,
-   "recorded": 40,
+   "sessions": 42,
+   "recorded": 41,
    "missing": [
     "2026-11-23"
    ]
@@ -32,33 +32,33 @@
  },
  "overall": {
   "us": {
-   "n": 78,
+   "n": 80,
    "report": {
     "calls": 40,
     "hits": 18,
-    "abstain": 38,
+    "abstain": 40,
     "hitRate": 0.45
    },
    "base": {
-    "brier": 0.2550309228327896,
+    "brier": 0.25618067658472243,
     "calibration": [
      {
       "bin": "0.4-0.5",
-      "n": 78,
-      "meanP": 0.4510880297643987,
-      "observed": 0.5256410256410257
+      "n": 80,
+      "meanP": 0.4510947964115931,
+      "observed": 0.5375
      }
     ],
     "skill": 0
    },
    "clim": {
-    "brier": 0.2550309228327896,
+    "brier": 0.25618067658472243,
     "calibration": [
      {
       "bin": "0.4-0.5",
-      "n": 78,
-      "meanP": 0.4510880297643987,
-      "observed": 0.5256410256410257
+      "n": 80,
+      "meanP": 0.4510947964115931,
+      "observed": 0.5375
      }
     ],
     "skill": 0
@@ -938,6 +938,39 @@
        "n": 2,
        "meanP": 0.453352402868077,
        "observed": 0
+      }
+     ],
+     "skill": 0
+    }
+   },
+   "us": {
+    "n": 2,
+    "report": {
+     "calls": 0,
+     "hits": 0,
+     "abstain": 2,
+     "hitRate": null
+    },
+    "base": {
+     "brier": 0.30102107291010294,
+     "calibration": [
+      {
+       "bin": "0.4-0.5",
+       "n": 2,
+       "meanP": 0.4513586956521739,
+       "observed": 1
+      }
+     ],
+     "skill": 0
+    },
+    "clim": {
+     "brier": 0.30102107291010294,
+     "calibration": [
+      {
+       "bin": "0.4-0.5",
+       "n": 2,
+       "meanP": 0.4513586956521739,
+       "observed": 1
       }
      ],
      "skill": 0
