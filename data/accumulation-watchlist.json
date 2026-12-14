@@ -1,12 +1,30 @@
 {
-  "generatedAt": "2026-12-14T07:20:25.223Z",
+  "generatedAt": "2026-12-14T22:20:24.349Z",
   "universe": "KOSDAQ",
   "scanned": 224,
-  "count": 3,
-  "strongCount": 0,
-  "watchCount": 3,
+  "count": 8,
+  "strongCount": 1,
+  "watchCount": 7,
   "officialFewAccount": 0,
   "watchlist": [
+    {
+      "ticker": "352480.KQ",
+      "name": "씨앤씨인터내셔널",
+      "tier": "strong",
+      "score": 46,
+      "coFire": 2,
+      "lead": [
+        "거래량 추세 3.0× 상승(지속 매집)",
+        "거래량 5.9× 급증(가격 평탄)",
+        "아래꼬리 매집 4개(저가 매수받침)",
+        "세력 매집(기관·외인 순매수)"
+      ],
+      "runup20dPct": 1.2,
+      "runup5dPct": -18.7,
+      "medDollarVolUsd": 210286,
+      "smartAccum": true,
+      "official": null
+    },
     {
       "ticker": "095910.KQ",
       "name": "에스에너지",
@@ -21,7 +39,7 @@
       ],
       "runup20dPct": 5.3,
       "runup5dPct": 4.5,
-      "medDollarVolUsd": 43720,
+      "medDollarVolUsd": 42499,
       "smartAccum": true,
       "official": null
     },
@@ -40,6 +58,75 @@
       "runup20dPct": 11.3,
       "runup5dPct": 2.9,
       "medDollarVolUsd": 123362,
+      "smartAccum": true,
+      "official": null
+    },
+    {
+      "ticker": "025900.KQ",
+      "name": "동화기업",
+      "tier": "watch",
+      "score": 38,
+      "coFire": 2,
+      "lead": [
+        "거래량 추세 3.4× 상승(지속 매집)",
+        "거래량 5.2× 급증(가격 평탄)",
+        "세력 매집(기관·외인 순매수)"
+      ],
+      "runup20dPct": -12.5,
+      "runup5dPct": -7.9,
+      "medDollarVolUsd": 263048,
+      "smartAccum": true,
+      "official": null
+    },
+    {
+      "ticker": "950160.KQ",
+      "name": "코오롱티슈진",
+      "tier": "watch",
+      "score": 38,
+      "coFire": 2,
+      "lead": [
+        "거래량 추세 9.9× 상승(지속 매집)",
+        "거래량 14.1× 급증(가격 평탄)",
+        "세력 매집(기관·외인 순매수)"
+      ],
+      "runup20dPct": 0.3,
+      "runup5dPct": -9.6,
+      "medDollarVolUsd": 4925821,
+      "smartAccum": true,
+      "official": null
+    },
+    {
+      "ticker": "033100.KQ",
+      "name": "제룡전기",
+      "tier": "watch",
+      "score": 35,
+      "coFire": 2,
+      "lead": [
+        "거래량 추세 2.1× 상승(지속 매집)",
+        "흡수 매집봉 2개(대량거래·변동폭 억제)",
+        "세력 매집(기관·외인 순매수)"
+      ],
+      "runup20dPct": 6.4,
+      "runup5dPct": 0.9,
+      "medDollarVolUsd": 1895637,
+      "smartAccum": true,
+      "official": null
+    },
+    {
+      "ticker": "031330.KQ",
+      "name": "에스에이엠티",
+      "tier": "watch",
+      "score": 34,
+      "coFire": 2,
+      "lead": [
+        "거래량 추세 1.9× 상승",
+        "거래량 2.7× 급증(가격 평탄)",
+        "아래꼬리 매집 3개(저가 매수받침)",
+        "세력 매집(기관·외인 순매수)"
+      ],
+      "runup20dPct": 6.9,
+      "runup5dPct": 2.3,
+      "medDollarVolUsd": 3220277,
       "smartAccum": true,
       "official": null
     },
