@@ -1,12 +1,99 @@
 {
-  "generatedAt": "2026-12-14T13:00:57.949Z",
+  "generatedAt": "2026-12-14T22:43:12.822Z",
   "universe": "US",
-  "scanned": 298,
-  "count": 11,
-  "strongCount": 0,
-  "watchCount": 11,
+  "scanned": 332,
+  "count": 16,
+  "strongCount": 2,
+  "watchCount": 14,
   "officialFewAccount": 0,
   "watchlist": [
+    {
+      "ticker": "BHFAO",
+      "name": "Brighthouse Financial, Inc. - D",
+      "tier": "strong",
+      "score": 46,
+      "coFire": 3,
+      "lead": [
+        "거래량 추세 2.9× 상승(지속 매집)",
+        "거래량 4.1× 급증(가격 평탄)",
+        "종가 일중 상단 70%(강한 매수 흡수)",
+        "아래꼬리 매집 7개(저가 매수받침)"
+      ],
+      "runup20dPct": -8.4,
+      "runup5dPct": -14.5,
+      "medDollarVolUsd": 642816,
+      "smartAccum": false,
+      "official": null
+    },
+    {
+      "ticker": "BHFAP",
+      "name": "Brighthouse Financial, Inc. - D",
+      "tier": "strong",
+      "score": 46,
+      "coFire": 3,
+      "lead": [
+        "거래량 추세 3.3× 상승(지속 매집)",
+        "거래량 4.7× 급증(가격 평탄)",
+        "종가 일중 상단 70%(강한 매수 흡수)",
+        "아래꼬리 매집 5개(저가 매수받침)"
+      ],
+      "runup20dPct": -7.2,
+      "runup5dPct": -14.1,
+      "medDollarVolUsd": 550020,
+      "smartAccum": false,
+      "official": null
+    },
+    {
+      "ticker": "CBNA",
+      "name": "Chain Bridge Bancorp, Inc.",
+      "tier": "watch",
+      "score": 36,
+      "coFire": 2,
+      "lead": [
+        "거래량 추세 2.3× 상승(지속 매집)",
+        "거래량 4.5× 급증(가격 평탄)",
+        "아래꼬리 매집 4개(저가 매수받침)"
+      ],
+      "runup20dPct": -6.7,
+      "runup5dPct": -5.4,
+      "medDollarVolUsd": 967725,
+      "smartAccum": false,
+      "official": null
+    },
+    {
+      "ticker": "BHFAN",
+      "name": "Brighthouse Financial, Inc. - d",
+      "tier": "watch",
+      "score": 36,
+      "coFire": 2,
+      "lead": [
+        "거래량 추세 4.2× 상승(지속 매집)",
+        "거래량 6.2× 급증(가격 평탄)",
+        "아래꼬리 매집 3개(저가 매수받침)"
+      ],
+      "runup20dPct": -6.7,
+      "runup5dPct": -14.2,
+      "medDollarVolUsd": 746750,
+      "smartAccum": false,
+      "official": null
+    },
+    {
+      "ticker": "ONL",
+      "name": "Orion Properties Inc.",
+      "tier": "watch",
+      "score": 36,
+      "coFire": 2,
+      "lead": [
+        "거래량 추세 3.1× 상승(지속 매집)",
+        "거래량 6.5× 급증(가격 평탄)",
+        "아래꼬리 매집 3개(저가 매수받침)"
+      ],
+      "runup20dPct": -8.4,
+      "runup5dPct": 11.2,
+      "medDollarVolUsd": 808772,
+      "smartAccum": false,
+      "official": null
+    },
     {
       "ticker": "BHR",
       "name": "Braemar Hotels & Resorts Inc.",
@@ -14,30 +101,30 @@
       "score": 31,
       "coFire": 2,
       "lead": [
-        "거래량 추세 2.5× 상승(지속 매집)",
+        "거래량 추세 2.6× 상승(지속 매집)",
         "거래량 3.7× 급증(가격 평탄)",
         "아래꼬리 매집 3개(저가 매수받침)"
       ],
-      "runup20dPct": 3,
-      "runup5dPct": -9.9,
-      "medDollarVolUsd": 985644,
+      "runup20dPct": -7.5,
+      "runup5dPct": -8.6,
+      "medDollarVolUsd": 987448,
       "smartAccum": false,
       "official": null
     },
     {
-      "ticker": "SQNS",
-      "name": "Sequans Communications S.A.",
+      "ticker": "CDXS",
+      "name": "Codexis, Inc.",
       "tier": "watch",
       "score": 31,
       "coFire": 2,
       "lead": [
-        "거래량 추세 2.7× 상승(지속 매집)",
-        "거래량 3.0× 급증(가격 평탄)",
+        "거래량 추세 2.8× 상승(지속 매집)",
+        "거래량 3.9× 급증(가격 평탄)",
         "아래꼬리 매집 3개(저가 매수받침)"
       ],
-      "runup20dPct": -7.8,
-      "runup5dPct": -5.5,
-      "medDollarVolUsd": 127239,
+      "runup20dPct": -8.6,
+      "runup5dPct": -13.1,
+      "medDollarVolUsd": 1190070,
       "smartAccum": false,
       "official": null
     },
@@ -49,62 +136,93 @@
       "coFire": 2,
       "lead": [
         "변동성 수축(coiling) — 돌파 압축",
-        "종가 일중 상단 80%(강한 매수 흡수)",
-        "아래꼬리 매집 4개(저가 매수받침)"
+        "종가 일중 상단 70%(강한 매수 흡수)",
+        "아래꼬리 매집 3개(저가 매수받침)"
       ],
-      "runup20dPct": 6.2,
-      "runup5dPct": 6.6,
+      "runup20dPct": 7.4,
+      "runup5dPct": 8.2,
       "medDollarVolUsd": 19733277,
       "smartAccum": false,
       "official": null
     },
     {
-      "ticker": "HOFT",
-      "name": "Hooker Furnishings Corporation",
+      "ticker": "DHX",
+      "name": "DHI Group, Inc.",
       "tier": "watch",
       "score": 28,
       "coFire": 2,
       "lead": [
-        "거래량 추세 5.3× 상승(지속 매집)",
-        "거래량 8.1× 급증(가격 평탄)"
+        "거래량 추세 2.9× 상승(지속 매집)",
+        "거래량 5.0× 급증(가격 평탄)"
       ],
-      "runup20dPct": -13.6,
-      "runup5dPct": -10.8,
-      "medDollarVolUsd": 509425,
+      "runup20dPct": 0.5,
+      "runup5dPct": 6.2,
+      "medDollarVolUsd": 913363,
       "smartAccum": false,
       "official": null
     },
     {
-      "ticker": "AORT",
-      "name": "Artivion, Inc.",
+      "ticker": "CSHR",
+      "name": "CoinShares PLC",
       "tier": "watch",
-      "score": 24,
+      "score": 28,
       "coFire": 2,
       "lead": [
-        "변동성 수축(coiling) — 돌파 압축",
-        "종가 일중 상단 60%",
-        "아래꼬리 매집 4개(저가 매수받침)"
+        "거래량 추세 4.1× 상승(지속 매집)",
+        "거래량 5.8× 급증(가격 평탄)"
       ],
-      "runup20dPct": 1.3,
-      "runup5dPct": -1.6,
-      "medDollarVolUsd": 11660536,
+      "runup20dPct": -13.5,
+      "runup5dPct": -2.5,
+      "medDollarVolUsd": 1739012,
       "smartAccum": false,
       "official": null
     },
     {
-      "ticker": "PKE",
-      "name": "Park Aerospace Corp.",
+      "ticker": "WIW",
+      "name": "Western Asset Inflation-Linked ",
       "tier": "watch",
-      "score": 24,
+      "score": 27,
       "coFire": 2,
       "lead": [
+        "거래량 추세 1.6× 상승",
         "변동성 수축(coiling) — 돌파 압축",
-        "종가 일중 상단 60%",
-        "아래꼬리 매집 5개(저가 매수받침)"
+        "아래꼬리 매집 3개(저가 매수받침)"
       ],
-      "runup20dPct": 2.2,
-      "runup5dPct": 2.8,
-      "medDollarVolUsd": 5421020,
+      "runup20dPct": -2.3,
+      "runup5dPct": 0.8,
+      "medDollarVolUsd": 2780572,
+      "smartAccum": false,
+      "official": null
+    },
+    {
+      "ticker": "AFB",
+      "name": "AllianceBernstein National Muni",
+      "tier": "watch",
+      "score": 25,
+      "coFire": 2,
+      "lead": [
+        "거래량 추세 2.1× 상승(지속 매집)",
+        "흡수 매집봉 2개(대량거래·변동폭 억제)"
+      ],
+      "runup20dPct": -7.2,
+      "runup5dPct": -1.5,
+      "medDollarVolUsd": 1624158,
+      "smartAccum": false,
+      "official": null
+    },
+    {
+      "ticker": "TRLV",
+      "name": "Trulieve Cannabis Corp. Subordi",
+      "tier": "watch",
+      "score": 23,
+      "coFire": 2,
+      "lead": [
+        "거래량 추세 2.6× 상승(지속 매집)",
+        "거래량 3.2× 급증(가격 평탄)"
+      ],
+      "runup20dPct": -5.6,
+      "runup5dPct": 9.1,
+      "medDollarVolUsd": 16293319,
       "smartAccum": false,
       "official": null
     },
@@ -115,13 +233,13 @@
       "score": 23,
       "coFire": 2,
       "lead": [
-        "거래량 추세 1.6× 상승",
+        "거래량 추세 1.7× 상승",
         "종가 일중 상단 60%",
         "아래꼬리 매집 5개(저가 매수받침)"
       ],
-      "runup20dPct": 3.8,
-      "runup5dPct": -2,
-      "medDollarVolUsd": 8380778,
+      "runup20dPct": 6.9,
+      "runup5dPct": 5.9,
+      "medDollarVolUsd": 8440544,
       "smartAccum": false,
       "official": null
     },
@@ -132,60 +250,28 @@
       "score": 23,
       "coFire": 2,
       "lead": [
-        "거래량 추세 2.9× 상승(지속 매집)",
-        "거래량 3.6× 급증(가격 평탄)"
+        "거래량 추세 3.2× 상승(지속 매집)",
+        "거래량 3.9× 급증(가격 평탄)"
       ],
       "runup20dPct": -11.5,
-      "runup5dPct": -5,
+      "runup5dPct": -4,
       "medDollarVolUsd": 2579816,
       "smartAccum": false,
       "official": null
     },
     {
-      "ticker": "NCV",
+      "ticker": "NCZ",
       "name": "AllianzGI Convertible & Income ",
       "tier": "watch",
-      "score": 19,
+      "score": 18,
       "coFire": 2,
       "lead": [
-        "거래량 추세 1.6× 상승",
-        "변동성 수축(coiling) — 돌파 압축"
+        "거래량 추세 1.7× 상승",
+        "흡수 매집봉 2개(대량거래·변동폭 억제)"
       ],
-      "runup20dPct": -7.4,
-      "runup5dPct": -3.2,
-      "medDollarVolUsd": 1283057,
-      "smartAccum": false,
-      "official": null
-    },
-    {
-      "ticker": "HNST",
-      "name": "The Honest Company, Inc.",
-      "tier": "watch",
-      "score": 16,
-      "coFire": 2,
-      "lead": [
-        "변동성 수축(coiling) — 돌파 압축",
-        "종가 일중 상단 60%"
-      ],
-      "runup20dPct": -4.6,
-      "runup5dPct": -1.5,
-      "medDollarVolUsd": 9929622,
-      "smartAccum": false,
-      "official": null
-    },
-    {
-      "ticker": "CBLL",
-      "name": "CeriBell, Inc.",
-      "tier": "watch",
-      "score": 16,
-      "coFire": 2,
-      "lead": [
-        "변동성 수축(coiling) — 돌파 압축",
-        "종가 일중 상단 60%"
-      ],
-      "runup20dPct": 10.3,
-      "runup5dPct": -1.6,
-      "medDollarVolUsd": 11275446,
+      "runup20dPct": -7.2,
+      "runup5dPct": -1.7,
+      "medDollarVolUsd": 853567,
       "smartAccum": false,
       "official": null
     }
