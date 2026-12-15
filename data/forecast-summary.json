@@ -1,7 +1,7 @@
 {
- "at": "2026-12-15T07:20:00.168Z",
- "recorded": 168,
- "scored": 166,
+ "at": "2026-12-15T22:20:00.194Z",
+ "recorded": 170,
+ "scored": 168,
  "contaminated": {
   "n": 4,
   "ids": [
@@ -16,15 +16,15 @@
  },
  "coverage": {
   "kr": {
-   "sessions": 43,
-   "recorded": 42,
+   "sessions": 42,
+   "recorded": 41,
    "missing": [
     "2026-11-24"
    ]
   },
   "us": {
-   "sessions": 42,
-   "recorded": 41,
+   "sessions": 43,
+   "recorded": 42,
    "missing": [
     "2026-11-23"
    ]
@@ -32,33 +32,33 @@
  },
  "overall": {
   "us": {
-   "n": 80,
+   "n": 82,
    "report": {
     "calls": 40,
     "hits": 18,
-    "abstain": 40,
+    "abstain": 42,
     "hitRate": 0.45
    },
    "base": {
-    "brier": 0.25618067658472243,
+    "brier": 0.25727168537373435,
     "calibration": [
      {
       "bin": "0.4-0.5",
-      "n": 80,
-      "meanP": 0.4510947964115931,
-      "observed": 0.5375
+      "n": 82,
+      "meanP": 0.4511036567232704,
+      "observed": 0.5487804878048781
      }
     ],
     "skill": 0
    },
    "clim": {
-    "brier": 0.25618067658472243,
+    "brier": 0.25727168537373435,
     "calibration": [
      {
       "bin": "0.4-0.5",
-      "n": 80,
-      "meanP": 0.4510947964115931,
-      "observed": 0.5375
+      "n": 82,
+      "meanP": 0.4511036567232704,
+      "observed": 0.5487804878048781
      }
     ],
     "skill": 0
@@ -956,32 +956,32 @@
     }
    },
    "us": {
-    "n": 2,
+    "n": 4,
     "report": {
      "calls": 0,
      "hits": 0,
-     "abstain": 2,
+     "abstain": 4,
      "hitRate": null
     },
     "base": {
-     "brier": 0.30102107291010294,
+     "brier": 0.30096655492215746,
      "calibration": [
       {
        "bin": "0.4-0.5",
-       "n": 2,
-       "meanP": 0.4513586956521739,
+       "n": 4,
+       "meanP": 0.45140838242126896,
        "observed": 1
       }
      ],
      "skill": 0
     },
     "clim": {
-     "brier": 0.30102107291010294,
+     "brier": 0.30096655492215746,
      "calibration": [
       {
        "bin": "0.4-0.5",
-       "n": 2,
-       "meanP": 0.4513586956521739,
+       "n": 4,
+       "meanP": 0.45140838242126896,
        "observed": 1
       }
      ],
