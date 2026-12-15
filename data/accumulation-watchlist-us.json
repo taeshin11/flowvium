@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14T22:43:12.822Z",
+  "generatedAt": "2026-12-15T13:01:01.233Z",
   "universe": "US",
   "scanned": 332,
   "count": 16,
@@ -15,7 +15,7 @@
       "coFire": 3,
       "lead": [
         "거래량 추세 2.9× 상승(지속 매집)",
-        "거래량 4.1× 급증(가격 평탄)",
+        "거래량 4.0× 급증(가격 평탄)",
         "종가 일중 상단 70%(강한 매수 흡수)",
         "아래꼬리 매집 7개(저가 매수받침)"
       ],
@@ -141,7 +141,7 @@
       ],
       "runup20dPct": 7.4,
       "runup5dPct": 8.2,
-      "medDollarVolUsd": 19733277,
+      "medDollarVolUsd": 19758120,
       "smartAccum": false,
       "official": null
     },
