@@ -1,46 +1,28 @@
 {
-  "generatedAt": "2026-12-15T07:20:24.311Z",
+  "generatedAt": "2026-12-15T22:20:23.978Z",
   "universe": "KOSDAQ",
   "scanned": 224,
-  "count": 5,
-  "strongCount": 2,
-  "watchCount": 3,
+  "count": 2,
+  "strongCount": 1,
+  "watchCount": 1,
   "officialFewAccount": 0,
   "watchlist": [
     {
-      "ticker": "352480.KQ",
-      "name": "씨앤씨인터내셔널",
+      "ticker": "199480.KQ",
+      "name": "뱅크웨어글로벌",
       "tier": "strong",
-      "score": 46,
-      "coFire": 2,
+      "score": 37,
+      "coFire": 3,
       "lead": [
-        "거래량 추세 3.1× 상승(지속 매집)",
-        "거래량 6.1× 급증(가격 평탄)",
-        "아래꼬리 매집 4개(저가 매수받침)",
-        "세력 매집(기관·외인 순매수)"
+        "거래량 추세 2.8× 상승(지속 매집)",
+        "거래량 2.5× 급증(가격 평탄)",
+        "종가 일중 상단 60%",
+        "아래꼬리 매집 4개(저가 매수받침)"
       ],
-      "runup20dPct": 2.5,
-      "runup5dPct": -21.2,
-      "medDollarVolUsd": 210286,
-      "smartAccum": true,
-      "official": null
-    },
-    {
-      "ticker": "025900.KQ",
-      "name": "동화기업",
-      "tier": "strong",
-      "score": 46,
-      "coFire": 2,
-      "lead": [
-        "거래량 추세 3.2× 상승(지속 매집)",
-        "거래량 5.2× 급증(가격 평탄)",
-        "아래꼬리 매집 3개(저가 매수받침)",
-        "세력 매집(기관·외인 순매수)"
-      ],
-      "runup20dPct": -6.4,
-      "runup5dPct": -11.6,
-      "medDollarVolUsd": 263048,
-      "smartAccum": true,
+      "runup20dPct": 10.1,
+      "runup5dPct": 6.7,
+      "medDollarVolUsd": 27275,
+      "smartAccum": false,
       "official": null
     },
     {
@@ -58,42 +40,6 @@
       "runup20dPct": 3,
       "runup5dPct": 1.4,
       "medDollarVolUsd": 35956,
-      "smartAccum": true,
-      "official": null
-    },
-    {
-      "ticker": "031330.KQ",
-      "name": "에스에이엠티",
-      "tier": "watch",
-      "score": 34,
-      "coFire": 2,
-      "lead": [
-        "거래량 추세 1.9× 상승",
-        "거래량 2.6× 급증(가격 평탄)",
-        "아래꼬리 매집 3개(저가 매수받침)",
-        "세력 매집(기관·외인 순매수)"
-      ],
-      "runup20dPct": 3.1,
-      "runup5dPct": -10,
-      "medDollarVolUsd": 3337697,
-      "smartAccum": true,
-      "official": null
-    },
-    {
-      "ticker": "140410.KQ",
-      "name": "메지온",
-      "tier": "watch",
-      "score": 33,
-      "coFire": 2,
-      "lead": [
-        "거래량 추세 1.6× 상승",
-        "종가 일중 상단 60%",
-        "아래꼬리 매집 3개(저가 매수받침)",
-        "세력 매집(기관·외인 순매수)"
-      ],
-      "runup20dPct": 2.2,
-      "runup5dPct": 3,
-      "medDollarVolUsd": 4746923,
       "smartAccum": true,
       "official": null
     }
