@@ -337,7 +337,7 @@ if (USE_EXISTING) {
       : [resolve(ROOT, 'scripts/video/make-issue-video.mjs'), '--locale', LOCALE];
     const spawnedAt = Date.now();
     const FOLD_NOTE = resolve(ROOT, 'logs/last-fold.json');
-    try { rmSync(FOLD_NOTE, { force: true }); } catch { /* noop */ }
+    if (isShorts) { try { rmSync(FOLD_NOTE, { force: true }); } catch { /* noop */ } }
     const r = spawnSync(node, args, {
       cwd: ROOT,
       stdio: 'inherit',
@@ -372,7 +372,8 @@ if (USE_EXISTING) {
     if (isShorts && r.status === NOTHING_TO_PUBLISH) {
       try {
         const note = JSON.parse(readFileSync(FOLD_NOTE, 'utf8'));
-        if (note?.keyword) { recordFolded(FOLDED_FILE, note.keyword); log(`"${note.keyword}" 은 대본 규칙으로 접혔다 — ${FOLD_TTL_H}시간 다시 고르지 않는다`); }
+        if (note?.keyword && !tried.includes(note.keyword)) tried.push(note.keyword);
+        if (note?.keyword && recordFolded(FOLDED_FILE, note.keyword)) { log(`"${note.keyword}" 은 대본 규칙으로 접혔다 — ${FOLD_TTL_H}시간 다시 고르지 않는다`); }
       } catch { /* 이번 렌더가 대본 규칙으로 접힌 게 아니다 */ }
     }
     if (a < TRIES) {

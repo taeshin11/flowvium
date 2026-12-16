@@ -29,18 +29,19 @@ export function recentFolded(file, now = Date.now()) {
     .map(([k]) => clean(k)))];
 }
 
-/** 접힌 이슈를 기록한다. KEEP_H 보다 오래된 항목은 지운다. 쓰기는 임시 파일 → rename. */
+/** 접힌 이슈를 기록한다(기록했으면 true). KEEP_H 보다 오래된 항목은 지운다. 쓰기는 임시 파일 → rename. */
 export function recordFolded(file, keyword, now = Date.now()) {
   const k = clean(keyword);
-  if (!k) return;
+  if (!k) return false;
   const j = load(file);
   for (const [key, at] of Object.entries(j)) {
     const age = now - Date.parse(at);
-    if (!(age >= 0 && age <= KEEP_H * 3600_000) || !clean(key)) delete j[key];
+    if (!(age >= 0 && age <= KEEP_H * 3600_000) || clean(key) !== key) delete j[key];
   }
   mkdirSync(dirname(file), { recursive: true });
   j[k] = new Date(now).toISOString();
   const tmp = `${file}.${process.pid}.tmp`;
   writeFileSync(tmp, JSON.stringify(j, null, 1));
   renameSync(tmp, file);
+  return true;
 }
