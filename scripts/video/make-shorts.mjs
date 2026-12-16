@@ -898,7 +898,7 @@ if (!BRIEF) bodies = bodies.filter(Boolean);
 //   저장 요소는 원문에 다시 볼 숫자가 둘 이상일 때만 숫자, 아니면 체크리스트(16:20 SW5ngOooIqc — 숫자 없는 기사에서 세 번 다 실패).
 //   2026-12-16: 본문 700자로 정했더니 숫자가 160자 뒤에만 있는 기사(12/16 gpu·한반도·하락에)에서 모델이 못 본 숫자를 요구해
 //   세 번 다 접혔다 — 프롬프트에 싣는 그 줄(promptSourceLines)과 대표 발언으로 정한다.
-const SAVE_SRC = [...promptSourceLines(texts), String(quote?.text ?? '')].join(' ');
+const SAVE_SRC = [...promptSourceLines(texts), String(quote?.text ?? '')].join('\n');
 const SAVE_MODE = saveModeForPrompt(texts, { quote: quote?.text });
 const SKELETON_RULE = `${skeletonRule(SKELETON, budget, { save: SAVE_MODE })}
 - 아래 hook 규칙의 '답을 다 말하지 말고 궁금하게'보다 위 구성(첫 문장 갈래)이 먼저다.`;
@@ -1085,7 +1085,7 @@ const attempts = [];
 for (let a = 1; a <= 3; a++) {
   try {
     // 2026-12-16: 세 번을 같은 프롬프트로 물어 같은 이유로 세 번 다 접혔다 — 앞 시도가 저장 요소를 빠뜨렸으면 무엇을 넣을지 짚어 준다.
-    scenes = await askLLM(a > 1 && attempts.at(-1)?.broke.includes('noSave') ? saveRetryNote(SAVE_MODE, saveItems(SAVE_SRC, 'numbers')) : '');
+    scenes = await askLLM(attempts.some((x) => x.broke.includes('noSave')) ? saveRetryNote(SAVE_MODE, saveItems(SAVE_SRC, 'numbers')) : '');
     const chars = scenes.reduce((n, x) => n + String(x.say ?? '').length, 0);
     // 2026-09-05: 프롬프트가 "-습니다/-입니다 로 맺는다. 반말·해체 금지" 라고 시키는데
     //   4B 가 어겨 "구조됐다·이루어졌다·밝혔다" 로 나왔다. 앵커가 반말로 읽으면 딴 채널이 된다.
@@ -1181,6 +1181,8 @@ if (attempts.length && !chosen) {
   const why = [...new Set(attempts.flatMap((x) => x.broke).filter((r) => r === 'unattributed' || r === 'noSave'))]
     .map((r) => (r === 'noSave' ? '마지막 장면에 저장 요소가 없다' : '출처 없는 낙인이 들어갔다')).join('·');
   console.error(`❌ 세 번 다 ${why || '쓸 수 없는 대본'} — 이 이슈는 접는다. 다른 이슈로 간다.`);
+  // 2026-12-16: 대본 규칙으로 접힌 것만 알린다 — 호출부가 몇 시간 다시 고르지 않는다(lib/folded-issues). 모델 장애·사진 부족은 아니다.
+  try { writeFileSync(resolve(ROOT, 'logs/last-fold.json'), JSON.stringify({ keyword: issue.keyword ?? '', reason: why || 'script', at: new Date().toISOString() })); } catch { /* noop */ }
   process.exit(3);   // 3 = 낼 것이 없음 → 호출부가 다른 이슈로 재시도한다
 }
 scenes = chosen?.scenes ?? [];

@@ -46,10 +46,33 @@ try {
     recordFolded(f, 'new', now);
     assert.ok(!('old' in JSON.parse(readFileSync(f, 'utf8'))));
   });
-  t('video-publish 가 회차 시작에 불러오고 접힐 때 기록한다', () => {
+  t('미래 시각은 잘못 적힌 것 — 제외하지 않고, 기록할 때 지운다', () => {
+    writeFileSync(f, JSON.stringify({ gpu: '2027-01-01T00:00:00Z' }));
+    assert.deepEqual(recentFolded(f, now), []);
+    recordFolded(f, 'x', now);
+    assert.ok(!('gpu' in JSON.parse(readFileSync(f, 'utf8'))));
+  });
+  t('키워드 앞뒤 공백은 떼고, 쉼표가 든 키워드는 버린다(SHORTS_EXCLUDE 는 쉼표 구분)', () => {
+    writeFileSync(f, JSON.stringify({ ' gpu ': new Date(now).toISOString(), 'a,b': new Date(now).toISOString() }));
+    assert.deepEqual(recentFolded(f, now), ['gpu']);
+    recordFolded(f, 'c,d', now);
+    assert.ok(!('c,d' in JSON.parse(readFileSync(f, 'utf8'))));
+  });
+  t('폴더가 없으면 만든다', () => {
+    const g = join(dir, 'new', 'sub', 'folded.json');
+    recordFolded(g, 'gpu', now);
+    assert.deepEqual(recentFolded(g, now), ['gpu']);
+  });
+  t('video-publish: 회차 시작에 불러오고, 이번 렌더가 대본 규칙으로 접혔다고 알린 이슈만 기록, 호출부 SHORTS_EXCLUDE 유지', () => {
     const src = readFileSync(new URL('../video-publish.mjs', import.meta.url), 'utf8');
     assert.match(src, /recentFolded\(/);
-    assert.match(src, /recordFolded\(/);
+    assert.match(src, /rmSync\(FOLD_NOTE/);
+    assert.match(src, /JSON\.parse\(readFileSync\(FOLD_NOTE/);
+    assert.match(src, /recordFolded\(FOLDED_FILE, note\.keyword\)/);
+    assert.match(src, /process\.env\.SHORTS_EXCLUDE \|\| ''\)\.split/);
+    const ms = readFileSync(new URL('../video/make-shorts.mjs', import.meta.url), 'utf8');
+    assert.match(ms, /logs\/last-fold\.json/);
+    assert.equal((ms.match(/last-fold\.json/g) ?? []).length, 1, '대본 규칙으로 접는 한 곳에서만 쓴다');
   });
 } finally { rmSync(dir, { recursive: true, force: true }); }
 console.log(`\n✅ ${n}개 통과`);

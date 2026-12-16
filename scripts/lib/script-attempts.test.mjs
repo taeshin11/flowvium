@@ -75,7 +75,7 @@ const flags = (o = {}) => ({ scenes: 4, chars: 270, minChars: 160, plain: 0, dup
   pickAttempt([{ n: 1, broke: ['noSave'] }, { n: 2, broke: ['madeUp'] }])?.n === 2 ? ok('[8c] 차선(소속만 어김)도 저장 요소가 있어야') : bad('[8c]');
   const { readFileSync } = await import('fs');
   const ms = readFileSync(new URL('../video/make-shorts.mjs', import.meta.url), 'utf8');
-  /attempts\.length && !chosen\)[\s\S]{0,400}process\.exit\(3\)/.test(ms) && /저장 요소/.test(ms.slice(ms.indexOf('attempts.length && !chosen'), ms.indexOf('attempts.length && !chosen') + 400))
+  /attempts\.length && !chosen\)[\s\S]{0,900}process\.exit\(3\)/.test(ms) && /저장 요소/.test(ms.slice(ms.indexOf('attempts.length && !chosen'), ms.indexOf('attempts.length && !chosen') + 900))
     ? ok('[8d] make-shorts 가 null 이면 exit 3(다른 이슈) — 저장 요소도 말한다') : bad('[8d] make-shorts 접는 메시지에 저장 요소 없음');
 }
 

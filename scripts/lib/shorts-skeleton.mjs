@@ -79,13 +79,13 @@ export function saveItems(say, mode = 'numbers') {
 /** 저장 요소 — 항목이 둘 이상. */
 export const saveItemOk = (say, mode = 'numbers') => saveItems(say, mode).length >= 2;
 /** 원문(헤드라인·본문)에 다시 볼 숫자가 둘 이상이면 숫자, 아니면 체크리스트 — 없는 숫자를 짜내게 하지 않는다. */
-export const saveMode = (sourceText) => (saveItems(sourceText).length >= 2 ? 'numbers' : 'checklist');
+export const saveMode = (sourceText) => (new Set(saveItems(sourceText)).size >= 2 ? 'numbers' : 'checklist');   // 같은 숫자 두 번은 하나(12/16)
 /** 대본 프롬프트에 싣는 원문 줄 — 앞 12줄·줄마다 160자. 프롬프트와 저장 요소 판정이 같은 글을 보게 한 곳에 둔다. */
 export const promptSourceLines = (texts, { max = 12, len = 160 } = {}) =>
   (Array.isArray(texts) ? texts : []).slice(0, max).map((t) => String(t ?? '').slice(0, len));
 /** 2026-12-16: 저장 요소 모드는 모델이 실제로 받은 글(프롬프트 줄 + 대표 발언)로 정한다 — 본문 전체로 정하면
  *  모델이 못 본 숫자를 요구해 세 번 다 접힌다. */
-export const saveModeForPrompt = (texts, { quote = '' } = {}) => saveMode([...promptSourceLines(texts), String(quote ?? '')].join(' '));
+export const saveModeForPrompt = (texts, { quote = '' } = {}) => saveMode([...promptSourceLines(texts), String(quote ?? '')].join('\n'));
 
 /** 앞 시도가 저장 요소를 빠뜨렸을 때 다음 시도 프롬프트 끝에 붙이는 말 — 모델이 본 숫자만 예로 든다(새 숫자 금지). */
 export function saveRetryNote(mode, seenNumbers = []) {

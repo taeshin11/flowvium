@@ -18,7 +18,7 @@ import { buildTitle, buildDescription, buildTags, orderForTitle } from './lib/vi
 import { loadEnvLocal } from './lib/llm-config.mjs';
 loadEnvLocal();
 import { existsSync, statSync, readFileSync, mkdtempSync, rmSync } from 'node:fs';
-import { recentFolded, recordFolded } from './lib/folded-issues.mjs';
+import { recentFolded, recordFolded, FOLD_TTL_H } from './lib/folded-issues.mjs';
 import { resolve, join } from 'node:path';
 import { ROOT } from './lib/project-root.mjs';
 import { resolveMediaRoot } from './lib/media-root.mjs';
@@ -336,10 +336,12 @@ if (USE_EXISTING) {
       ? [resolve(ROOT, 'scripts/video/make-shorts.mjs'), '--seconds', arg('--seconds', '40')]
       : [resolve(ROOT, 'scripts/video/make-issue-video.mjs'), '--locale', LOCALE];
     const spawnedAt = Date.now();
+    const FOLD_NOTE = resolve(ROOT, 'logs/last-fold.json');
+    try { rmSync(FOLD_NOTE, { force: true }); } catch { /* noop */ }
     const r = spawnSync(node, args, {
       cwd: ROOT,
       stdio: 'inherit',
-      env: { ...process.env, ...(tried.length || folded.length ? { SHORTS_EXCLUDE: [...new Set([...folded, ...tried])].join(',') } : {}), ...(isShorts ? { SHORTS_SUB_CTA: SUB_CTA_ENV, SHORTS_PROMO: PROMO_ENV, SHORTS_EXPLORE: EXPLORE_ENV, SHORTS_TREND: TREND_ENV, SHORTS_LAYOUT: LAYOUT_ENV, SHORTS_OPENER: OPENER_ENV, SHORTS_MOTION: MOTION_ENV, SHORTS_MARKET: MARKET_ENV, SHORTS_BRIEF_OK: a >= TRIES ? '1' : '0', ...ARM_ENV } : {}), ...(STAGE ? { SHORTS_OUT_DIR: STAGE } : {}) },
+      env: { ...process.env, ...(tried.length || folded.length ? { SHORTS_EXCLUDE: [...new Set([...String(process.env.SHORTS_EXCLUDE || '').split(',').map((x) => x.trim()).filter(Boolean), ...folded, ...tried])].join(',') } : {}), ...(isShorts ? { SHORTS_SUB_CTA: SUB_CTA_ENV, SHORTS_PROMO: PROMO_ENV, SHORTS_EXPLORE: EXPLORE_ENV, SHORTS_TREND: TREND_ENV, SHORTS_LAYOUT: LAYOUT_ENV, SHORTS_OPENER: OPENER_ENV, SHORTS_MOTION: MOTION_ENV, SHORTS_MARKET: MARKET_ENV, SHORTS_BRIEF_OK: a >= TRIES ? '1' : '0', ...ARM_ENV } : {}), ...(STAGE ? { SHORTS_OUT_DIR: STAGE } : {}) },
       timeout: RENDER_TIMEOUT_MS, killSignal: 'SIGKILL',
     });
     if (r.error?.code === 'ETIMEDOUT' || r.signal === 'SIGKILL') {
@@ -364,9 +366,15 @@ if (USE_EXISTING) {
     // 이번에 시도한 이슈를 빼고 다시 — 무엇을 시도했는지는 렌더가 파일로 남긴다.
     let last = '';
     // 이번 렌더가 쓴 파일일 때만 믿는다 — 고르기 전에 접히면 앞 회차의 이슈가 남아 있다.
-    try { if (statSync(resolve(ROOT, 'logs/last-issue.txt')).mtimeMs >= spawnedAt - 1000) last = readFileSync(resolve(ROOT, 'logs/last-issue.txt'), 'utf8').trim(); } catch { /* noop */ }
+    try { if (statSync(resolve(ROOT, 'logs/last-issue.txt')).mtimeMs >= spawnedAt) last = readFileSync(resolve(ROOT, 'logs/last-issue.txt'), 'utf8').trim(); } catch { /* noop */ }
     if (last && !tried.includes(last)) tried.push(last);
-    if (last && isShorts && r.status === NOTHING_TO_PUBLISH) { try { recordFolded(FOLDED_FILE, last); } catch (e) { log(`접힌 이슈 기록 못 함: ${e.message}`); } }
+    // 대본 규칙으로 접혔다고 이번 렌더가 알린 이슈만 기억한다(logs/last-fold.json) — 모델 장애·사진 부족은 다음 회차에 다시 해 본다.
+    if (isShorts && r.status === NOTHING_TO_PUBLISH) {
+      try {
+        const note = JSON.parse(readFileSync(FOLD_NOTE, 'utf8'));
+        if (note?.keyword) { recordFolded(FOLDED_FILE, note.keyword); log(`"${note.keyword}" 은 대본 규칙으로 접혔다 — ${FOLD_TTL_H}시간 다시 고르지 않는다`); }
+      } catch { /* 이번 렌더가 대본 규칙으로 접힌 게 아니다 */ }
+    }
     if (a < TRIES) {
       log(`렌더 ${a}회차가 "${last || '?'}" 로 낼 것을 못 만들었다 — 다른 이슈로 다시 시도한다 (${a + 1}/${TRIES})`);
     }

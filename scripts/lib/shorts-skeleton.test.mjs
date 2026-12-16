@@ -140,5 +140,14 @@ firstCaptionOk('코스피 5000 붕괴') && !firstCaptionOk('국민의힘 윤리�
     ? ok("[8c] '저장'이라는 말을 쓰지 않는다") : bad('[8c]');
 }
 
+
+// [9] 같은 숫자가 두 줄에 나오면 하나로 센다 — 숫자 모드를 정해 놓고 다시 쓸 때 숫자가 하나뿐이라 체크리스트를 시키는 모순(12/16 neon)
+{
+  const { saveModeForPrompt, saveRetryNote, promptSourceLines } = await import('./shorts-skeleton.mjs');
+  saveModeForPrompt(['엔비디아 5% 급락', '반도체 약세, 엔비디아 5% 하락']) === 'checklist'
+    ? ok('[9a] 같은 숫자 둘은 숫자 모드가 아니다') : bad('[9a]');
+  void saveRetryNote; void promptSourceLines;
+}
+
 console.log(fail ? `\n❌ ${fail}건 실패` : '\n✅ 전부 통과');
 process.exit(fail ? 1 : 0);
