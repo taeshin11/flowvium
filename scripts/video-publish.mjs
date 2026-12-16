@@ -18,6 +18,7 @@ import { buildTitle, buildDescription, buildTags, orderForTitle } from './lib/vi
 import { loadEnvLocal } from './lib/llm-config.mjs';
 loadEnvLocal();
 import { existsSync, statSync, readFileSync, mkdtempSync, rmSync } from 'node:fs';
+import { recentFolded, recordFolded } from './lib/folded-issues.mjs';
 import { resolve, join } from 'node:path';
 import { ROOT } from './lib/project-root.mjs';
 import { resolveMediaRoot } from './lib/media-root.mjs';
@@ -214,6 +215,10 @@ if (USE_EXISTING) {
   //   렌더는 중앙값 3분이라 두세 번 더 해볼 여유가 있다 — 슬롯을 통째로 버리는 것보다 낫다.
   const TRIES = Number(process.env.VIDEO_RENDER_TRIES || 3);
   const tried = [];
+  // 2026-12-16: 앞 회차들에서 접힌 이슈도 뺀다(lib/folded-issues, 6시간) — 같은 날 gpu 5번·한반도 4번을 매 회차 다시 시도해 접었다.
+  const FOLDED_FILE = resolve(ROOT, 'logs/shorts-folded.json');
+  const folded = isShorts ? recentFolded(FOLDED_FILE) : [];
+  if (folded.length) log(`앞 회차에서 접힌 이슈 ${folded.length}건은 이번에 시도하지 않는다 (${folded.join(', ')})`);
   let rendered = false;
   // 2026-09-26 사장님 "시간이 지나서 못올린다는게 말이됨? 예비를 계속 뽑아놔야지".
   //   21:45 회차가 렌더 중 1시간 44분 멈춰(Dropbox 락 open) 통째로 안 나갔다. 두 가지를 둔다:
@@ -330,10 +335,11 @@ if (USE_EXISTING) {
     const args = isShorts
       ? [resolve(ROOT, 'scripts/video/make-shorts.mjs'), '--seconds', arg('--seconds', '40')]
       : [resolve(ROOT, 'scripts/video/make-issue-video.mjs'), '--locale', LOCALE];
+    const spawnedAt = Date.now();
     const r = spawnSync(node, args, {
       cwd: ROOT,
       stdio: 'inherit',
-      env: { ...process.env, ...(tried.length ? { SHORTS_EXCLUDE: tried.join(',') } : {}), ...(isShorts ? { SHORTS_SUB_CTA: SUB_CTA_ENV, SHORTS_PROMO: PROMO_ENV, SHORTS_EXPLORE: EXPLORE_ENV, SHORTS_TREND: TREND_ENV, SHORTS_LAYOUT: LAYOUT_ENV, SHORTS_OPENER: OPENER_ENV, SHORTS_MOTION: MOTION_ENV, SHORTS_MARKET: MARKET_ENV, SHORTS_BRIEF_OK: a >= TRIES ? '1' : '0', ...ARM_ENV } : {}), ...(STAGE ? { SHORTS_OUT_DIR: STAGE } : {}) },
+      env: { ...process.env, ...(tried.length || folded.length ? { SHORTS_EXCLUDE: [...new Set([...folded, ...tried])].join(',') } : {}), ...(isShorts ? { SHORTS_SUB_CTA: SUB_CTA_ENV, SHORTS_PROMO: PROMO_ENV, SHORTS_EXPLORE: EXPLORE_ENV, SHORTS_TREND: TREND_ENV, SHORTS_LAYOUT: LAYOUT_ENV, SHORTS_OPENER: OPENER_ENV, SHORTS_MOTION: MOTION_ENV, SHORTS_MARKET: MARKET_ENV, SHORTS_BRIEF_OK: a >= TRIES ? '1' : '0', ...ARM_ENV } : {}), ...(STAGE ? { SHORTS_OUT_DIR: STAGE } : {}) },
       timeout: RENDER_TIMEOUT_MS, killSignal: 'SIGKILL',
     });
     if (r.error?.code === 'ETIMEDOUT' || r.signal === 'SIGKILL') {
@@ -357,8 +363,10 @@ if (USE_EXISTING) {
     }
     // 이번에 시도한 이슈를 빼고 다시 — 무엇을 시도했는지는 렌더가 파일로 남긴다.
     let last = '';
-    try { last = readFileSync(resolve(ROOT, 'logs/last-issue.txt'), 'utf8').trim(); } catch { /* noop */ }
+    // 이번 렌더가 쓴 파일일 때만 믿는다 — 고르기 전에 접히면 앞 회차의 이슈가 남아 있다.
+    try { if (statSync(resolve(ROOT, 'logs/last-issue.txt')).mtimeMs >= spawnedAt - 1000) last = readFileSync(resolve(ROOT, 'logs/last-issue.txt'), 'utf8').trim(); } catch { /* noop */ }
     if (last && !tried.includes(last)) tried.push(last);
+    if (last && isShorts && r.status === NOTHING_TO_PUBLISH) { try { recordFolded(FOLDED_FILE, last); } catch (e) { log(`접힌 이슈 기록 못 함: ${e.message}`); } }
     if (a < TRIES) {
       log(`렌더 ${a}회차가 "${last || '?'}" 로 낼 것을 못 만들었다 — 다른 이슈로 다시 시도한다 (${a + 1}/${TRIES})`);
     }

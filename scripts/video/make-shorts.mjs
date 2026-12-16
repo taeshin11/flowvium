@@ -52,7 +52,7 @@ import { attributionIssues } from '../lib/attribution.mjs';
 import { resolveMediaRoot } from '../lib/media-root.mjs';
 import { searchGoogleImages, closeGoogleImages, googleCoolingDown } from '../lib/google-images.mjs';
 import { recentShortsIssues, normalizeIssueKey, shortsPublishedCount, recentShortsSkeletons } from '../lib/db.mjs';
-import { SKELETONS, pickSkeleton, skeletonRule, firstCaptionOk, saveItemOk, saveItems, saveMode, subCtaLine } from '../lib/shorts-skeleton.mjs';
+import { SKELETONS, pickSkeleton, skeletonRule, firstCaptionOk, saveItemOk, saveItems, saveMode, saveModeForPrompt, promptSourceLines, saveRetryNote, subCtaLine } from '../lib/shorts-skeleton.mjs';
 import { brokenRules, pickAttempt } from '../lib/script-attempts.mjs';
 import { keyNumber, openingCuts, openingFilter } from '../lib/shorts-opening.mjs';
 
@@ -896,7 +896,10 @@ if (!BRIEF) bodies = bodies.filter(Boolean);
 
 // 2026-11-18: 한 이슈 편은 질문형 첫 문장(OPENER_RULE) 대신 뼈대 규칙 — 사장님 5원칙 1)이 '결론·위기·반전'으로 바로 열라고 했다.
 //   저장 요소는 원문에 다시 볼 숫자가 둘 이상일 때만 숫자, 아니면 체크리스트(16:20 SW5ngOooIqc — 숫자 없는 기사에서 세 번 다 실패).
-const SAVE_MODE = saveMode([...headlines, ...bodies].join(' '));
+//   2026-12-16: 본문 700자로 정했더니 숫자가 160자 뒤에만 있는 기사(12/16 gpu·한반도·하락에)에서 모델이 못 본 숫자를 요구해
+//   세 번 다 접혔다 — 프롬프트에 싣는 그 줄(promptSourceLines)과 대표 발언으로 정한다.
+const SAVE_SRC = [...promptSourceLines(texts), String(quote?.text ?? '')].join(' ');
+const SAVE_MODE = saveModeForPrompt(texts, { quote: quote?.text });
 const SKELETON_RULE = `${skeletonRule(SKELETON, budget, { save: SAVE_MODE })}
 - 아래 hook 규칙의 '답을 다 말하지 말고 궁금하게'보다 위 구성(첫 문장 갈래)이 먼저다.`;
 if (!BRIEF) log(`[대본] 뼈대: ${SKELETON.name}(${SKELETON.id}) · 출처 ${SKELETON.src} · 저장 요소 ${SAVE_MODE === 'numbers' ? '숫자' : '체크리스트'}`);
@@ -950,7 +953,7 @@ const FOLLOWUP_LINE = issue.__followup ? (await import('../lib/followup.mjs')).f
 if (issue.__followup) log(`[대본] 후속 편 — ${issue.__followup.hoursAgo}시간 전에 다룬 이슈. 새로 나온 사실부터 쓰게 한다`);
 const prompt = `너는 한국 뉴스 쇼츠 대본 작가다. 아래 헤드라인만 근거로 ${TARGET_SEC}초 세로 쇼츠 대본을 쓴다.
 
-${texts.slice(0, 12).map((t) => `- ${t.slice(0, 160)}`).join('\n')}
+${promptSourceLines(texts).map((t) => `- ${t}`).join('\n')}
 ${quote ? `\n(대표 발언: "${quote.text}"${quote.speaker ? ` — ${quote.speaker}` : ''})` : ''}
 
 규칙:
@@ -1047,8 +1050,8 @@ async function rawScript(activePrompt) {
   return (await r.json())?.choices?.[0]?.message?.content ?? '';
 }
 
-async function askLLM() {
-  const txt = await rawScript(BRIEF ? briefPrompt() : prompt);
+async function askLLM(retryNote = '') {
+  const txt = await rawScript(BRIEF ? briefPrompt() : `${prompt}${retryNote}`);
   const m = String(txt).match(/\[[\s\S]*\]/);
   if (!m) throw new Error(`JSON 없음 (${txt.length}자, 끝: …${txt.slice(-80)})`);
   // 2026-09-05 사용자 "대본도 좀 잘 띄워서 읽게해보고".
@@ -1081,7 +1084,8 @@ const MIN_CHARS = Math.round(budget * 0.6);
 const attempts = [];
 for (let a = 1; a <= 3; a++) {
   try {
-    scenes = await askLLM();
+    // 2026-12-16: 세 번을 같은 프롬프트로 물어 같은 이유로 세 번 다 접혔다 — 앞 시도가 저장 요소를 빠뜨렸으면 무엇을 넣을지 짚어 준다.
+    scenes = await askLLM(a > 1 && attempts.at(-1)?.broke.includes('noSave') ? saveRetryNote(SAVE_MODE, saveItems(SAVE_SRC, 'numbers')) : '');
     const chars = scenes.reduce((n, x) => n + String(x.say ?? '').length, 0);
     // 2026-09-05: 프롬프트가 "-습니다/-입니다 로 맺는다. 반말·해체 금지" 라고 시키는데
     //   4B 가 어겨 "구조됐다·이루어졌다·밝혔다" 로 나왔다. 앵커가 반말로 읽으면 딴 채널이 된다.
@@ -1163,6 +1167,7 @@ for (let a = 1; a <= 3; a++) {
       dupSays, sameEnding, unattributed: unattributed.length, leftovers: leftovers.length, madeUp: madeUp.length });
     attempts.push({ n: a, scenes, broke });
     if (!broke.length) break;
+    if (noSave) log(`  [대본] 시도 ${a} 마지막 대사: "${String(scenes.at(-1)?.say ?? '').slice(0, 120)}" · 모델이 본 숫자: ${saveItems(SAVE_SRC, 'numbers').slice(0, 6).join('·') || '없음'}`);
     log(`[대본] 시도 ${a}: 장면 ${scenes.length}개 · ${chars}자${plain ? ` · 경어로 안 맺은 ${plain}장면` : ''}${dupHooks ? ` · 겹치는 훅 ${dupHooks}쌍` : ''}${echoTitle ? ` · 첫 훅·첫 대사가 헤드라인을 되풀이("${scenes[0].hook}")` : ''}${noSubject ? ` · 첫 훅에 주어가 없다("${scenes[0].hook}")` : ''}${firstLong ? ` · 첫 문장이 15자를 넘는다("${firstSentence.slice(0, 24)}")` : ''}${noSave ? ` · 마지막 장면에 저장 요소(${SAVE_MODE === 'numbers' ? '숫자 둘' : '첫째·둘째'})가 없다` : ''}${dupSays ? ` · 겹치는 대사 ${dupSays}쌍` : ''}${sameEnding ? ' · 어미가 다 같다' : ''}${unattributed.length ? ` · 출처 없는 낙인 "${unattributed[0].slice(0, 18)}"` : ''}${leftovers.length ? ` · 자막에 남은 것: ${[...new Set(leftovers)].join('·')}` : ''}${madeUp.length ? ` · 원문에 없는 소속: ${[...new Set(madeUp)].join('·')}` : ''} — 다시 쓴다`);
   } catch (e) {
     log(`[대본] 시도 ${a}: ${e.message.slice(0, 100)}`);

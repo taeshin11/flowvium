@@ -103,5 +103,42 @@ firstCaptionOk('코스피 5000 붕괴') && !firstCaptionOk('국민의힘 윤리�
   subCtaLine('', 3).length > 5 && !/undefined|null/.test(subCtaLine(null, 3)) ? ok('[6b] 사안 이름이 없어도 문장이 된다') : bad('[6b]');
 }
 
+
+// [7] 2026-12-16: 저장 요소 모드는 **모델이 본 글**로 정한다. 본문 700자로 'numbers' 를 정해 놓고 프롬프트엔 앞 160자만 줬다 —
+//   숫자가 160자 뒤에만 있는 기사는 모델이 짚을 숫자가 없어 세 번 다 '저장 요소 없음'으로 접혔다(12/16 10건: gpu×5·한반도×4·하락에×2).
+{
+  const { promptSourceLines, saveModeForPrompt } = await import('./shorts-skeleton.mjs');
+  const head = '엔비디아 새 칩 공개, 국내 업계 촉각';
+  const body = '엔비디아가 새 그래픽 칩을 공개하며 국내 반도체 업계와 서버 업체들이 공급망 변화에 촉각을 곤두세우고 있다. 업계는 고객사 주문 흐름과 메모리 수요를 주시하며 대응 방안을 마련하고 있으며, 정부도 관련 지원책을 검토 중이다. 전문가들은 이번 발표가 국내 기업의 투자 계획과 인력 운용에도 영향을 줄 수 있다고 보고 있으며 추가 발표를 기다리고 있다. 회사는 올해 매출이 1,200억달러, 영업이익률이 62%에 이를 것이라고 밝혔다.';
+  const lines = promptSourceLines([head, body]);
+  const seen = lines.join(' ');
+  (body.length > 160 && !/1,200억달러|62%/.test(seen) && saveMode([head, body].join(' ')) === 'numbers')
+    ? ok('[7a] 재현: 본문 전체로는 숫자 모드, 모델이 받는 160자엔 그 숫자가 없다') : bad(`[7a] ${seen}`);
+  saveModeForPrompt([head, body]) === 'checklist'
+    ? ok('[7b] 모델이 본 글로 정하면 체크리스트 — 없는 숫자를 요구하지 않는다') : bad(`[7b] ${saveModeForPrompt([head, body])}`);
+  saveModeForPrompt(['코스피 2.5% 하락, 외국인 1조원 순매도']) === 'numbers'
+    ? ok('[7c] 보이는 글에 숫자가 둘이면 숫자 모드 그대로') : bad('[7c]');
+  saveModeForPrompt([head], { quote: '매출 1,200억달러, 이익률 62%' }) === 'numbers'
+    ? ok('[7d] 프롬프트에 실리는 대표 발언의 숫자도 센다') : bad('[7d]');
+  (promptSourceLines(Array.from({ length: 20 }, (_, i) => `줄${i}`)).length === 12 && promptSourceLines(['가'.repeat(300)])[0].length === 160)
+    ? ok('[7e] 프롬프트와 같은 자르기(12줄·160자)') : bad('[7e]');
+  const src = (await import('node:fs')).readFileSync(new URL('../video/make-shorts.mjs', import.meta.url), 'utf8');
+  (/SAVE_MODE = saveModeForPrompt\(/.test(src) && /promptSourceLines\(texts/.test(src) && !/saveMode\(\[\.\.\.headlines, \.\.\.bodies\]/.test(src))
+    ? ok('[7f] make-shorts 가 프롬프트와 판정에 같은 함수를 쓴다') : bad('[7f] make-shorts 가 아직 본문 전체로 모드를 정한다');
+}
+
+
+// [8] 다시 쓸 때 빠진 것을 짚는다 — 숫자 모드는 모델이 본 숫자만 예로, 아니면 첫째·둘째
+{
+  const { saveRetryNote } = await import('./shorts-skeleton.mjs');
+  const n = saveRetryNote('numbers', ['2.5%', '1조원', '2.5%', '3배', '7명', '9건']);
+  (/2\.5%, 1조원, 3배, 7명/.test(n) && !/9건/.test(n) && /기사에 없는 숫자는 쓰지 마라/.test(n))
+    ? ok('[8a] 숫자 모드: 본 숫자 중 넷까지(중복 없이)') : bad(`[8a] ${n}`);
+  (/첫째/.test(saveRetryNote('checklist', ['1조원', '2%'])) && /첫째/.test(saveRetryNote('numbers', ['1조원'])))
+    ? ok('[8b] 체크리스트 모드나 숫자가 하나뿐이면 첫째·둘째') : bad('[8b]');
+  !/저장/.test(saveRetryNote('numbers', ['1%', '2%']) + saveRetryNote('checklist'))
+    ? ok("[8c] '저장'이라는 말을 쓰지 않는다") : bad('[8c]');
+}
+
 console.log(fail ? `\n❌ ${fail}건 실패` : '\n✅ 전부 통과');
 process.exit(fail ? 1 : 0);

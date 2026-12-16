@@ -80,6 +80,21 @@ export function saveItems(say, mode = 'numbers') {
 export const saveItemOk = (say, mode = 'numbers') => saveItems(say, mode).length >= 2;
 /** 원문(헤드라인·본문)에 다시 볼 숫자가 둘 이상이면 숫자, 아니면 체크리스트 — 없는 숫자를 짜내게 하지 않는다. */
 export const saveMode = (sourceText) => (saveItems(sourceText).length >= 2 ? 'numbers' : 'checklist');
+/** 대본 프롬프트에 싣는 원문 줄 — 앞 12줄·줄마다 160자. 프롬프트와 저장 요소 판정이 같은 글을 보게 한 곳에 둔다. */
+export const promptSourceLines = (texts, { max = 12, len = 160 } = {}) =>
+  (Array.isArray(texts) ? texts : []).slice(0, max).map((t) => String(t ?? '').slice(0, len));
+/** 2026-12-16: 저장 요소 모드는 모델이 실제로 받은 글(프롬프트 줄 + 대표 발언)로 정한다 — 본문 전체로 정하면
+ *  모델이 못 본 숫자를 요구해 세 번 다 접힌다. */
+export const saveModeForPrompt = (texts, { quote = '' } = {}) => saveMode([...promptSourceLines(texts), String(quote ?? '')].join(' '));
+
+/** 앞 시도가 저장 요소를 빠뜨렸을 때 다음 시도 프롬프트 끝에 붙이는 말 — 모델이 본 숫자만 예로 든다(새 숫자 금지). */
+export function saveRetryNote(mode, seenNumbers = []) {
+  const nums = [...new Set((seenNumbers ?? []).map((x) => String(x).trim()).filter(Boolean))].slice(0, 4);
+  if (mode === 'numbers' && nums.length >= 2) {
+    return `\n\n[지난 시도에서 빠진 것] 마지막 장면 say 에 위 기사에 나온 숫자 둘 이상을 숫자 그대로 다시 짚어라(예: ${nums.join(', ')}). 기사에 없는 숫자는 쓰지 마라.`;
+  }
+  return '\n\n[지난 시도에서 빠진 것] 마지막 장면 say 를 "기억할 것 둘. 첫째, …. 둘째, …." 로 끝내라(기사에 있는 사실만).';
+}
 
 const CTA = [
   (k) => `${k}, 이어지는 소식도 바로 정리해 드립니다. 구독해 두세요.`,
