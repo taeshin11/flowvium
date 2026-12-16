@@ -1,11 +1,29 @@
 {
-  "generatedAt": "2026-12-15T22:30:21.599Z",
+  "generatedAt": "2026-12-16T07:30:03.923Z",
   "scanned": 465,
-  "withFilings": 409,
+  "withFilings": 410,
   "recentDays": 60,
   "count": 60,
-  "totalRecent": 992,
+  "totalRecent": 993,
   "feed": [
+    {
+      "ticker": "069510.KQ",
+      "name": "에스텍",
+      "rceptNo": "20261216000304",
+      "filedAt": "2026-12-16",
+      "kind": "major",
+      "reporter": "포스타전기",
+      "role": "일반",
+      "title": null,
+      "relation": null,
+      "sharesAfter": 5391525,
+      "sharesDelta": -1388,
+      "ratioAfter": 49.42,
+      "ratioDelta": -0.01,
+      "direction": "sell",
+      "reason": "특별관계자 추가 및 제외",
+      "filingUrl": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261216000304"
+    },
     {
       "ticker": "031210.KS",
       "name": "서울보증보험",
@@ -1067,24 +1085,6 @@
       "direction": "buy",
       "reason": null,
       "filingUrl": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261211000682"
-    },
-    {
-      "ticker": "115180.KQ",
-      "name": "큐리언트",
-      "rceptNo": "20261211000684",
-      "filedAt": "2026-12-11",
-      "kind": "insider",
-      "reporter": "김정준",
-      "role": "비등기임원",
-      "title": "상무이사",
-      "relation": null,
-      "sharesAfter": 125428,
-      "sharesDelta": 2469,
-      "ratioAfter": 0.28,
-      "ratioDelta": -0.04,
-      "direction": "buy",
-      "reason": null,
-      "filingUrl": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261211000684"
     }
   ]
 }
