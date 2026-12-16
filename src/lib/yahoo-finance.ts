@@ -8,10 +8,8 @@
  */
 import { logger } from './logger';
 
-export const YAHOO_HEADERS = {
-  'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
-  'Accept': 'application/json',
-};
+import { YAHOO_HEADERS } from './yahoo-headers';
+export { YAHOO_HEADERS };
 
 export interface YFHeatmapQuote {
   symbol: string;
