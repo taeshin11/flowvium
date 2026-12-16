@@ -1,12 +1,30 @@
 {
-  "generatedAt": "2026-12-15T22:20:23.978Z",
+  "generatedAt": "2026-12-16T07:20:26.004Z",
   "universe": "KOSDAQ",
   "scanned": 224,
   "count": 2,
-  "strongCount": 1,
-  "watchCount": 1,
+  "strongCount": 2,
+  "watchCount": 0,
   "officialFewAccount": 0,
   "watchlist": [
+    {
+      "ticker": "027830.KQ",
+      "name": "대성창투",
+      "tier": "strong",
+      "score": 43,
+      "coFire": 3,
+      "lead": [
+        "거래량 추세 1.9× 상승",
+        "변동성 수축(coiling) — 돌파 압축",
+        "흡수 매집봉 3개(대량거래·가격억제 — 세력 물량흡수)",
+        "세력 매집(기관·외인 순매수)"
+      ],
+      "runup20dPct": 4.1,
+      "runup5dPct": 0.8,
+      "medDollarVolUsd": 35956,
+      "smartAccum": true,
+      "official": null
+    },
     {
       "ticker": "199480.KQ",
       "name": "뱅크웨어글로벌",
@@ -14,33 +32,15 @@
       "score": 37,
       "coFire": 3,
       "lead": [
-        "거래량 추세 2.8× 상승(지속 매집)",
-        "거래량 2.5× 급증(가격 평탄)",
+        "거래량 추세 3.0× 상승(지속 매집)",
+        "거래량 3.1× 급증(가격 평탄)",
         "종가 일중 상단 60%",
         "아래꼬리 매집 4개(저가 매수받침)"
       ],
-      "runup20dPct": 10.1,
-      "runup5dPct": 6.7,
+      "runup20dPct": 6.7,
+      "runup5dPct": 4,
       "medDollarVolUsd": 27275,
       "smartAccum": false,
-      "official": null
-    },
-    {
-      "ticker": "027830.KQ",
-      "name": "대성창투",
-      "tier": "watch",
-      "score": 38,
-      "coFire": 3,
-      "lead": [
-        "거래량 추세 1.9× 상승",
-        "변동성 수축(coiling) — 돌파 압축",
-        "흡수 매집봉 2개(대량거래·변동폭 억제)",
-        "세력 매집(기관·외인 순매수)"
-      ],
-      "runup20dPct": 3,
-      "runup5dPct": 1.4,
-      "medDollarVolUsd": 35956,
-      "smartAccum": true,
       "official": null
     }
   ]
