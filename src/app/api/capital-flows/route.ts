@@ -1,7 +1,7 @@
 import { logger, loggedRedisSet} from '@/lib/logger';
 import { YAHOO_HEADERS } from '@/lib/yahoo-finance';
 import { logRotationSignals, getEffectiveThresholds } from '@/lib/signal-accuracy';
-import { calendarReturn, staleTickers, lastBarDate, parseNasdaqClose, appendClose } from '@/lib/period-return.mjs';
+import { calendarReturn, staleTickers, lastBarDate, parseNasdaqClose, appendClose, detectLastBarDistribution, applyDistributions, distributionFactorsFromEvents, unixToExchangeDate, yahooTail, type YahooQuoteMeta } from '@/lib/period-return.mjs';
 /**
  * /api/capital-flows
  *
@@ -183,9 +183,12 @@ async function fetchPricesYahoo(ticker: string): Promise<Series> {
 
 // ── Source 2b: Yahoo Finance spark batch (up to 20 symbols per request) ──────
 // Returns a map of ticker → closes[]. Missing/failed tickers are omitted.
-async function fetchPricesBatchYahoo(tickers: string[]): Promise<Record<string, Series>> {
-  if (tickers.length === 0) return {};
-  const url = `https://query1.finance.yahoo.com/v7/finance/spark?symbols=${tickers.join(',')}&range=6mo&interval=1d`;
+async function fetchPricesBatchYahoo(
+  tickers: string[],
+  range: '6mo' | '5d' = '6mo',
+): Promise<{ series: Record<string, Series>; meta: Record<string, YahooQuoteMeta> }> {
+  if (tickers.length === 0) return { series: {}, meta: {} };
+  const url = `https://query1.finance.yahoo.com/v7/finance/spark?symbols=${tickers.join(',')}&range=${range}&interval=1d`;
   const res = await fetch(url, {
     headers: YAHOO_HEADERS,
     signal: AbortSignal.timeout(12000),
@@ -193,15 +196,247 @@ async function fetchPricesBatchYahoo(tickers: string[]): Promise<Record<string, 
   });
   if (!res.ok) throw new Error(`Yahoo spark HTTP ${res.status}`);
   const data = await res.json();
-  const results: Array<{ symbol: string; response?: Array<{ timestamp?: number[]; indicators?: { quote?: Array<{ close?: (number | null)[] }> } }> }>
-    = data?.spark?.result ?? [];
-  const out: Record<string, Series> = {};
+  const results: Array<{
+    symbol: string;
+    response?: Array<{
+      meta?: YahooQuoteMeta;
+      timestamp?: number[];
+      indicators?: { quote?: Array<{ close?: (number | null)[] }> };
+    }>;
+  }> = data?.spark?.result ?? [];
+  const series: Record<string, Series> = {};
+  const meta: Record<string, YahooQuoteMeta> = {};
   for (const r of results) {
     const r0 = r.response?.[0];
-    const series = zipSeries(r0?.indicators?.quote?.[0]?.close ?? [], r0?.timestamp ?? [], (t) => ymd(t * 1000));
-    if (series.closes.length >= 20) out[r.symbol] = series;
+    const s = zipSeries(r0?.indicators?.quote?.[0]?.close ?? [], r0?.timestamp ?? [], (t) => ymd(t * 1000));
+    if (r0?.meta) {
+      // 배당락 감지는 Yahoo 자기 시계열의 마지막 두 봉과 Yahoo 등락률로만 한다 — 다른 원천의 빠진 봉·차이를 분배로 오인하지 않게.
+      meta[r.symbol] = {
+        regularMarketPrice: r0.meta.regularMarketPrice,
+        regularMarketChangePercent: r0.meta.regularMarketChangePercent,
+        regularMarketTime: r0.meta.regularMarketTime,
+        exchangeTimezoneName: r0.meta.exchangeTimezoneName,
+        tail: yahooTail(r0?.timestamp ?? [], r0?.indicators?.quote?.[0]?.close ?? [], r0.meta),
+      };
+    }
+    if (s.closes.length >= 20) series[r.symbol] = s;
+  }
+  return { series, meta };
+}
+
+// ── 배당락(ex-distribution) 감지·영속화 (2026-12-16) ─────────────────────────
+const DIST_KEY = 'flowvium:capital-flows:distributions:v1';
+const DIST_RETENTION_DAYS = 200;
+
+type StoredDistribution = {
+  date: string;
+  factor: number;
+  src: 'yahoo-meta' | 'yahoo-events';
+  seenAt: string;
+};
+type DistributionStore = Record<string, StoredDistribution[]>;
+
+let DIST_MEMORY_STORE: DistributionStore = {};
+
+/** 아직 meta 가 없는 티커에 대해 Yahoo spark 를 ≤20개 청크로 1회 호출해 meta 만 채운다. */
+async function fetchMissingYahooMeta(
+  allTickers: string[],
+  metaMap: Record<string, YahooQuoteMeta>,
+): Promise<void> {
+  const missing = allTickers.filter((t) => !metaMap[t]);
+  if (missing.length === 0) return;
+  const chunks: string[][] = [];
+  for (let i = 0; i < missing.length; i += 20) chunks.push(missing.slice(i, i + 20));
+  const settled = await Promise.allSettled(chunks.map((c) => fetchPricesBatchYahoo(c, '5d')));
+  settled.forEach((res, idx) => {
+    if (res.status === 'fulfilled') {
+      Object.assign(metaMap, res.value.meta);
+    } else {
+      logger.warn('capital-flows', 'yahoo_meta_batch_failed', {
+        chunk: idx,
+        size: chunks[idx].length,
+        error: res.reason,
+      });
+    }
+  });
+}
+
+// 배당락 날 meta 감지를 놓친 경우(장이 다음 날로 넘어간 뒤 첫 요청 등) — Yahoo 가 며칠 뒤 싣는 배당·자본이득 기록으로 채운다.
+//   요청마다 다 부르면 41회라, 하루 한 번·요청당 최대 8종목씩 돌아가며 본다(확인 시각은 Redis).
+const DIST_CHECKED_KEY = 'flowvium:capital-flows:dist-events-checked:v1';
+const EVENTS_PER_REQUEST = 8;
+const EVENTS_RECHECK_MS = 20 * 3600 * 1000;
+
+async function fetchYahooDistributionEvents(ticker: string): Promise<{ date: string; amount: number }[]> {
+  const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(ticker)}?range=6mo&interval=1d&events=div%7CcapitalGain`;
+  const res = await fetch(url, { headers: YAHOO_HEADERS, signal: AbortSignal.timeout(5000), cache: 'no-store' });
+  if (!res.ok) throw new Error(`Yahoo events HTTP ${res.status}`);
+  const data = await res.json();
+  const r0 = data?.chart?.result?.[0];
+  const ev = r0?.events ?? {};
+  const tz = r0?.meta?.exchangeTimezoneName || 'America/New_York';
+  const out: { date: string; amount: number }[] = [];
+  for (const group of [ev.dividends, ev.capitalGains]) {
+    if (!group || typeof group !== 'object') continue;
+    for (const e of Object.values(group) as Array<{ amount?: number; date?: number }>) {
+      const d = typeof e?.date === 'number' ? unixToExchangeDate(e.date, tz) : null;   // meta 감지와 같은 거래소 날짜
+      if (typeof e?.amount === 'number' && d) out.push({ date: d, amount: e.amount });
+    }
   }
   return out;
+}
+
+async function backfillDistributionsFromEvents(
+  allTickers: string[],
+  priceMap: Record<string, number[]>,
+  dateMap: Record<string, string[]>,
+  store: DistributionStore,
+  redis: ReturnType<typeof createRedis>,
+): Promise<{ added: boolean; checked: Record<string, string> | null }> {
+  if (!redis) return { added: false, checked: null };
+  let checked: Record<string, string> = {};
+  try { checked = (await redis.get<Record<string, string>>(DIST_CHECKED_KEY)) ?? {}; } catch { return { added: false, checked: null }; }
+  const now = Date.now();
+  const due = allTickers
+    .filter((t) => priceMap[t]?.length && dateMap[t]?.length === priceMap[t].length)
+    .filter((t) => !(now - Date.parse(checked[t] ?? '') < EVENTS_RECHECK_MS))
+    .sort((a, b) => (Date.parse(checked[a] ?? '') || 0) - (Date.parse(checked[b] ?? '') || 0))
+    .slice(0, EVENTS_PER_REQUEST);
+  if (!due.length) return { added: false, checked: null };
+  let added = false, okCount = 0;
+  const nowIso = new Date(now).toISOString();
+  await Promise.all(due.map(async (t) => {
+    try {
+      const events = await fetchYahooDistributionEvents(t);
+      const factors = distributionFactorsFromEvents({ closes: priceMap[t], dates: dateMap[t] }, events);
+      // meta 감지가 있는 날은 그대로 둔다(그날 Yahoo 등락률 = 배당·자본이득 합). 기록으로 넣은 날은 기록이 바뀌면(자본이득이 늦게 실림) 고친다.
+      let list = [...(store[t] ?? [])];
+      const changed: string[] = [];
+      for (const f of factors) {
+        const i = list.findIndex((e) => e.date === f.date);
+        if (i >= 0 && list[i].src === 'yahoo-meta') continue;
+        if (i >= 0 && Math.abs(list[i].factor - f.factor) < 1e-6) continue;
+        const entry = { ...f, src: 'yahoo-events' as const, seenAt: nowIso };
+        list = i >= 0 ? list.map((e, k) => (k === i ? entry : e)) : [...list, entry];
+        changed.push(f.date);
+      }
+      if (changed.length) {
+        store[t] = list;
+        added = true;
+        logger.info('capital-flows', 'distribution_from_events', { ticker: t, dates: changed });
+      }
+      checked[t] = nowIso;
+      okCount++;
+    } catch (e) {
+      logger.warn('capital-flows', 'dist_events_failed', { ticker: t, error: e });
+    }
+  }));
+  return { added, checked: okCount ? checked : null };   // 확인 시각은 분배를 저장한 뒤에 쓴다(호출부) — 저장이 실패하면 다음 요청이 다시 본다
+}
+
+/** ok=false 면 읽기 실패 — 이번 응답엔 쓰되 Redis 에는 쓰지 않는다(빈 저장소로 기존 기록을 덮지 않게). */
+async function readDistributions(redis: ReturnType<typeof createRedis>): Promise<{ store: DistributionStore; ok: boolean }> {
+  if (!redis) {
+    const copy: DistributionStore = {};
+    for (const [t, list] of Object.entries(DIST_MEMORY_STORE)) copy[t] = [...list];
+    return { store: copy, ok: true };
+  }
+  try {
+    const raw = await redis.get<DistributionStore>(DIST_KEY);
+    const out: DistributionStore = {};
+    if (raw && typeof raw === 'object') {
+      for (const [t, list] of Object.entries(raw)) if (Array.isArray(list)) out[t] = [...list];
+    }
+    return { store: out, ok: true };
+  } catch (e) {
+    logger.warn('capital-flows', 'dist_read_error', { error: e });
+    return { store: {}, ok: false };
+  }
+}
+
+async function applyAndPersistDistributions(
+  allTickers: string[],
+  priceMap: Record<string, number[]>,
+  dateMap: Record<string, string[]>,
+  metaMap: Record<string, YahooQuoteMeta>,
+  store: DistributionStore,
+  redis: ReturnType<typeof createRedis>,
+  storeChanged = false,
+  readFailed = false,
+): Promise<{ distributions: Record<string, string[]>; saved: boolean }> {
+  const nowMs = Date.now();
+  const nowIso = new Date(nowMs).toISOString();
+  const cutoff200 = ymd(nowMs - DIST_RETENTION_DAYS * 86400000);
+  let dirty = storeChanged;
+
+  for (const t of Object.keys(store)) {
+    const before = store[t];
+    const trimmed = before.filter((e) => e && typeof e.date === 'string' && e.date >= cutoff200);
+    if (trimmed.length !== before.length) dirty = true;
+    if (trimmed.length > 0) store[t] = trimmed;
+    else delete store[t];
+  }
+
+  const distributions: Record<string, string[]> = {};
+
+  for (const t of allTickers) {
+    const closes = priceMap[t];
+    const dates = dateMap[t];
+    if (!closes?.length || !dates?.length || closes.length !== dates.length) continue;
+
+    const existing = store[t] ?? [];
+    const m = metaMap[t];
+    const detected = m?.tail ? detectLastBarDistribution(m.tail, m) : null;
+    // meta 감지(그날 Yahoo 등락률 = 배당·자본이득 합)가 기록 기반 항목보다 정확하다 — 같은 날 기록 항목은 덮는다.
+    if (detected && !existing.some((e) => e.date === detected.date && e.src === 'yahoo-meta')) {
+      store[t] = [
+        ...existing.filter((e) => e.date !== detected.date),
+        { date: detected.date, factor: detected.factor, src: 'yahoo-meta', seenAt: nowIso },
+      ];
+      dirty = true;
+      logger.info('capital-flows', 'distribution_detected', {
+        ticker: t,
+        date: detected.date,
+        factor: detected.factor,
+      });
+    }
+
+    const list = store[t];
+    if (!list?.length) continue;
+
+    const last = lastBarDate(dates);
+    const applicable = last ? list.filter((e) => e.date <= last) : list;   // 날짜마다 한 항목(meta 가 기록 항목을 덮는다)
+    if (applicable.length > 0) {
+      priceMap[t] = applyDistributions({ closes, dates }, applicable).closes;
+    }
+
+    if (last) {
+      const lastMs = Date.parse(`${last}T00:00:00Z`);
+      if (Number.isFinite(lastMs)) {
+        const cutoff13w = ymd(lastMs - 91 * 86400000);
+        const inWindow = Array.from(
+          new Set(applicable.filter((e) => e.date >= cutoff13w).map((e) => e.date)),
+        ).sort();
+        if (inWindow.length > 0) distributions[t] = inWindow;
+      }
+    }
+  }
+
+  let saved = true;
+  if (dirty) {
+    if (redis) {
+      try {
+        await loggedRedisSet(redis, 'api.capital-flows', DIST_KEY, store, {});
+      } catch (e) {
+        saved = false;
+        logger.warn('capital-flows', 'dist_write_error', { error: e });
+      }
+    } else if (!readFailed) {
+      DIST_MEMORY_STORE = store;   // Redis 없는 환경
+    }
+  }
+
+  return { distributions, saved };
 }
 
 // ── 마감 종가 보충 (2026-12-08) ── Nasdaq historical 은 그날 봉을 마감 몇 시간 뒤에야 싣는다
@@ -289,9 +524,10 @@ async function fetchAllPrices(
   allTickers: string[],
   twelveKey: string | null,
   finnhubKey: string | null,
-): Promise<{ priceMap: Record<string, number[]>; dateMap: Record<string, string[]>; sourceCount: Record<string, number> }> {
+): Promise<{ priceMap: Record<string, number[]>; dateMap: Record<string, string[]>; metaMap: Record<string, YahooQuoteMeta>; sourceCount: Record<string, number> }> {
   const priceMap: Record<string, number[]> = {};
   const dateMap: Record<string, string[]> = {};
+  const metaMap: Record<string, YahooQuoteMeta> = {};
   const put = (t: string, s: Series) => { priceMap[t] = s.closes; dateMap[t] = s.dates; };
   const sourceCount: Record<string, number> = {};
 
@@ -317,7 +553,8 @@ async function fetchAllPrices(
         try { put(t, await fetchPricesYahoo(t)); sourceCount['yahoo'] = (sourceCount['yahoo'] ?? 0) + 1; }
         catch { priceMap[t] = []; sourceCount['failed'] = (sourceCount['failed'] ?? 0) + 1; }
       }));
-      return { priceMap, dateMap, sourceCount };
+      await fetchMissingYahooMeta(allTickers, metaMap);   // 배당락 감지용 meta 만(종가는 Twelve 그대로)
+      return { priceMap, dateMap, metaMap, sourceCount };
     }
 
     // Twelve Data mostly failed (rate-limit / key exhausted) — fall through to Yahoo batch.
@@ -345,9 +582,10 @@ async function fetchAllPrices(
     const r = batchResults[i];
     if (r.status === 'fulfilled') {
       const batchTickers = batches[i];
+      Object.assign(metaMap, r.value.meta);
       for (const ticker of batchTickers) {
-        if (r.value[ticker]) {
-          put(ticker, r.value[ticker]);
+        if (r.value.series[ticker]) {
+          put(ticker, r.value.series[ticker]);
           sourceCount['yahoo'] = (sourceCount['yahoo'] ?? 0) + 1;
         } else {
           failed.push(ticker);
@@ -409,8 +647,8 @@ async function fetchAllPrices(
     }
   }
 
-  await topUpLatestClose(priceMap, dateMap, allTickers);
-  return { priceMap, dateMap, sourceCount };
+  await topUpLatestClose(priceMap, dateMap, allTickers);   // Yahoo 경로: meta 는 위 spark 묶음에서 이미 받았다(실패한 묶음을 또 부르지 않는다)
+  return { priceMap, dateMap, metaMap, sourceCount };
 }
 
 // ── Analytics ─────────────────────────────────────────────────────────────────
@@ -573,7 +811,7 @@ export async function GET(req: Request) {
   const twelveKey = process.env.TWELVE_DATA_KEY?.trim() || null;
   const finnhubKey = process.env.FINNHUB_KEY?.trim() || null;
   const dataSource = twelveKey ? 'Twelve Data' : 'Yahoo Finance';
-  const cacheKey = `flowvium:capital-flows:v12:${twelveKey ? 'twelve' : 'yahoo'}`;
+  const cacheKey = `flowvium:capital-flows:v13:${twelveKey ? 'twelve' : 'yahoo'}`;
 
   // Module-level memory cache — force=1 시 skip
   if (!force && !redis && CAPITAL_MEMORY_CACHE && Date.now() < CAPITAL_MEMORY_CACHE.expiresAt) {
@@ -617,7 +855,17 @@ export async function GET(req: Request) {
     ...SECTORS.map((s) => s.ticker),
   ]));
 
-  const { priceMap, dateMap, sourceCount } = await fetchAllPrices(allTickers, twelveKey, finnhubKey);
+  const [{ priceMap, dateMap, metaMap, sourceCount }, { store: storedDist, ok: distReadOk }] = await Promise.all([
+    fetchAllPrices(allTickers, twelveKey, finnhubKey),
+    readDistributions(redis),
+  ]);
+  const distRedis = distReadOk ? redis : null;   // 읽기 실패면 이번 요청은 Redis 에 쓰지 않는다
+  // 2026-12-16: 배당락 날 원시 종가 하락을 수익률로 읽었다(EWY 12/15 분배 ~$16 → 1주 -18.57%, 실제 -7.96%). 조정해서 잰다.
+  const fromEvents = await backfillDistributionsFromEvents(allTickers, priceMap, dateMap, storedDist, distRedis);
+  const { distributions, saved: distSaved } = await applyAndPersistDistributions(allTickers, priceMap, dateMap, metaMap, storedDist, distRedis, fromEvents.added, !distReadOk);
+  if (distRedis && fromEvents.checked && distSaved) {
+    try { await loggedRedisSet(distRedis, 'api.capital-flows', DIST_CHECKED_KEY, fromEvents.checked, {}); } catch { /* 다음 요청이 다시 본다 */ }
+  }
   // 기간 수익률: 봉 날짜가 있으면 달력(1주=7일·4주=28일·13주=91일), 없을 때만 봉 개수.
   const periodRet = (t: string, calDays: number, bars: number): number | null => {
     const p = priceMap[t] ?? [], d = dateMap[t] ?? [];
@@ -739,11 +987,13 @@ export async function GET(req: Request) {
     asOf: freshness.asOf,
     staleTickers: freshness.stale,
     periodBasis: 'calendar' as const,
+    distributions,
     updatedAt: new Date().toISOString(),
   };
 
   const hasData = results.length > 0;
-  if (redis) {
+  // 분배 기록을 못 읽은 응답은 조정이 빠졌을 수 있다 — 캐시에 남기지 않는다(다음 요청이 다시 만든다).
+  if (redis && distReadOk) {
     try {
       const staleKey = `${STALE_KEY_PREFIX}:${twelveKey ? 'twelve' : 'yahoo'}`;
       await loggedRedisSet(redis, 'api.capital-flows', cacheKey, response, { ex: CACHE_TTL });

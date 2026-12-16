@@ -2,7 +2,7 @@
 // 사건: 추수감사절 주간에 5봉 전이 11/20(10일 전 저점)이라 EWY '1주' +17.4%.
 //       Nasdaq 일봉에 11/27 봉이 늦게 들어와 11/28~12/1 정오 리포트가 11/25 종가로 '1주 -5.5%'.
 import assert from 'node:assert/strict';
-import { calendarReturn, lastBarDate, staleTickers, parseNasdaqClose, appendClose } from '../../src/lib/period-return.mjs';
+import { calendarReturn, lastBarDate, staleTickers, parseNasdaqClose, appendClose, detectLastBarDistribution, distributionFactorsFromEvents, applyDistributions, yahooTail } from '../../src/lib/period-return.mjs';
 
 // EWY 실측 종가(Nasdaq historical, 2026-12-01 조회)
 const dates = ['2026-11-16', '2026-11-17', '2026-11-18', '2026-11-19', '2026-11-20', '2026-11-23', '2026-11-24', '2026-11-25', '2026-11-27', '2026-11-30'];
@@ -152,5 +152,125 @@ t('parseNasdaqClose: 시간외 끝난 뒤 primaryData 의 정규장 종가(4:00 
 });
 t('parseNasdaqClose: primaryData 의 시간외 마감(8:00 PM ET)은 종가로 안 쓴다', () => {
   assert.equal(parseNasdaqClose({ data: { secondaryData: null, primaryData: { lastSalePrice: '$146.11', lastTradeTimestamp: 'Closed at Dec 7, 2026 8:00 PM ET' } } }), null);
+});
+// ── 배당락(ex-distribution) 보정 (2026-12-16) ───────────────────────────────
+const ewyExDates = ['2026-12-07', '2026-12-08', '2026-12-09', '2026-12-10', '2026-12-11', '2026-12-14', '2026-12-15'];
+const ewyExCloses = [144.15, 146.53, 150.86, 142.93, 142.39, 139.47, 119.32];
+const ewyExSeries = { closes: ewyExCloses, dates: ewyExDates };
+const ewyExTime = Math.floor(Date.parse('2026-12-15T21:00:00Z') / 1000); // 2026-12-15 16:00 America/New_York = 1797368400
+const ewyExMeta = {
+  regularMarketPrice: 119.32,
+  regularMarketChangePercent: -3.297,
+  regularMarketTime: ewyExTime,
+  exchangeTimezoneName: 'America/New_York',
+};
+
+t('EWY 2026-12-15 배당락: 원시 1주 -18.57% → 보정 후 -7.96%', () => {
+  // 보정 전 원시 수익률 문서화
+  assert.equal(calendarReturn(ewyExCloses, ewyExDates, 7), -18.57);
+
+  const det = detectLastBarDistribution(ewyExSeries, ewyExMeta);
+  assert.ok(det);
+  assert.equal(det.date, '2026-12-15');
+  assert.ok(Math.abs(det.factor - 0.884693) < 1e-4, `expected ~0.884693, got ${det.factor}`);
+
+  const adj = applyDistributions(ewyExSeries, [det]);
+  assert.deepEqual(adj.dates, ewyExDates);
+  assert.equal(adj.closes[adj.closes.length - 1], 119.32);
+  assert.equal(calendarReturn(adj.closes, adj.dates, 7), -7.96);
+});
+
+t('detectLastBarDistribution: meta 시각이 마지막 봉보다 하루 뒤면 null', () => {
+  const nextDayMeta = { ...ewyExMeta, regularMarketTime: ewyExTime + 86400 };
+  assert.equal(detectLastBarDistribution(ewyExSeries, nextDayMeta), null);
+});
+
+t('detectLastBarDistribution: 가격 불일치(>0.5%)면 null', () => {
+  const mismatchMeta = { ...ewyExMeta, regularMarketPrice: 120.52 };
+  assert.equal(detectLastBarDistribution(ewyExSeries, mismatchMeta), null);
+});
+
+t('detectLastBarDistribution: 평범한 날(12/14, chg -2.05%)은 null', () => {
+  const normalSeries = { closes: ewyExCloses.slice(0, 6), dates: ewyExDates.slice(0, 6) };
+  const normalMeta = {
+    regularMarketPrice: 139.47,
+    regularMarketChangePercent: -2.05,
+    regularMarketTime: ewyExTime - 86400,
+  };
+  assert.equal(detectLastBarDistribution(normalSeries, normalMeta), null);
+});
+
+t('detectLastBarDistribution: 상승 갭(factor > 1)은 null', () => {
+  const upSeries = { closes: [100, 110], dates: ['2026-12-14', '2026-12-15'] };
+  const upMeta = { regularMarketPrice: 110, regularMarketChangePercent: 1.0, regularMarketTime: ewyExTime };
+  assert.equal(detectLastBarDistribution(upSeries, upMeta), null);
+});
+
+t('detectLastBarDistribution: 액면분할급(factor < 0.5)은 null', () => {
+  const splitSeries = { closes: [100, 40], dates: ['2026-12-14', '2026-12-15'] };
+  const splitMeta = { regularMarketPrice: 40, regularMarketChangePercent: 0, regularMarketTime: ewyExTime };
+  assert.equal(detectLastBarDistribution(splitSeries, splitMeta), null);
+});
+
+t('distributionFactorsFromEvents: EWY 2025-12-16 배당 계산 및 범위 밖 무시', () => {
+  const toySeries = {
+    dates: ['2025-12-12', '2025-12-15', '2025-12-16', '2025-12-17'],
+    closes: [101.0, 100.0, 98.5, 99.0],
+  };
+  const factors = distributionFactorsFromEvents(toySeries, [
+    { date: '2025-12-11', amount: 1.0 },   // 첫 봉 이전 → 무시
+    { date: '2025-12-12', amount: 1.0 },   // 첫 봉과 같은 날 → 무시
+    { date: '2025-12-16', amount: 2.037 }, // 1 - 2.037/100 = 0.97963
+    { date: '2025-12-17', amount: 60.0 },  // factor < 0.5 → 무시
+    { date: '2025-12-18', amount: 1.5 },   // 마지막 봉 이후 → 무시
+  ]);
+  assert.deepEqual(factors, [{ date: '2025-12-16', factor: 0.97963 }]);
+});
+
+t('applyDistributions: 누적 적용·원본 불변·날짜 중복 시 첫 항목 우선', () => {
+  const orig = {
+    dates: ['2026-12-01', '2026-12-05', '2026-12-10'],
+    closes: [100, 100, 100],
+  };
+  const out = applyDistributions(orig, [
+    { date: '2026-12-05', factor: 0.9 },
+    { date: '2026-12-10', factor: 0.8 },
+    { date: '2026-12-05', factor: 0.5 }, // 중복 → 무시
+    { date: 'invalid', factor: 0.9 },    // 잘못된 날짜 → 무시
+    { date: '2026-12-08', factor: 1.2 }, // 잘못된 계수 → 무시
+  ]);
+
+  assert.notEqual(out, orig);
+  assert.notEqual(out.closes, orig.closes);
+  assert.notEqual(out.dates, orig.dates);
+  assert.deepEqual(orig.closes, [100, 100, 100]);
+  assert.deepEqual(orig.dates, ['2026-12-01', '2026-12-05', '2026-12-10']);
+
+  assert.ok(Math.abs(out.closes[0] - 72) < 1e-9, `expected 72, got ${out.closes[0]}`);
+  assert.ok(Math.abs(out.closes[1] - 80) < 1e-9, `expected 80, got ${out.closes[1]}`);
+  assert.equal(out.closes[2], 100);
+  assert.deepEqual(out.dates, orig.dates);
+});
+t('detectLastBarDistribution: 3:2 분할급(factor 0.667)도 분배로 보지 않는다', () => {
+  const s = { closes: [150, 100], dates: ['2026-12-14', '2026-12-15'] };
+  assert.equal(detectLastBarDistribution(s, { regularMarketPrice: 100, regularMarketChangePercent: 0, regularMarketTime: ewyExTime }), null);
+});
+t('detectLastBarDistribution: 앞 봉이 4일 넘게 떨어져 있으면(빠진 봉) null', () => {
+  const s = { closes: [142.39, 119.32], dates: ['2026-12-08', '2026-12-15'] };
+  assert.equal(detectLastBarDistribution(s, ewyExMeta), null);
+});
+t('yahooTail: 12/16 실측 — 마지막 칸(12/15) 종가가 null 이면 meta 가격, 바로 앞 칸과 짝', () => {
+  const ts = [Date.parse('2026-12-11T14:30:00Z') / 1000, Date.parse('2026-12-14T14:30:00Z') / 1000, Date.parse('2026-12-15T14:30:00Z') / 1000];
+  assert.deepEqual(yahooTail(ts, [142.39, 139.47, null], ewyExMeta), { closes: [139.47, 119.32], dates: ['2026-12-14', '2026-12-15'] });
+  assert.deepEqual(detectLastBarDistribution(yahooTail(ts, [142.39, 139.47, null], ewyExMeta), ewyExMeta)?.date, '2026-12-15');
+});
+t('yahooTail: 앞 칸 종가가 비면 undefined(빈 날을 건너뛰지 않는다)', () => {
+  const ts = [Date.parse('2026-12-14T14:30:00Z') / 1000, Date.parse('2026-12-15T14:30:00Z') / 1000, Date.parse('2026-12-16T14:30:00Z') / 1000];
+  const m16 = { ...ewyExMeta, regularMarketTime: Date.parse('2026-12-16T15:00:00Z') / 1000, regularMarketPrice: 118, regularMarketChangePercent: -1.1 };
+  assert.equal(yahooTail(ts, [139.47, null, 118], m16), undefined);
+});
+t('yahooTail: 마지막 칸 날짜가 meta 날짜와 다르면 undefined', () => {
+  const ts = [Date.parse('2026-12-11T14:30:00Z') / 1000, Date.parse('2026-12-14T14:30:00Z') / 1000];
+  assert.equal(yahooTail(ts, [142.39, 139.47], ewyExMeta), undefined);
 });
 console.log('period-return: all pass');

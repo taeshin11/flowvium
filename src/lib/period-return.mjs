@@ -106,3 +106,209 @@ export function appendClose(series, c) {
     dates: [...series.dates, c.date],
   };
 }
+
+/** Unix 초(s)를 거래소 현지 달력 날짜(YYYY-MM-DD)로 변환한다. */
+export function unixToExchangeDate(unixSec, timeZone) {
+  if (typeof unixSec !== 'number' || !Number.isFinite(unixSec) || unixSec <= 0) return null;
+  const tz = typeof timeZone === 'string' && timeZone.trim() ? timeZone.trim() : 'America/New_York';
+  try {
+    const formatted = new Intl.DateTimeFormat('en-CA', {
+      timeZone: tz,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).format(new Date(unixSec * 1000));
+    return ISO_DATE_RE.test(formatted) ? formatted : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Yahoo spark meta(당일 등락률·시각)와 원시 일봉 마지막 2개를 비교해 배당락(ex-distribution)을 감지한다.
+ * 등락률로 설명되지 않는 0.5%~30% 하락(0.7 ≤ factor ≤ 0.995, 앞 봉 1~4일 전)일 때만 { date, factor } 반환.
+ */
+export function detectLastBarDistribution(series, meta) {
+  if (
+    !series ||
+    !Array.isArray(series.closes) ||
+    !Array.isArray(series.dates) ||
+    series.closes.length < 2 ||
+    series.closes.length !== series.dates.length ||
+    !meta ||
+    typeof meta !== 'object'
+  ) {
+    return null;
+  }
+
+  const price = meta.regularMarketPrice;
+  const chg = meta.regularMarketChangePercent;
+  const mktTime = meta.regularMarketTime;
+  if (
+    typeof price !== 'number' || !Number.isFinite(price) || price <= 0 ||
+    typeof chg !== 'number' || !Number.isFinite(chg) ||
+    typeof mktTime !== 'number' || !Number.isFinite(mktTime) || mktTime <= 0
+  ) {
+    return null;
+  }
+
+  const n = series.closes.length;
+  const lastDate = series.dates[n - 1];
+  const lastClose = series.closes[n - 1];
+  const rawPrev = series.closes[n - 2];
+  if (
+    typeof lastDate !== 'string' || !ISO_DATE_RE.test(lastDate) ||
+    typeof lastClose !== 'number' || !Number.isFinite(lastClose) || lastClose <= 0 ||
+    typeof rawPrev !== 'number' || !Number.isFinite(rawPrev) || rawPrev <= 0
+  ) {
+    return null;
+  }
+
+  const metaDate = unixToExchangeDate(mktTime, meta.exchangeTimezoneName);
+  if (metaDate !== lastDate) return null;
+  // 앞 봉이 바로 전 거래일이어야 한다(주말·휴일 포함 4일 이내) — 빠진 봉 사이의 움직임을 분배로 읽지 않는다.
+  const gapDays = (Date.parse(`${lastDate}T00:00:00Z`) - Date.parse(`${series.dates[n - 2]}T00:00:00Z`)) / 86400000;
+  if (!(gapDays >= 1 && gapDays <= 4)) return null;
+
+  if (Math.abs(lastClose - price) / price > 0.005) return null;
+
+  const denom = 1 + chg / 100;
+  if (!(denom > 0)) return null;
+
+  const impliedPrev = price / denom;
+  const rawFactor = impliedPrev / rawPrev;
+  // 0.7 미만은 분할(2:1=0.5·3:2=0.667)일 수 있다 — 분배로 보지 않는다(분할은 원천이 이미 고쳐 싣는다).
+  if (!Number.isFinite(rawFactor) || rawFactor < 0.7 || rawFactor > 0.995) return null;
+
+  return { date: lastDate, factor: Number(rawFactor.toFixed(6)) };
+}
+
+/**
+ * 배당·자본이득 이벤트 목록({ date, amount })에서 시계열 범위 내 조정 계수 목록을 계산한다.
+ * 같은 ex-date 의 이벤트는 금액을 합산하고, 0.5 ≤ factor < 1 인 항목만 반환한다.
+ */
+export function distributionFactorsFromEvents(series, events) {
+  if (
+    !series ||
+    !Array.isArray(series.closes) ||
+    !Array.isArray(series.dates) ||
+    series.closes.length < 2 ||
+    series.closes.length !== series.dates.length ||
+    !Array.isArray(events)
+  ) {
+    return [];
+  }
+
+  const firstDate = series.dates[0];
+  const lastDate = series.dates[series.dates.length - 1];
+  if (typeof firstDate !== 'string' || typeof lastDate !== 'string') return [];
+
+  const byDate = new Map();
+  for (const ev of events) {
+    if (
+      !ev ||
+      typeof ev !== 'object' ||
+      typeof ev.date !== 'string' ||
+      !ISO_DATE_RE.test(ev.date) ||
+      typeof ev.amount !== 'number' ||
+      !Number.isFinite(ev.amount) ||
+      ev.amount <= 0
+    ) {
+      continue;
+    }
+    if (ev.date <= firstDate || ev.date > lastDate) continue;
+    byDate.set(ev.date, (byDate.get(ev.date) ?? 0) + ev.amount);
+  }
+
+  const out = [];
+  for (const [date, amount] of [...byDate.entries()].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))) {
+    let rawPrev = null;
+    for (let i = series.dates.length - 1; i >= 0; i--) {
+      if (series.dates[i] < date) {
+        rawPrev = series.closes[i];
+        break;
+      }
+    }
+    if (typeof rawPrev !== 'number' || !Number.isFinite(rawPrev) || rawPrev <= 0) continue;
+    const rawFactor = 1 - amount / rawPrev;
+    if (!Number.isFinite(rawFactor) || rawFactor < 0.5 || rawFactor >= 1) continue;
+    const factor = Number(rawFactor.toFixed(6));
+    if (factor < 0.5 || factor >= 1) continue;
+    out.push({ date, factor });
+  }
+  return out;
+}
+
+/**
+ * 배당 조정 계수 목록을 적용한 새 시계열을 반환한다(원본 미변경).
+ * 각 { date, factor } 에 대해 barDate < date 인 모든 종가에 factor 를 누적 곱한다.
+ * 동일 날짜 중복 시 adjustments 배열에서 먼저 나온 유효 항목을 우선한다.
+ */
+export function applyDistributions(series, adjustments) {
+  if (
+    !series ||
+    !Array.isArray(series.closes) ||
+    !Array.isArray(series.dates) ||
+    series.closes.length !== series.dates.length
+  ) {
+    return series;
+  }
+
+  const seen = new Set();
+  const valid = [];
+  if (Array.isArray(adjustments)) {
+    for (const adj of adjustments) {
+      if (
+        !adj ||
+        typeof adj !== 'object' ||
+        typeof adj.date !== 'string' ||
+        !ISO_DATE_RE.test(adj.date) ||
+        typeof adj.factor !== 'number' ||
+        !Number.isFinite(adj.factor) ||
+        adj.factor <= 0 ||
+        adj.factor >= 1
+      ) {
+        continue;
+      }
+      if (seen.has(adj.date)) continue;
+      seen.add(adj.date);
+      valid.push({ date: adj.date, factor: adj.factor });
+    }
+  }
+
+  const dates = [...series.dates];
+  if (valid.length === 0) {
+    return { closes: [...series.closes], dates };
+  }
+
+  const closes = series.closes.map((c, i) => {
+    let mult = 1;
+    const d = dates[i];
+    for (const adj of valid) {
+      if (d < adj.date) mult *= adj.factor;
+    }
+    return c * mult;
+  });
+  return { closes, dates };
+}
+
+/**
+ * 배당락 감지용 Yahoo 마지막 두 봉 — 걸러지기 전 원시 배열(timestamp·close)에서 **바로 붙은** 마지막 두 칸만 본다.
+ * 마지막 칸 날짜가 meta 날짜와 같아야 하고, 그 칸 종가가 비었으면(2026-12-16 실측: 12/15 close=null) meta 가격을 쓴다.
+ * 바로 앞 칸 종가가 비었으면 undefined — 빈 날을 건너뛰면 그날의 실제 하락까지 분배로 읽는다.
+ */
+export function yahooTail(stamps, closes, meta) {
+  if (!Array.isArray(stamps) || !Array.isArray(closes) || !meta || typeof meta !== 'object') return undefined;
+  const n = Math.min(stamps.length, closes.length);
+  if (n < 2 || typeof meta.regularMarketTime !== 'number') return undefined;
+  const tz = meta.exchangeTimezoneName;
+  const metaDate = unixToExchangeDate(meta.regularMarketTime, tz);
+  const lastTs = stamps[n - 1], prevTs = stamps[n - 2];
+  if (!metaDate || typeof lastTs !== 'number' || typeof prevTs !== 'number') return undefined;
+  if (unixToExchangeDate(lastTs, tz) !== metaDate) return undefined;
+  const last = closes[n - 1] ?? meta.regularMarketPrice;
+  const prev = closes[n - 2];
+  const prevDate = unixToExchangeDate(prevTs, tz);
+  if (typeof last !== 'number' || !Number.isFinite(last) || typeof prev !== 'number' || !Number.isFinite(prev) || !prevDate) return undefined;
+  return { closes: [prev, last], dates: [prevDate, metaDate] };
+}

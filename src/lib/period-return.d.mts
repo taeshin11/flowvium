@@ -14,3 +14,39 @@ export interface PriceSeries {
 
 export function parseNasdaqClose(info: unknown): NasdaqClose | null;
 export function appendClose(series: PriceSeries, c: NasdaqClose | null | undefined): PriceSeries;
+
+export interface YahooQuoteMeta {
+  regularMarketPrice?: number;
+  regularMarketChangePercent?: number;
+  regularMarketTime?: number;
+  exchangeTimezoneName?: string;
+  /** Yahoo 자기 시계열의 마지막 두 봉(배당락 감지용) */
+  tail?: PriceSeries;
+}
+
+export interface DistributionAdjustment {
+  date: string;
+  factor: number;
+}
+
+export interface DistributionEvent {
+  date: string;
+  amount: number;
+}
+
+export function detectLastBarDistribution(
+  series: PriceSeries | null | undefined,
+  meta: YahooQuoteMeta | null | undefined,
+): DistributionAdjustment | null;
+
+export function distributionFactorsFromEvents(
+  series: PriceSeries | null | undefined,
+  events: readonly DistributionEvent[] | null | undefined,
+): DistributionAdjustment[];
+
+export function applyDistributions(
+  series: PriceSeries,
+  adjustments: readonly DistributionAdjustment[] | null | undefined,
+): PriceSeries;
+export function unixToExchangeDate(unixSec: number, timeZone?: string): string | null;
+export function yahooTail(stamps: (number | null | undefined)[], closes: (number | null | undefined)[], meta: YahooQuoteMeta | null | undefined): PriceSeries | undefined;
