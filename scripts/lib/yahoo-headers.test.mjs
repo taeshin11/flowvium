@@ -34,7 +34,7 @@ const status = async (url, headers) => {
   } catch { return null; }
 };
 
-const TRIES = 6;
+const TRIES = 6, MIN_ANSWERS = 3;
 let judged = 0;
 for (const [name, url] of Object.entries(URLS)) {
   const controls = [];
@@ -43,9 +43,14 @@ for (const [name, url] of Object.entries(URLS)) {
   if (control !== 200) { console.log(`  - [${name}] 대조군 ${control} — Yahoo 접속 불가·속도 제한, 판정 안 함`); continue; }
   const ours = [];
   for (let i = 0; i < TRIES; i++) ours.push(await status(url, YAHOO_HEADERS));
+  // 답이 없는 연결(null: 네트워크 오류·8초 초과)은 거절도 수락도 아니다 — 거절(429·비JSON 등)만 실패로 센다.
+  //   12/17 푸시 전 검사(테스트 377개 동시)에서 6번 중 3번이 무응답이라 통과할 헤더가 실패로 찍혔다.
+  const answered = ours.filter((x) => x !== null), refused = answered.filter((x) => x !== 200);
+  const shown = ours.map((x) => x ?? '무응답').join(' ');
+  if (answered.length < MIN_ANSWERS && !refused.length) { console.log(`  - [${name}] 답이 ${answered.length}번뿐(${shown}) — 판정 안 함`); continue; }
   judged++;
-  ours.every((x) => x === 200) ? ok(`[${name}] 사이트 헤더 새 연결 ${TRIES}번 모두 200 (대조군 ${control})`)
-    : bad(`[${name}] 사이트 헤더 ${ours.join(' ')} — 대조군은 ${control}. UA: ${YAHOO_HEADERS['User-Agent']}`);
+  !refused.length ? ok(`[${name}] 사이트 헤더 새 연결 ${answered.length}/${TRIES}번 답 모두 200 (대조군 ${control})`)
+    : bad(`[${name}] 사이트 헤더 거절 ${shown} — 대조군은 ${control}. UA: ${YAHOO_HEADERS['User-Agent']}`);
 }
 
 if (!judged) { console.log('\n⏭  Yahoo 에 닿지 않아 건너뜀'); process.exit(SKIP_CODE); }
