@@ -27,9 +27,13 @@ export const BGM_MIN_GAP_DB = 18;
 const FADE_IN = 0.3, FADE_OUT = 0.8;
 
 /** 입력 [0:a]=내레이션(영상 소리), [1:a]=곡 → [a]=믹스, [bedonly]=섞인 배경. */
-export function bgmFilter({ voiceI, durSec, gapDb = BGM_GAP_DB }) {
+/** tailSec: 끝 카드 길이 — 2026-12-17 IR 조건(끝 광고는 자기 BGM 만). 페이드아웃을 카드 앞에서 끝낸다(afade out 뒤는 무음).
+ *  곡을 잘라 apad 로 채우면 출력이 0.2초 짧아져 카드 끝이 잘렸다 — 자르지 않고 페이드 위치만 옮긴다(길이 그대로). */
+export function bgmFilter({ voiceI, durSec, gapDb = BGM_GAP_DB, tailSec = 0 }) {
   const bedI = Math.max(-70, voiceI - gapDb);
-  const outSt = Math.max(0, durSec - FADE_OUT);
+  const tail = Number(tailSec) > 0 && Number(tailSec) < durSec ? Number(tailSec) : 0;
+  const end = Number((durSec - tail).toFixed(3));
+  const outSt = Math.max(0, end - FADE_OUT);
   return `[1:a]loudnorm=I=${bedI.toFixed(1)}:TP=-2:LRA=7,`
     + 'equalizer=f=900:t=q:w=1.6:g=-6,equalizer=f=2200:t=q:w=1.6:g=-5,'
     + 'highpass=f=70,lowpass=f=9000,'
@@ -45,17 +49,32 @@ export function bgmGapOk(voiceI, bedI, min = BGM_MIN_GAP_DB) {
   return { ok: Number.isFinite(gap) && gap >= min, gap };
 }
 
-function durationOf(path) {
+export function durationOf(path) {
   const m = String(spawnSync(ffmpegPath, ['-hide_banner', '-i', path], { encoding: 'utf8' }).stderr ?? '')
     .match(/Duration: (\d+):(\d+):([\d.]+)/);
   return m ? +m[1] * 3600 + +m[2] * 60 + +m[3] : null;
 }
 
 /**
+ * 끝 카드 구간에서 채널 곡을 뺄 길이. 2026-12-17 IR 조건 '끝 광고는 자기 BGM 만' — 자기 소리가 있는 카드만 뺀다
+ * (소리 없는 카드(v16 −91 dB)에서 곡을 빼면 끝이 뚝 끊긴다). 길이를 못 읽으면 0 과 이유.
+ * @returns {{ sec:number, reason?:string }}
+ */
+export function cardTailSec(path) {
+  const sec = durationOf(path);
+  if (!(sec > 0)) return { sec: 0, reason: '끝 카드 길이를 못 읽었다 — 곡을 끝까지 깐다' };
+  const e = String(spawnSync(ffmpegPath, ['-hide_banner', '-i', path, '-map', '0:a?', '-af', 'volumedetect', '-f', 'null', '-'],
+    ffmpegOpts({ encoding: 'utf8', stdio: ['ignore', 'ignore', 'pipe'] })).stderr ?? '');
+  const mean = Number(e.match(/mean_volume: (-?[\d.]+) dB/)?.[1]);
+  if (!(mean > -60)) return { sec: 0, reason: `끝 카드에 자기 소리가 없다(${Number.isFinite(mean) ? mean : '소리 없음'} dB) — 곡을 끝까지 깐다` };
+  return { sec };
+}
+
+/**
  * input(영상) 에 bed(곡) 를 깔아 output 에 쓴다. 영상은 복사.
  * @returns {{ok:boolean, reason?:string, voiceI?:number, bedI?:number, gap?:number}}
  */
-export function mixBgm({ input, bed, output, workDir, target = BGM_GAP_DB }) {
+export function mixBgm({ input, bed, output, workDir, target = BGM_GAP_DB, tailSec = 0 }) {
   const v = measure(['-i', input]);
   if (!v || !Number.isFinite(v.I) || v.I < -70) return { ok: false, reason: `내레이션 음량을 못 쟀다(${v?.I})` };
   const durSec = durationOf(input);
@@ -67,7 +86,7 @@ export function mixBgm({ input, bed, output, workDir, target = BGM_GAP_DB }) {
     passes++;
     const r = spawnSync(ffmpegPath, [
       '-v', 'error', '-i', input, '-stream_loop', '-1', '-i', bed,   // 영상 길이만큼 곡을 반복
-      '-filter_complex', bgmFilter({ voiceI: v.I, durSec, gapDb: pre }),
+      '-filter_complex', bgmFilter({ voiceI: v.I, durSec, gapDb: pre, tailSec }),
       '-map', '0:v?', '-map', '[a]', '-c:v', 'copy', ...audioArgs(), '-shortest', '-y', output,
       '-map', '[bedonly]', '-y', bedOut,
     ], ffmpegOpts({ stdio: ['ignore', 'ignore', 'pipe'] }));

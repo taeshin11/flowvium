@@ -9,7 +9,10 @@ export const PROMO_FILES = { aisvi: 'assets/outro/aisvi-card.mp4', flowvium: 'as
  *  무음 소리 길을 붙여 본편 규격으로 다시 감싼 것. 있으면 aisvi 자리는 판(a/b/c)과 상관없이 이것(판 기호는 설명란 utm_content 용으로 유지). */
 /** 2026-11-04 사장님(Mac mini2 경유): v45(카톡 비서→버스→경제 뉴스→엑셀→「카톡에서 에이스비 검색」)로 전면 교체 — v44 는 휙 잡음이라 안 쓴다.
  *  짧은 판이 오기 전엔 v16 유지 — 앞이 새 판. */
-export const AISVI_SHORT_ADS = ['assets/outro/aisvi-ad-kakao-v45.mp4', 'assets/outro/aisvi-ad-kakao-v16.mp4'];
+/** 2026-12-17 사장님(Mac mini2 경유): IR 의 v21 3초 첫 화면 판(AISVI_v21_첫화면_3초, 원본 md5 8a65a8a3…)으로 교체 — 원본은 버튼 y≈1600·제목 x>930 이라
+ *  크기·위치만 0.6배(646×1150, x142·y250, 바탕은 원본 노랑 fee601)로 맞췄다. 내용·문구·색 그대로, 원본은 aisvi-ad-v21-orig.mp4.
+ *  이 구간엔 채널 배경음을 깔지 않는다(IR 조건 — lib/bgm-mix tailSec). v45·v16 은 되돌림용으로 뒤에 남긴다. */
+export const AISVI_SHORT_ADS = ['assets/outro/aisvi-ad-v21.mp4', 'assets/outro/aisvi-ad-kakao-v45.mp4', 'assets/outro/aisvi-ad-kakao-v16.mp4'];
 export const AISVI_SHORT_AD = AISVI_SHORT_ADS[0];
 export const promoFor = (seed) => (Math.floor(Math.abs(Math.trunc(Number(seed) || 0)) / 4) % 2 === 0 ? 'aisvi' : 'flowvium');
 

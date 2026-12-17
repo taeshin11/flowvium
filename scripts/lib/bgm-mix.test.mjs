@@ -11,7 +11,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync } from 'fs';
 import { join } from 'path';
 import { tmpdir } from 'os';
 import { createRequire } from 'module';
-import { bgmFilter, bgmGapOk, BGM_GAP_DB, BGM_MIN_GAP_DB, mixBgm } from './bgm-mix.mjs';
+import { bgmFilter, bgmGapOk, BGM_GAP_DB, BGM_MIN_GAP_DB, mixBgm, cardTailSec } from './bgm-mix.mjs';
 import { measure } from './loudness.mjs';
 const FF = createRequire(import.meta.url)('ffmpeg-static');
 let fail = 0;
@@ -55,6 +55,46 @@ const dir = mkdtempSync(join(tmpdir(), 'bgm-mix-test-'));
       ? ok(`[3b] ${name} — 잰 간격 ${r.gap.toFixed(1)}dB (목표 ${BGM_GAP_DB}, ${r.passes}회)`)
       : bad(`[3b] ${name} ${JSON.stringify(r)}`);
   }
+}
+{ // [5] 2026-12-17 사장님(IR 조건, Mac mini2 경유): 끝 광고(AISVI v21 3초판)는 **자기 BGM 만** — 채널 배경음이 겹치면 안 된다.
+  //   종전엔 곡이 영상 전체(끝 카드 포함)에 깔리고 마지막 0.8초에만 줄었다. tailSec(끝 카드 길이) 앞에서 곡을 끝낸다.
+  const f = bgmFilter({ voiceI: -16, durSec: 30, gapDb: 20, tailSec: 3 });
+  (/atrim=0:30[,;]/.test(f) && /afade=t=out:st=26\.2:d=0\.8/.test(f))
+    ? ok('[5a] 끝 카드 3초 앞(27초)에 곡 페이드아웃이 끝난다(그 뒤 무음, 곡 길이는 30초 그대로)') : bad(`[5a] ${f}`);
+  // 실제로 섞어 꼬리 구간을 잰다 — 0~4초 소리(내레이션 대역), 4~6초 무음(끝 카드 자리). 곡이 남아 있으면 꼬리에서 들린다.
+  const v = join(dir, 'v5.mp4'), out0 = join(dir, 'o5-none.mp4'), out1 = join(dir, 'o5-tail.mp4');
+  spawnSync(FF, ['-v', 'error', '-y', '-f', 'lavfi', '-i', 'color=c=gray:s=64x64:d=6', '-f', 'lavfi',
+    '-i', 'sine=f=300:d=6,volume=0.3,apulsator=hz=1,volume=enable=\'gte(t,4)\':volume=0', '-shortest', '-c:v', 'libx264', '-c:a', 'aac', '-ac', '1', v]);
+  // 꼬리는 섞인 배경만 따로 낸 트랙(bgm-bed-only.wav)에서 카드 시작(4.0초)부터 잰다 — 완성본에서 재면 AAC 가 번진 내레이션 끝이 섞인다.
+  const bedTailMax = () => {
+    const r = spawnSync(FF, ['-hide_banner', '-ss', '4.0', '-i', join(dir, 'bgm-bed-only.wav'), '-af', 'volumedetect', '-f', 'null', '-'], { encoding: 'utf8' });
+    const m = String(r.stderr).match(/max_volume: (-?[\d.]+|-inf) dB/);
+    return m ? (m[1] === '-inf' ? -Infinity : Number(m[1])) : null;
+  };
+  const r0 = mixBgm({ input: v, bed: join(dir, 'bed.wav'), output: out0, workDir: dir });
+  const m0 = r0.ok ? bedTailMax() : null;
+  const r1 = mixBgm({ input: v, bed: join(dir, 'bed.wav'), output: out1, workDir: dir, tailSec: 2 });
+  const m1 = r1.ok ? bedTailMax() : null;
+  (m0 != null && m0 > -50) ? ok(`[5b] (잣대 확인) tailSec 없으면 끝 카드 자리에 곡이 들린다 — 최대 ${m0} dB`) : bad(`[5b] 잣대가 곡을 못 잡는다 ${JSON.stringify(r0)} max=${m0}`);
+  (m1 != null && m1 < -60) ? ok(`[5c] tailSec=2 면 끝 카드 자리에 곡 없음 — 최대 ${m1} dB`) : bad(`[5c] 끝 카드 자리에 곡이 남았다 ${JSON.stringify(r1)} max=${m1}`);
+  // 영상 길이는 tailSec 이 없을 때와 같아야 한다 — 곡을 잘라 채우던 첫 판은 0.16초 짧아져 카드 끝이 잘렸다.
+  const vdur = (file) => {   // 영상 스트림만 복사로 끝까지 읽어 마지막 time= 을 본다(ffprobe 없이)
+    const err = String(spawnSync(FF, ['-hide_banner', '-i', file, '-map', '0:v', '-c', 'copy', '-f', 'null', '-'], { encoding: 'utf8' }).stderr);
+    return Number(err.match(/time=\d+:\d+:([\d.]+)/g)?.pop()?.split(':').pop());
+  };
+  const d0 = r0.ok ? vdur(out0) : 0, d1 = r1.ok ? vdur(out1) : -1;
+  (d0 > 5.5 && Math.abs(d1 - d0) < 0.02) ? ok(`[5d] 영상 길이 그대로 ${d1}초 (tailSec 없을 때 ${d0}초)`) : bad(`[5d] 길이 ${d1} vs ${d0}`);
+  // [5f] 자기 소리가 있는 카드만 곡을 뺀다 — 소리 없는 카드(v16)는 곡을 끝까지(뚝 끊기지 않게), 못 읽으면 이유와 0
+  const silent = join(dir, 'silent-card.mp4'), loud = join(dir, 'loud-card.mp4');
+  spawnSync(FF, ['-v', 'error', '-y', '-f', 'lavfi', '-i', 'color=c=yellow:s=64x64:d=3', '-f', 'lavfi', '-i', 'anullsrc=r=44100:cl=mono', '-t', '3', '-c:v', 'libx264', '-c:a', 'aac', silent]);
+  spawnSync(FF, ['-v', 'error', '-y', '-f', 'lavfi', '-i', 'color=c=yellow:s=64x64:d=3', '-f', 'lavfi', '-i', 'sine=f=440:d=3,volume=0.3', '-t', '3', '-c:v', 'libx264', '-c:a', 'aac', '-ac', '1', loud]);
+  const cs = cardTailSec(silent), cl = cardTailSec(loud), cn = cardTailSec(join(dir, 'none.mp4'));
+  (cs.sec === 0 && cs.reason && Math.abs(cl.sec - 3) < 0.1 && !cl.reason && cn.sec === 0 && cn.reason)
+    ? ok(`[5f] 소리 있는 카드 ${cl.sec.toFixed(2)}초 뺀다 · 소리 없는 카드 0(${cs.reason.slice(0, 18)}…) · 없는 파일 0`) : bad(`[5f] ${JSON.stringify([cs, cl, cn])}`);
+  // 끝 카드를 붙이는 두 경로가 모두 카드 길이를 넘긴다
+  const ms = readFileSync(new URL('../video/make-shorts.mjs', import.meta.url), 'utf8');
+  const eg = readFileSync(new URL('../video/make-evergreen-short.mjs', import.meta.url), 'utf8');
+  (/mixBgm\(\{[^\n]*tailSec/.test(ms) && /mixBgm\(\{[^\n]*tailSec/.test(eg)) ? ok('[5e] make-shorts·make-evergreen-short 가 끝 카드 길이(tailSec)를 넘긴다') : bad('[5e] tailSec 연결 안 됨');
 }
 { // [4] 연결 — make-shorts 가 이 모듈로 섞는다(고정 −20 LUFS 가 남아 있지 않다)
   const ms = readFileSync(new URL('../video/make-shorts.mjs', import.meta.url), 'utf8');

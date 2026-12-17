@@ -28,7 +28,7 @@ import { ROOT } from '../lib/project-root.mjs';
 import { ffmpegOpts } from '../lib/ffmpeg-timeout.mjs';
 import { loadEnvLocal } from '../lib/llm-config.mjs';
 import { measure as measureLoudness, normalize as normalizeLoudness } from '../lib/loudness.mjs';
-import { mixBgm } from '../lib/bgm-mix.mjs';
+import { mixBgm, cardTailSec } from '../lib/bgm-mix.mjs';
 import { licensedBeds } from '../lib/bgm-beds.mjs';
 import { cuesFromAlignment, fillGaps } from '../lib/subtitle.mjs';
 import { synthesizeKoreanAuto } from '../lib/tts-korean.mjs';
@@ -157,7 +157,8 @@ async function render(item) {
   }
   // 끝 카드 — 이 풀은 사이트(flowvium.net) 카드로 고정. 설명 영상 다음에 '전체 분석' 으로 이어진다.
   const pick = (await import('../lib/promo-card.mjs')).promoPath('flowvium', ROOT);
-  if (pick.path && existsSync(pick.path)) parts.push(pick.path);
+  let cardSec = 0;   // 끝 카드 구간엔 채널 배경음을 깔지 않는다(make-shorts 와 같은 규칙)
+  if (pick.path && existsSync(pick.path)) { parts.push(pick.path); const ct = cardTailSec(pick.path); cardSec = ct.sec; if (ct.reason) log(`  ⚠ ${ct.reason}`); }
   const OUT = `${WORK}/shorts-ko.mp4`;
   writeFileSync(`${WORK}/list.txt`, parts.map((p) => `file '${p}'`).join('\n'));
   // 소리 규격이 어긋나도 copy 이어붙이기는 exit 0 이다(make-shorts 2026-09-14) — 처음부터 소리만 다시 인코딩한다.
@@ -170,7 +171,7 @@ async function render(item) {
   const { beds } = licensedBeds(bgmDir);
   if (beds.length) {
     const bed = beds[[...item.id].reduce((n, c) => n + c.charCodeAt(0), 0) % beds.length];
-    const r = mixBgm({ input: OUT, bed: join(bgmDir, bed), output: `${WORK}/with-bgm.mp4`, workDir: WORK });
+    const r = mixBgm({ input: OUT, bed: join(bgmDir, bed), output: `${WORK}/with-bgm.mp4`, workDir: WORK, tailSec: cardSec });
     if (r.ok) copyFileSync(`${WORK}/with-bgm.mp4`, OUT);
     log(r.ok ? `  음악 ${bed} (${r.gap.toFixed(1)}dB 아래)` : `  ⚠ 배경음 없이: ${r.reason}`);
   }

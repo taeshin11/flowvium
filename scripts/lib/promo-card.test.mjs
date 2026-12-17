@@ -52,6 +52,13 @@ const bad = (m) => { console.log(`  FAIL  ${m}`); fail++; };
   const n2 = promoPath('aisvi', r2, { version: 'a' });
   (AISVI_SHORT_ADS?.[0] === AISVI_SHORT_AD && n1.path.endsWith('aisvi-ad-kakao-v16.mp4') && n2.path.endsWith('aisvi-ad-kakao-v45.mp4') && n2.version === 'a')
     ? ok('[2f] v45 짧은 판이 있으면 그것, 아직 없으면 v16 유지') : bad(`[2f] ${JSON.stringify([n1, n2])}`);
+  // [2g] 2026-12-17 사장님(Mac mini2 경유): 쇼츠 끝 AISVI 광고를 IR 의 v21 3초 첫 화면 판으로 교체(크기·위치만 조정, 안전영역 안).
+  //   v21 파일이 있으면 그것, 없으면 v45(되돌림). 실제 저장소에서도 v21 을 고른다.
+  writeFileSync(join(r2, 'assets/outro/aisvi-ad-v21.mp4'), 'x');
+  const n3 = promoPath('aisvi', r2, { version: 'a' });
+  const live = promoPath('aisvi', new URL('../../', import.meta.url).pathname);
+  (AISVI_SHORT_AD.endsWith('aisvi-ad-v21.mp4') && n3.path.endsWith('aisvi-ad-v21.mp4') && n2.path.endsWith('aisvi-ad-kakao-v45.mp4') && live.path?.endsWith('aisvi-ad-v21.mp4'))
+    ? ok('[2g] v21 3초판이 있으면 그것(저장소 실물도), 없으면 v45') : bad(`[2g] ${JSON.stringify([n3, live, AISVI_SHORT_AD])}`);
   const d = promoPath('nope', mkdtempSync(join(tmpdir(), 'promo-empty-')));
   (d.path === null) ? ok('[2c] 둘 다 없으면 광고 없이') : bad(`[2c] ${JSON.stringify(d)}`);
 }

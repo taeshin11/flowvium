@@ -37,7 +37,7 @@ import { fitScript } from '../lib/script-budget.mjs';
 import { bestQuote } from '../lib/quote-card.mjs';
 import { searchCcVideos, downloadCcClip, ccDownloadReady, ccBudgetLeft } from '../lib/youtube-cc.mjs';
 import { measure as measureLoudness, normalize as normalizeLoudness } from '../lib/loudness.mjs';
-import { mixBgm } from '../lib/bgm-mix.mjs';
+import { mixBgm, cardTailSec } from '../lib/bgm-mix.mjs';
 import { licensedBeds } from '../lib/bgm-beds.mjs';
 import { tagBriefScenes, briefMeta, leadStory, thumbHeadline, footageFloor, sceneHeadlines } from '../lib/brief-scenes.mjs';
 import { personPortraits, searchTerms, searchCommons, searchOpenverse, searchArchiveVideo, searchKoglCommons, pickFootageMany, preferKorean, creditLine, titleRelevant, hasDistinctiveTerm, isRealFootage, koreanEntities, properNounsFrom, preferRecent, dropArchival, needsKoreaAnchor, looksKorean, isBarePlace, canSearchAlone, isVaguePlaceQuery } from '../lib/footage.mjs';
@@ -2439,6 +2439,7 @@ for (let i = 0; i < scenes.length; i++) {
 }
 
 let PROMO_USED = null;   // 실제로 붙인 광고 카드(aisvi|flowvium) — 메타에 남긴다
+let PROMO_SEC = 0;       // 끝 카드 길이 — 그 구간엔 채널 배경음을 깔지 않는다(2026-12-17 IR 조건: 끝 광고는 자기 BGM 만)
 let AD_VERSION_USED = null;   // 2026-10-28 aisvi 끝 카드 판(a|b|c) — 메타에 남긴다
 // ── 고정 홍보 클립 붙이기 (2026-09-09 사용자 요청) ─────────────────────────────
 //   "영상마다 맨 마지막에 aisvi 홍보 멘트랑 장면 넣어줘" · "고정 영상 하나 만들어놓고 계속 붙이면될듯"
@@ -2461,7 +2462,7 @@ let AD_VERSION_USED = null;   // 2026-10-28 aisvi 끝 카드 판(a|b|c) — 메�
   // 2026-09-17: 광고만 따로 재면 -17.3 LUFS 라 본편(-22)보다 크게 튈 줄 알았다. 실제 쇼츠를 재 보니
   //   안에 든 광고는 -23.0 · 본편 -22.5 로 차이 0.5dB — 뒤의 배경음 단계(amix)가 둘을 같이 낮춘다.
   //   파일 하나만 잰 오판이었다. 그래서 여기서 크기를 따로 맞추지 않는다(맨 끝의 최종 음량만 맞춘다).
-  if (promo && existsSync(promo)) { parts.push(promo); log(`[화면] 2초 광고 카드를 끝에 붙인다 (${PROMO_USED === 'flowvium' ? 'flowvium.net' : 'aisviagent.com'}${pick.fallback ? ' — 원한 카드가 없어 대신' : ''})`); }
+  if (promo && existsSync(promo)) { parts.push(promo); const ct = cardTailSec(promo); PROMO_SEC = ct.sec; if (ct.reason) log(`[음악] ⚠ ${ct.reason}`); log(`[화면] ${PROMO_SEC ? `${PROMO_SEC.toFixed(1)}초 ` : ''}광고 카드를 끝에 붙인다 (${PROMO_USED === 'flowvium' ? 'flowvium.net' : 'aisviagent.com'}${pick.fallback ? ' — 원한 카드가 없어 대신' : ''})`); }
   else if (!promo) { log('[화면] 끝 광고 카드 없음(SHORTS_PROMO=none)'); }
   else { PROMO_USED = null; log('[화면] 광고 카드가 없다 — 없이 간다 (node scripts/video/make-outro-clip.mjs --card [--brand flowvium] 로 만든다)'); }
 }
@@ -2513,7 +2514,7 @@ if (cat.status !== 0) { console.error(`❌ 이어붙이기 실패:\n${String(cat
     const withBgm = `${WORK}/with-bgm.mp4`;
     // 2026-10-17 사장님 "시청 방해 안 하는 배경음악" — 곡을 −20 LUFS 고정이 아니라 **이 회차 내레이션보다
     //   20dB 아래**로 맞추고, 페이드 0.3/0.8초, 섞인 배경을 다시 재서 18dB 보다 가까우면 음악 없이 간다(lib/bgm-mix).
-    const r = mixBgm({ input: OUT, bed, output: withBgm, workDir: WORK });
+    const r = mixBgm({ input: OUT, bed, output: withBgm, workDir: WORK, tailSec: PROMO_SEC });
     if (r.ok) {
       copyFileSync(withBgm, OUT);
       log(`[음악] ${beds[shortsPublishedCount() % beds.length]} — 내레이션 ${r.voiceI.toFixed(1)} · 배경 ${r.bedI.toFixed(1)} LUFS (${r.gap.toFixed(1)}dB 아래, 말할 때 더킹)`);
