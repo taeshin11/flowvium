@@ -1,19 +1,19 @@
 {
- "at": "2026-12-16T22:11:18.514Z",
+ "at": "2026-12-17T07:11:21.799Z",
  "universe": 1105,
- "failed": 12,
+ "failed": 14,
  "kr": {
-  "n": 421,
-  "below200": 334,
+  "n": 420,
+  "below200": 332,
   "deadCross": 359,
-  "either": 372,
-  "pct": 0.884
+  "either": 369,
+  "pct": 0.879
  },
  "us": {
-  "n": 660,
-  "below200": 389,
-  "deadCross": 315,
-  "either": 411,
-  "pct": 0.623
+  "n": 659,
+  "below200": 388,
+  "deadCross": 314,
+  "either": 410,
+  "pct": 0.622
  }
 }
