@@ -1,45 +1,64 @@
 {
-  "generatedAt": "2026-12-18T07:20:38.799Z",
+  "generatedAt": "2026-12-18T22:20:40.601Z",
   "universe": "KOSDAQ",
   "scanned": 224,
-  "count": 2,
+  "count": 3,
   "strongCount": 1,
-  "watchCount": 1,
+  "watchCount": 2,
   "officialFewAccount": 0,
   "watchlist": [
     {
       "ticker": "199480.KQ",
       "name": "뱅크웨어글로벌",
       "tier": "strong",
-      "score": 34,
+      "score": 44,
       "coFire": 3,
       "lead": [
         "거래량 추세 1.9× 상승",
         "거래량 3.2× 급증(가격 평탄)",
         "종가 일중 상단 70%(강한 매수 흡수)",
-        "아래꼬리 매집 5개(저가 매수받침)"
+        "아래꼬리 매집 5개(저가 매수받침)",
+        "세력 매집(기관·외인 순매수)"
       ],
       "runup20dPct": 8.3,
       "runup5dPct": 5,
       "medDollarVolUsd": 27275,
-      "smartAccum": false,
+      "smartAccum": true,
       "official": null
     },
     {
-      "ticker": "140410.KQ",
-      "name": "메지온",
+      "ticker": "026040.KQ",
+      "name": "제이에스티나",
       "tier": "watch",
-      "score": 33,
+      "score": 34,
+      "coFire": 2,
+      "lead": [
+        "변동성 수축(coiling) — 돌파 압축",
+        "종가 일중 상단 60%",
+        "아래꼬리 매집 3개(저가 매수받침)",
+        "세력 매집(기관·외인 순매수)"
+      ],
+      "runup20dPct": 3,
+      "runup5dPct": -1.7,
+      "medDollarVolUsd": 76652,
+      "smartAccum": true,
+      "official": null
+    },
+    {
+      "ticker": "195940.KQ",
+      "name": "HK이노엔",
+      "tier": "watch",
+      "score": 34,
       "coFire": 2,
       "lead": [
         "거래량 추세 1.7× 상승",
-        "종가 일중 상단 60%",
-        "아래꼬리 매집 4개(저가 매수받침)",
+        "거래량 3.0× 급증(가격 평탄)",
+        "아래꼬리 매집 3개(저가 매수받침)",
         "세력 매집(기관·외인 순매수)"
       ],
-      "runup20dPct": 7.2,
-      "runup5dPct": 4.8,
-      "medDollarVolUsd": 5232050,
+      "runup20dPct": 10,
+      "runup5dPct": 5.5,
+      "medDollarVolUsd": 2823764,
       "smartAccum": true,
       "official": null
     }
