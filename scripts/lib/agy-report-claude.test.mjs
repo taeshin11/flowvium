@@ -55,6 +55,8 @@ try {
     const expl = readFileSync(new URL('../video/make-weekly-explainer.mjs', import.meta.url), 'utf8');
     (/agyReport\(scriptPrompt, \{[^\n]*claude: true/.test(brief) && /agyReport\(scriptPrompt, \{[^\n]*claude: true/.test(expl))
       ? ok('[7] 장 마감·주간 해설 대본 호출에 claude: true') : bad('[7] 대본 호출에 claude: true 없음');
+    // 근거 검증 패스도 글만 본다 — 못 받으면 마감판이 통째로 안 나간다(12/18 대본만 고쳤더니 여기서 멈춤).
+    /label: `brief-verify-\$\{ED\}`[^\n]*claude: true/.test(brief) ? ok('[7b] 장 마감 근거 검증에도 claude: true') : bad('[7b] brief-verify 에 claude: true 없음');
   }
 } finally { console.error = quiet; }
 console.log(fail ? `\n❌ ${fail}건 실패` : '\n✅ 전부 통과');

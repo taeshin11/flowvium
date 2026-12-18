@@ -217,7 +217,7 @@ for (const c of chapters) c.sentences = c.sentences.filter((s) => {
     '아래 "문장" 각각이 "근거"([지수]·[일정]·[기사])로 뒷받침되는지 판정하라. 근거에 없는 사실·숫자·인물·발언·인과·전망을 담은 문장, 근거를 틀리게 옮긴 문장(오름/내림, 숫자, 누가 말했나)의 번호를 unsupported 에 넣어라.',
     `"${DAY_MD} ${SPOKEN}입니다." 같은 안내 문장은 통과다.` + ' 근거를 요약·재진술한 것은 통과다. 일정 시각은 [일정] 의 한국 시각과 같아야 한다.', '',
     '## 문장', ...flat.map((x, i) => `${i}: ${x.s}`), '', '## 근거', '[지수]', ...FACTS, '[일정]', ...CAL.map((c, i) => `${calLines[i]} = ${c.ko}`), '[기사]', ...docs.map((d, i) => `[${i}] ${d.headline}\n${d.text}`)].join('\n'),
-  { label: `brief-verify-${ED}`, chain: verifyChain(), timeoutMs: 300_000, schema: { type: 'object', properties: {
+  { label: `brief-verify-${ED}`, chain: verifyChain(), timeoutMs: 300_000, claude: true, schema: { type: 'object', properties: {
     unsupported: { type: 'array', items: { type: 'integer' } }, reasons: { type: 'array', items: { type: 'string' } } }, required: ['unsupported'] } });
   let j; try { j = JSON.parse(raw); } catch { die('검증 패스 응답을 못 받았다 — 검증 안 된 요약은 올리지 않는다'); }
   const drop = new Set((j.unsupported ?? []).filter((n) => Number.isInteger(n) && flat[n]));
