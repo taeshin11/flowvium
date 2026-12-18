@@ -3,6 +3,7 @@ import path from 'path';
 import os from 'os';
 import { join } from 'path';
 import { runAgy, NO_SHELL_P } from './agy-run.mjs';
+import { claudeText, claudeLastWhy } from './claude-text.mjs';
 import { readFileSync, writeFileSync, mkdirSync } from 'fs';
 import { fileURLToPath } from 'url';
 
@@ -357,5 +358,44 @@ export async function agyReport(prompt, opt = {}) {
       console.error(`[agy:${opt.label}] ${model} 실패(${((Date.now() - t0) / 1000).toFixed(1)}초 · ${why}) — 사슬 끝`);
     }
   }
-  return null;
+  return opt.claude ? claudeFallback(prompt, opt) : null;
+}
+
+/** 답에서 JSON 객체 하나를 꺼낸다(```json 울타리·앞뒤 말 허용). 못 꺼내면 null. */
+function jsonObjectOf(text) {
+  const t = String(text ?? '');
+  const fence = t.match(/```(?:json)?\s*([\s\S]*?)```/);
+  const body = fence ? fence[1] : t;
+  const a = body.indexOf('{'); const b = body.lastIndexOf('}');
+  if (a < 0 || b <= a) return null;
+  try { const o = JSON.parse(body.slice(a, b + 1)); return o && typeof o === 'object' && !Array.isArray(o) ? o : null; } catch { return null; }
+}
+
+/**
+ * 2026-12-18: agy 사슬이 다 못 하면 Claude(sonnet)가 대신 쓴다 — **부르는 쪽이 opt.claude 로 허락한 곳만**.
+ *   12/18 agy 할당량 소진 뒤 장 마감 영상이 8번 "대본을 못 받았다"로 실패했다(쇼츠 대본 agyTextChain 엔 대체가 있었다).
+ *   기본은 끔: 그림을 봐야 하는 호출에 글만 보는 Claude 가 답하면 안 본 판정이 된다. AGY_CLAUDE_FALLBACK=0 이면 끔.
+ *   스키마 호출은 JSON 객체를 꺼내 문자열로 돌려준다(agy 경로와 같은 모양). (agy-report-claude.test)
+ */
+function claudeFallback(prompt, opt) {
+  if (process.env.AGY_CLAUDE_FALLBACK === '0') return null;
+  const claude = opt.claudeImpl ?? claudeText;
+  console.error(`[agy:${opt.label}] agy 사슬 실패 → Claude sonnet 이 대신 쓴다`);
+  const p = opt.schema
+    ? `${prompt}\n\n[출력 형식]${JSON_ONLY}\n아래 JSON 스키마를 따른다:\n${JSON.stringify(opt.schema)}`
+    : prompt;
+  let out = null;
+  try { out = claude(p, { timeoutMs: opt.timeoutMs }); } catch (e) { out = null; }
+  const why = () => (opt.claudeImpl ? '답 없음' : (claudeLastWhy() ?? '답 없음'));
+  if (typeof out !== 'string' || !out.trim()) { console.error(`[agy:${opt.label}] Claude 도 실패: ${why()}`); return null; }
+  let res = out.trim();
+  if (opt.schema) {
+    const o = jsonObjectOf(res);
+    if (!o) { console.error(`[agy:${opt.label}] Claude 답이 JSON 이 아니다: ${res.replace(/\s+/g, ' ').slice(0, 80)}`); return null; }
+    res = JSON.stringify(o);
+  }
+  if (isMetaReply(res, prompt)) { console.error(`[agy:${opt.label}] Claude 답이 작업보고다`); return null; }
+  if (opt.accept && !opt.accept(res)) { console.error(`[agy:${opt.label}] Claude 답 합격 조건 미달`); return null; }
+  USED.set('claude-sonnet', (USED.get('claude-sonnet') ?? 0) + 1);
+  return res;
 }

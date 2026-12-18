@@ -150,7 +150,7 @@ const scriptPrompt = [
 ].join('\n');
 let script = GIVEN ? { title: GIVEN.hook ?? String(GIVEN.title).replace(/ \| \d+월 \d+일 이번 주 이슈 해설$/, ''), thumb1: GIVEN.thumb?.[0], thumb2: GIVEN.thumb?.[1], chapters: GIVEN.chapters } : null;
 for (let attempt = 1; attempt <= 2 && !script; attempt++) {
-  const raw = await agyReport(scriptPrompt, { label: 'explainer-script', timeoutMs: 420_000, schema: SCRIPT_SCHEMA });
+  const raw = await agyReport(scriptPrompt, { label: 'explainer-script', timeoutMs: 420_000, schema: SCRIPT_SCHEMA, claude: true });   // 12/18 agy 막히면 Claude(agy-report-claude.test)
   try { const j = JSON.parse(raw); if (Array.isArray(j.chapters) && j.chapters.length >= 4) script = j; } catch { /* 다시 */ }
   if (!script) log(`[대본] ${attempt}회차 형식 불량 — ${attempt < 2 ? '다시 묻는다' : '포기'}`);
 }

@@ -180,7 +180,7 @@ const scriptPrompt = [
 const { agyReport } = await import('../lib/agy-report.mjs');
 let script = null;
 for (let attempt = 1; attempt <= 2 && !script; attempt++) {
-  const raw = await agyReport(scriptPrompt, { label: `brief-script-${ED}`, timeoutMs: 360_000, schema: SCRIPT_SCHEMA });
+  const raw = await agyReport(scriptPrompt, { label: `brief-script-${ED}`, timeoutMs: 360_000, schema: SCRIPT_SCHEMA, claude: true });   // 12/18 agy 막히면 Claude(agy-report-claude.test)
   try { const j = JSON.parse(raw); if (Array.isArray(j.chapters) && j.chapters.length >= 2) script = j; } catch { /* 다시 */ }
   if (!script) log(`[대본] ${attempt}회차 형식 불량 — ${attempt < 2 ? '다시 묻는다' : '포기'}`);
 }
