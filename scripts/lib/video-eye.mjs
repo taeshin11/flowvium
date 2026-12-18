@@ -21,6 +21,7 @@ import { spawnSync } from 'child_process';
 import { runAgySync } from './agy-run.mjs';   // agy 는 이것으로만 띄운다(10/16, agy-run.test)
 import { writeFileSync, existsSync, mkdtempSync, copyFileSync, rmSync } from 'fs';
 import { claudeBin } from './claude-text.mjs';
+import { whyFromEnvelope } from './agy.mjs';
 import { tmpdir } from 'os';
 import { join } from 'path';
 import ffmpegPath from 'ffmpeg-static';
@@ -76,6 +77,10 @@ export function grabFrames(video, n = 0, durationSec = null) {
 // 왜 agy 를 못 썼는지 남긴다. 조용히 떨어지면 값싼 모델로 검사한 줄 모른다(2026-09-19 실제로 그랬다).
 const EYE_WHY = [];
 export const eyeWhy = () => EYE_WHY.slice();
+// 2026-12-19 사장님(mini2 경유) "한도가 달아서 검사를 못받는 경우 그냥 올려": 못 본 까닭이 **사용 한도**인지 따로 센다.
+//   agy 할당량(12/18 'Individual quota reached … Resets in')·Claude 사용 한도. 둘 다 한도로 못 봤을 때만 limited.
+export const LIMIT_RE = /usage limit|rate.?limit|limit reached|quota|RESOURCE_EXHAUSTED|\b429\b|할당량/i;
+const LIMITED = { agy: false, claude: false };
 
 function agyBin() {
   const cands = [process.env.AGY_BIN, join(process.env.HOME ?? '', '.local/bin/agy'), '/usr/local/bin/agy'];
@@ -112,11 +117,16 @@ function agyInspect(frames, prompt, model, timeoutMs) {
   const r = runAgySync(bin, ['-p', full, '--model', model, '--sandbox', '--dangerously-skip-permissions',
     '--add-dir', dir, '--json-schema', join(dir, 'schema.json'), '--output-format', 'json'],
   { cwd: dir, timeoutMs: timeoutMs, maxBuffer: 8 * 1024 * 1024 });
-  if (r.status !== 0 || !r.stdout) { EYE_WHY.push(`agy 실행 실패(status ${r.status}${r.error ? ` ${r.error.message}` : ''})`); return null; }
+  if (r.status !== 0 || !r.stdout) {
+    if (LIMIT_RE.test(`${r.stdout ?? ''}${r.stderr ?? ''}`)) LIMITED.agy = true;
+    EYE_WHY.push(`agy 실행 실패(status ${r.status}${r.error ? ` ${r.error.message}` : ''}${LIMITED.agy ? ' · 사용 한도' : ''})`); return null;
+  }
   try {
     const j = JSON.parse(r.stdout.replace(/\x1b\[[0-9;?]*[a-zA-Z]/g, '').trim());
     const d = j.structured_output;
-    if (!d) { EYE_WHY.push('agy 응답에 structured_output 없음'); return null; }
+    // 12/19: agy 는 실패해도 종료코드 0 에 {"status":"ERROR","error":…} 를 낸다 — 'structured_output 없음' 으로 가리지 말고
+    //   진짜 사유(12/18 할당량 소진)를 옮긴다(agyText 는 12/13 에 같은 이유로 고쳤다 — lib/agy whyFromEnvelope).
+    if (!d) { const w = whyFromEnvelope(j); if (LIMIT_RE.test(w)) LIMITED.agy = true; EYE_WHY.push(`agy: ${w}`); return null; }
     // 그림을 열지 않고 낸 판정은 '검사함' 이 아니다(사장님 10/15 "글 설명만으로 판정 금지", lib/agy-viewed).
     //   null 을 돌려 아래 API 경로(그림을 inline_data 로 붙인다)로 넘긴다.
     const seen = viewedImages(j.conversation_id, names);
@@ -156,8 +166,12 @@ export function parseClaudeEye(stdout, names) {
       }
     } else if (j?.type === 'result') fin = j;
   }
-  if (!fin) return { why: '결과 줄 없음' };
-  if (fin.is_error || fin.subtype !== 'success') return { why: `오류로 끝남(${fin.subtype ?? 'is_error'})` };
+  if (!fin) return { why: '결과 줄 없음' };   // 한도 문구가 stderr 로만 올 때는 claudeInspect 가 본다
+  if (fin.is_error || fin.subtype !== 'success') {
+    const text = typeof fin.result === 'string' ? fin.result : '';
+    if (LIMIT_RE.test(text)) return { why: `사용 한도(${text.replace(/\s+/g, ' ').slice(0, 60)})`, limited: true };
+    return { why: `오류로 끝남(${fin.subtype ?? 'is_error'}${text ? ` · ${text.replace(/\s+/g, ' ').slice(0, 60)}` : ''})` };
+  }
   const missing = names.filter((n) => !opened.has(n));
   if (missing.length) return { why: `그림을 안 열고 답함(${missing.length}/${names.length}장)` };
   const v = fin.structured_output;
@@ -181,7 +195,10 @@ function claudeInspect(frames, prompt, timeoutMs) {
       maxBuffer: 16 * 1024 * 1024, input: `${prompt}\n\n볼 파일(시간 순, **모두 Read 로 열어라**): ${names.join(', ')}` });
     if (r.error) { EYE_WHY.push(`claude 실행 실패(${r.error.code ?? r.error.message})`); return null; }
     const p = parseClaudeEye(r.stdout, names);
-    if (p.why) { EYE_WHY.push(`claude: ${p.why}${r.status ? ` · 종료코드 ${r.status}` : ''}`); return null; }
+    if (p.why) {
+      if (p.limited || (!r.stdout?.trim() && LIMIT_RE.test(r.stderr ?? ''))) LIMITED.claude = true;
+      EYE_WHY.push(`claude: ${p.why}${r.status ? ` · 종료코드 ${r.status}` : ''}${LIMITED.claude && !p.limited ? ' · 사용 한도' : ''}`); return null;
+    }
     return { ok: p.v.ok !== false, checked: true, issues: Array.isArray(p.v.issues) ? p.v.issues.map(String) : [],
       readable: true, notes: String(p.v.notes ?? ''), model: 'claude:sonnet' };
   } finally { rmSync(dir, { recursive: true, force: true }); }
@@ -201,6 +218,8 @@ export async function inspectFrames(frames, opt = {}) {
   // checked=false 는 "검사를 못 했다" 는 뜻이다. ok=true 와 뜻이 다르다 —
   //   구분하지 않으면 과부하(503)로 못 본 것이 "이상 없음" 으로 보고된다(2026-09-19 실제로 그랬다).
   // 2026-12-07: Gemini API 키 경로를 없앴다 — 눈검증은 agy 만 쓴다(키가 없어도 돈다).
+  // 12/19: 사유는 이번 검사 것만 — 모듈 배열이 쌓여 앞 편(·썸네일) 사유가 다음 편 notes 에 붙었다(video-eye-claude.test [7b]).
+  EYE_WHY.length = 0; LIMITED.agy = false; LIMITED.claude = false;
   const what = opt.kind === 'ad' ? '세로 광고 영상' : opt.kind === 'thumb' ? '쇼츠 썸네일' : '세로 뉴스 쇼츠';
   const expect = (opt.expect ?? []).length
     ? `\n이 화면에는 다음이 보여야 한다: ${opt.expect.join(' · ')}. 안 보이면 issues 에 적어라.` : '';
@@ -229,7 +248,8 @@ ${SCHEMA_HINT}`;
   // 2026-12-18: agy 가 못 보면 Claude(sonnet)가 본다. Claude 도 못 보면 '검사 못 함'.
   const viaClaude = claudeInspect(frames, prompt, opt.timeoutMs ?? 300000);
   if (viaClaude) return viaClaude;
-  return { ok: true, checked: false, issues: [], readable: true, model: 'none', notes: `검사 못 함 — agy·Claude 로 못 봄${EYE_WHY.length ? ` · ${EYE_WHY.join(' · ')}` : ''}` };
+  const limited = LIMITED.agy && LIMITED.claude;
+  return { ok: true, checked: false, limited, issues: [], readable: true, model: 'none', notes: `검사 못 함${limited ? '(한도)' : ''} — agy·Claude 로 못 봄${EYE_WHY.length ? ` · ${EYE_WHY.join(' · ')}` : ''}` };
 }
 
 /**
@@ -239,6 +259,7 @@ ${SCHEMA_HINT}`;
  */
 export function eyeHoldReason(eye) {
   if (eye && eye.checked !== false) return null;
+  if (eye?.limited) return null;   // 12/19 사장님: 사용 한도로 못 본 편은 그냥 올린다(로그에 '판정 없음(한도)')
   return `눈검증 판정 없음(${String(eye?.notes ?? '검사 오류').replace(/\s+/g, ' ').slice(0, 80)})`;
 }
 

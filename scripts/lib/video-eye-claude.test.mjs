@@ -19,6 +19,8 @@ const check = (cond, m, info = '') => { console.log(cond ? `  PASS  ${m}` : `  F
 const fake = join(dir, 'fake-claude.mjs');
 writeFileSync(fake, `#!/usr/bin/env node
 let s=''; process.stdin.on('data',d=>s+=d).on('end',()=>{
+  if(process.env.FAKE_CRASH){process.exit(1)}
+  if(process.env.FAKE_LIMIT){console.log(JSON.stringify({type:'result',subtype:'success',is_error:true,result:'Claude AI usage limit reached|1766300000'}));return}
   const names=[...new Set(s.match(/frame\\d+_[\\d.]+s\\.jpg/g)||[])];
   const n=process.env.FAKE_READ==='none'?0:names.length;
   for(const f of names.slice(0,n)) console.log(JSON.stringify({type:'assistant',message:{content:[{type:'tool_use',name:'Read',input:{file_path:process.cwd()+'/'+f}}]}}));
@@ -79,6 +81,33 @@ try {
     check(/판정 없음/.test(eyeHoldReason(null) ?? ''), '[6d] 눈검증 자체가 오류(null) → 보류 사유');
     const pub = readFileSync(new URL('../video-publish.mjs', import.meta.url), 'utf8');
     check(/eyeHoldReason\(/.test(pub) && /holdAndRunReserve\(eyeHold/.test(pub), '[6e] video-publish 가 판정 없음이면 예비로 넘긴다');
+  }
+  { // [7] 12/19 사장님(mini2 경유) "한도가 달아서 검사를 못받는 경우 그냥 올려" — 한도로 못 본 것과 검사 오류를 가른다
+    const L = parseClaudeEye(JSON.stringify({ type: 'result', subtype: 'success', is_error: true, result: 'Claude AI usage limit reached|1766300000' }), ['frame0_0.5s.jpg']);
+    check(L.limited === true, '[7a] Claude 사용 한도 답 → limited', JSON.stringify(L));
+    const E = parseClaudeEye(JSON.stringify({ type: 'result', subtype: 'error_max_turns', is_error: true }), ['frame0_0.5s.jpg']);
+    check(!E.limited, '[7a2] 다른 오류는 한도 아님', JSON.stringify(E));
+    // 가짜 agy: models 는 성공, -p 는 종료코드 0 + 할당량 봉투(12/18 실제 모양)
+    const fakeAgy = join(dir, 'fake-agy.mjs');
+    writeFileSync(fakeAgy, `#!/usr/bin/env node
+if (process.argv.includes('models')) { console.log('gemini-4-neon-medium'); process.exit(0); }
+console.log(JSON.stringify({ status: 'ERROR', error: 'Individual quota reached for gemini-4-neon-medium. Resets in 40h53m9s' }));
+`);
+    chmodSync(fakeAgy, 0o755);
+    delete process.env.EYE_BACKEND; process.env.AGY_BIN = fakeAgy;
+    process.env.FAKE_LIMIT = '1';
+    let r = await inspectFrames(frames, { timeoutMs: 20000 });
+    check(r.checked === false && r.limited === true && eyeHoldReason(r) === null, '[7b] agy 할당량 + Claude 한도 → 판정 없음(한도), 막지 않는다', JSON.stringify(r));
+    check(/할당량 소진/.test(r.notes), '[7b2] agy 할당량 사유가 그대로 남는다(structured_output 없음으로 가리지 않음)', r.notes);
+    delete process.env.FAKE_LIMIT; process.env.FAKE_CRASH = '1';
+    r = await inspectFrames(frames, { timeoutMs: 20000 });
+    check(r.checked === false && !r.limited && eyeHoldReason(r) !== null, '[7c] agy 할당량 + Claude 오류(한도 아님) → 예비로', JSON.stringify(r));
+    delete process.env.FAKE_CRASH;
+    r = await inspectFrames(frames, { timeoutMs: 20000 });
+    check(r.checked === true && /^claude/.test(r.model), '[7d] agy 할당량 + Claude 정상 → Claude 판정', JSON.stringify(r));
+    delete process.env.AGY_BIN; process.env.EYE_BACKEND = 'api';
+    const pub = readFileSync(new URL('../video-publish.mjs', import.meta.url), 'utf8');
+    check(/판정 없음\(한도\)/.test(pub), '[7e] video-publish 로그에 판정 없음(한도) 표시');
   }
 } finally { rmSync(dir, { recursive: true, force: true }); }
 console.log(fails ? `\n❌ ${fails}건 실패` : '\n✅ 전부 통과');

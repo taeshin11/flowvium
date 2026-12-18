@@ -575,7 +575,7 @@ try {
   const { inspectVideo, eyeWhy, eyeHoldReason } = await import('./lib/video-eye.mjs');
   const eye = await inspectVideo(VIDEO, { kind: 'shorts', timeoutMs: 120000 });
   eyeHold = eyeHoldReason(eye);
-  if (!eye.checked) log(`[눈검증] 판정 없음 — ${eye.notes}`);   // 못 본 것을 '이상 없음' 으로 적지 않는다
+  if (!eye.checked) log(eye.limited ? `[눈검증] 판정 없음(한도) — 그대로 올린다(12/19 사장님) · ${eye.notes}` : `[눈검증] 판정 없음 — ${eye.notes}`);   // 못 본 것을 '이상 없음' 으로 적지 않는다
   else if (!eye.ok || eye.issues.length) {
     log(`[눈검증] ⚠ ${eye.model} 이 문제를 봤다 (${eye.frames.join('s·')}s)`);
     for (const i of eye.issues) log(`   · ${i}`);
