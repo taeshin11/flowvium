@@ -1,0 +1,76 @@
+#!/usr/bin/env node
+/**
+ * video-eye-claude.test.mjs — agy 가 못 보면 Claude(sonnet)가 눈검증을 대신한다. 2026-12-18 신설.
+ *   12/18 agy 할당량 소진(14시~) 뒤 쇼츠 8편이 전부 '판정 없음'으로 나갔다 — 대본은 Claude 가 대신 썼는데
+ *   눈검증 경로에만 대체가 없었다(사장님 12/11 "항상 클로드가 fallback").
+ *   Claude 도 그림을 **실제로 열었는지**(stream-json 의 Read 도구 호출) 확인한다 — 안 열고 낸 판정은 검사가 아니다.
+ * 진짜 claude 를 부르지 않는다: CLAUDE_BIN 에 가짜 실행파일을 넣는다. agy 는 EYE_BACKEND=api 로 건너뛴다.
+ */
+import { writeFileSync, mkdtempSync, rmSync, chmodSync } from 'fs';
+import { join } from 'path'; import { tmpdir } from 'os';
+process.env.EYE_BACKEND = 'api';
+const { inspectFrames, parseClaudeEye } = await import('./video-eye.mjs');
+const dir = mkdtempSync(join(tmpdir(), 'eye-claude-test-'));
+let fails = 0;
+const check = (cond, m, info = '') => { console.log(cond ? `  PASS  ${m}` : `  FAIL  ${m} ${info}`); if (!cond) fails++; };
+
+// 가짜 claude: 프롬프트(stdin)에서 frame 이름을 찾아 FAKE_READ 만큼 Read 하고, FAKE_OUT 을 structured_output 으로 낸다.
+const fake = join(dir, 'fake-claude.mjs');
+writeFileSync(fake, `#!/usr/bin/env node
+let s=''; process.stdin.on('data',d=>s+=d).on('end',()=>{
+  const names=[...new Set(s.match(/frame\\d+_[\\d.]+s\\.jpg/g)||[])];
+  const n=process.env.FAKE_READ==='none'?0:names.length;
+  for(const f of names.slice(0,n)) console.log(JSON.stringify({type:'assistant',message:{content:[{type:'tool_use',name:'Read',input:{file_path:process.cwd()+'/'+f}}]}}));
+  const out=JSON.parse(process.env.FAKE_OUT||'{"ok":true,"issues":[],"notes":"이상 없음"}');
+  console.log(JSON.stringify({type:'result',subtype:'success',is_error:false,num_turns:n+1,result:'',structured_output:out}));
+});
+`);
+chmodSync(fake, 0o755);
+process.env.CLAUDE_BIN = fake;
+
+try {
+  const f0 = join(dir, 'a.jpg'); writeFileSync(f0, Buffer.from([0xff, 0xd8, 0xff, 0xd9]));
+  const f1 = join(dir, 'b.jpg'); writeFileSync(f1, Buffer.from([0xff, 0xd8, 0xff, 0xd9]));
+  const frames = [{ at: 0.5, file: f0 }, { at: 1.5, file: f1 }];
+
+  { // [1] parseClaudeEye — 순수 함수
+    const names = ['frame0_0.5s.jpg', 'frame1_1.5s.jpg'];
+    const read = (f) => JSON.stringify({ type: 'assistant', message: { content: [{ type: 'tool_use', name: 'Read', input: { file_path: `/x/${f}` } }] } });
+    const res = (o) => JSON.stringify({ type: 'result', subtype: 'success', is_error: false, structured_output: o });
+    const a = parseClaudeEye([read(names[0]), read(names[1]), res({ ok: true, issues: [], notes: 'n' })].join('\n'), names);
+    check(a.v?.ok === true, '[1a] 두 장 다 열고 판정 → 판정을 쓴다', JSON.stringify(a));
+    const b = parseClaudeEye([read(names[0]), res({ ok: true, issues: [], notes: 'n' })].join('\n'), names);
+    check(!b.v && /안 열고/.test(b.why ?? ''), '[1b] 한 장만 열고 판정 → 버린다', JSON.stringify(b));
+    const c = parseClaudeEye([read(names[0]), read(names[1]), JSON.stringify({ type: 'result', subtype: 'error_max_turns', is_error: true })].join('\n'), names);
+    check(!c.v && c.why, '[1c] 오류로 끝남 → 버린다', JSON.stringify(c));
+    const d = parseClaudeEye([read(names[0]), read(names[1]), res(null)].join('\n'), names);
+    check(!d.v && d.why, '[1d] 판정 JSON 없음 → 버린다', JSON.stringify(d));
+    const e = parseClaudeEye('', names);
+    check(!e.v && e.why, '[1e] 빈 출력 → 버린다', JSON.stringify(e));
+  }
+  { // [2] agy 못 봄 → Claude 가 봄(이상 없음)
+    delete process.env.FAKE_READ; delete process.env.FAKE_OUT;
+    const r = await inspectFrames(frames, { timeoutMs: 20000 });
+    check(r.checked === true && r.ok === true && /^claude/.test(r.model), '[2] agy 가 못 보면 Claude 가 검사한다(checked=true)', JSON.stringify(r));
+  }
+  { // [3] Claude 가 결함을 찾으면 막는다
+    process.env.FAKE_OUT = JSON.stringify({ ok: false, issues: ['훅 글자가 화면 밖으로 나감'], notes: '잘림' });
+    const r = await inspectFrames(frames, { timeoutMs: 20000 });
+    check(r.checked === true && r.ok === false && r.issues.length === 1, '[3] Claude 가 찾은 결함은 ok=false 로 넘어간다', JSON.stringify(r));
+    delete process.env.FAKE_OUT;
+  }
+  { // [4] Claude 가 그림을 안 열고 답하면 '검사 못 함'
+    process.env.FAKE_READ = 'none';
+    const r = await inspectFrames(frames, { timeoutMs: 20000 });
+    check(r.checked === false && /안 열고/.test(r.notes), '[4] 그림 안 열고 낸 판정은 검사 못 함', JSON.stringify(r));
+    delete process.env.FAKE_READ;
+  }
+  { // [5] EYE_CLAUDE=0 이면 끈다
+    process.env.EYE_CLAUDE = '0';
+    const r = await inspectFrames(frames, { timeoutMs: 20000 });
+    check(r.checked === false, '[5] EYE_CLAUDE=0 → Claude 대체 안 함', JSON.stringify(r));
+    delete process.env.EYE_CLAUDE;
+  }
+} finally { rmSync(dir, { recursive: true, force: true }); }
+console.log(fails ? `\n❌ ${fails}건 실패` : '\n✅ 전부 통과');
+process.exit(fails ? 1 : 0);

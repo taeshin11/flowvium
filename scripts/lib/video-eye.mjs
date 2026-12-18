@@ -7,8 +7,10 @@
  *   썸네일이 새까만 채로 발행됐고(스크린샷·업로드 모두 성공했다), 광고에서 시연이
  *   통째로 빠진 것도 며칠 못 봤다. **결과를 모르는 눈**이 봐야 잡힌다.
  *
- * 모델: agy(로그인 계정)만 쓴다. 2026-12-07 부터 Gemini API 키 경로는 없다 — 키는 TTS 전용이다
- *   (video-eye-no-api.test). agy 가 못 보면 checked=false 로 남긴다.
+ * 모델: agy(로그인 계정)가 먼저. 2026-12-07 부터 Gemini API 키 경로는 없다 — 키는 TTS 전용이다
+ *   (video-eye-no-api.test). 2026-12-18: agy 가 못 보면 Claude(sonnet)가 대신 본다(video-eye-claude.test) —
+ *   12/18 agy 할당량 소진 뒤 쇼츠 8편이 전부 '판정 없음'으로 나갔다(사장님 12/11 "항상 클로드가 fallback").
+ *   둘 다 못 보면 checked=false 로 남긴다.
  *
  * 판정은 **구조화해서** 받는다. 자유 서술로 받으면 "괜찮아 보입니다" 같은 답이 와서
  *   자동 차단에 쓸 수 없다.
@@ -17,7 +19,8 @@ import { defaultEyeModel } from './agy-models.mjs';
 import { viewedImages } from './agy-viewed.mjs';
 import { spawnSync } from 'child_process';
 import { runAgySync } from './agy-run.mjs';   // agy 는 이것으로만 띄운다(10/16, agy-run.test)
-import { writeFileSync, existsSync, mkdtempSync, copyFileSync } from 'fs';
+import { writeFileSync, existsSync, mkdtempSync, copyFileSync, rmSync } from 'fs';
+import { claudeBin } from './claude-text.mjs';
 import { tmpdir } from 'os';
 import { join } from 'path';
 import ffmpegPath from 'ffmpeg-static';
@@ -126,6 +129,64 @@ function agyInspect(frames, prompt, model, timeoutMs) {
   } catch (e) { EYE_WHY.push(`agy 응답 파싱 실패: ${String(e.message).slice(0, 50)}`); return null; }
 }
 
+// ── Claude(sonnet) 대체 경로 (2026-12-18) ─────────────────────────────────────
+//   claude -p 는 --model sonnet 만. 도구는 Read 하나(--tools Read), MCP·세션 기록 없음, 프레임만 든 임시 폴더에서.
+//   그림을 **실제로 열었는지**는 stream-json 의 Read 도구 호출로 센다 — 한 장이라도 안 열었으면 판정을 버린다
+//   (agy 쪽 viewedImages 와 같은 규율, 사장님 10/15 "글 설명만으로 판정 금지").
+const EYE_SCHEMA = JSON.stringify({ type: 'object',
+  properties: { ok: { type: 'boolean' }, issues: { type: 'array', items: { type: 'string' } }, notes: { type: 'string' } },
+  required: ['ok', 'issues', 'notes'] });
+export const EYE_CLAUDE_ARGS = ['-p', '--model', 'sonnet', '--tools', 'Read', '--allowedTools', 'Read', '--strict-mcp-config',
+  '--no-session-persistence', '--disable-slash-commands', '--max-turns', '24', '--output-format', 'stream-json', '--verbose',
+  '--json-schema', EYE_SCHEMA];
+
+/**
+ * claude stream-json 출력 → { v } 또는 { why }. 순수 함수(video-eye-claude.test [1]).
+ * @param {string} stdout  한 줄에 JSON 하나
+ * @param {string[]} names 열어야 할 프레임 파일 이름
+ */
+export function parseClaudeEye(stdout, names) {
+  const opened = new Set();
+  let fin = null;
+  for (const line of String(stdout ?? '').split('\n')) {
+    let j = null; try { j = JSON.parse(line); } catch { continue; }
+    if (j?.type === 'assistant') {
+      for (const c of j.message?.content ?? []) {
+        if (c?.type === 'tool_use' && c.name === 'Read' && c.input?.file_path) opened.add(String(c.input.file_path).split('/').pop());
+      }
+    } else if (j?.type === 'result') fin = j;
+  }
+  if (!fin) return { why: '결과 줄 없음' };
+  if (fin.is_error || fin.subtype !== 'success') return { why: `오류로 끝남(${fin.subtype ?? 'is_error'})` };
+  const missing = names.filter((n) => !opened.has(n));
+  if (missing.length) return { why: `그림을 안 열고 답함(${missing.length}/${names.length}장)` };
+  const v = fin.structured_output;
+  if (!v || typeof v !== 'object' || typeof v.ok !== 'boolean') return { why: '판정 JSON 없음' };
+  return { v };
+}
+
+function claudeInspect(frames, prompt, timeoutMs) {
+  if (process.env.EYE_CLAUDE === '0') { EYE_WHY.push('EYE_CLAUDE=0 — Claude 대체 끔'); return null; }
+  const exe = claudeBin();
+  if (!exe) { EYE_WHY.push('claude 실행파일 없음'); return null; }
+  const dir = mkdtempSync(join(tmpdir(), 'claude-eye-'));
+  try {
+    const names = frames.map((f, i) => {
+      const n = `frame${i}_${f.at}s.jpg`;
+      copyFileSync(f.file, join(dir, n));
+      return n;
+    });
+    const env = { ...process.env }; delete env.CLAUDECODE; delete env.CLAUDE_CODE_ENTRYPOINT;
+    const r = spawnSync(exe, EYE_CLAUDE_ARGS, { cwd: dir, env, encoding: 'utf8', timeout: timeoutMs, killSignal: 'SIGKILL',
+      maxBuffer: 16 * 1024 * 1024, input: `${prompt}\n\n볼 파일(시간 순, **모두 Read 로 열어라**): ${names.join(', ')}` });
+    if (r.error) { EYE_WHY.push(`claude 실행 실패(${r.error.code ?? r.error.message})`); return null; }
+    const p = parseClaudeEye(r.stdout, names);
+    if (p.why) { EYE_WHY.push(`claude: ${p.why}${r.status ? ` · 종료코드 ${r.status}` : ''}`); return null; }
+    return { ok: p.v.ok !== false, checked: true, issues: Array.isArray(p.v.issues) ? p.v.issues.map(String) : [],
+      readable: true, notes: String(p.v.notes ?? ''), model: 'claude:sonnet' };
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+}
+
 const SCHEMA_HINT = `아래 JSON 하나만 출력하라(설명·코드펜스 금지):
 {"ok":true|false,"issues":["..."],"readable":true|false,"notes":"한 줄"}
 issues 에는 **눈에 보이는 결함만** 적어라. 없으면 빈 배열.`;
@@ -164,8 +225,11 @@ ${SCHEMA_HINT}`;
     if (viaAgy) return viaAgy;
   }
   // 2026-12-07 사장님 지시: Gemini API 키로 TTS 아닌 모델을 부르지 않는다(키는 TTS 전용, 그 밖은 agy).
-  //   예전엔 agy 가 못 보면 API(2.5-flash)로 내려갔다 — 9/19~11/28 16번. 이제 '검사 못 함'으로 남긴다.
-  return { ok: true, checked: false, issues: [], readable: true, model: 'none', notes: `검사 못 함 — agy 로 못 봄${EYE_WHY.length ? ` · ${EYE_WHY.join(' · ')}` : ''}` };
+  //   예전엔 agy 가 못 보면 API(2.5-flash)로 내려갔다 — 9/19~11/28 16번.
+  // 2026-12-18: agy 가 못 보면 Claude(sonnet)가 본다. Claude 도 못 보면 '검사 못 함'.
+  const viaClaude = claudeInspect(frames, prompt, opt.timeoutMs ?? 300000);
+  if (viaClaude) return viaClaude;
+  return { ok: true, checked: false, issues: [], readable: true, model: 'none', notes: `검사 못 함 — agy·Claude 로 못 봄${EYE_WHY.length ? ` · ${EYE_WHY.join(' · ')}` : ''}` };
 }
 
 /** 영상 하나를 통째로 검사한다. */

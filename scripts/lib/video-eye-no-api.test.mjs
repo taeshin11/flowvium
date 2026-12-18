@@ -8,6 +8,7 @@
 import { writeFileSync, mkdtempSync, rmSync } from 'fs';
 import { join } from 'path'; import { tmpdir } from 'os';
 process.env.EYE_BACKEND = 'api';
+process.env.EYE_CLAUDE = '0';   // 12/18 Claude 대체가 생겼다 — 이 시험은 'API 를 안 부른다'만 본다(Claude 대체는 video-eye-claude.test)
 process.env.GEMINI_API_KEY = 'AIzaFAKEKEYFORTEST0000000000000000000000';   // import 전에 — 모듈 로드 때 읽어도 잡히게
 const calls = [];
 globalThis.fetch = async (url) => { calls.push(String(url).replace(/key=[^&]*/, 'key=***')); return new Response('{}', { status: 200 }); };
