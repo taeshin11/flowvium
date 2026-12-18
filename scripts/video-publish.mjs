@@ -539,18 +539,42 @@ if (isKoUpload && !/[가-힣]/.test(title)) {
 log(`제목: ${title}`);
 if (DRY) { log('--dry-run — 업로드하지 않는다'); process.exit(0); }
 
+// ── 이 편을 올리지 않고 예비로 슬롯을 다시 부른다 ─────────────────────────────
+//   10/28 저녁 사장님(Mac mini2 경유): 이 편은 다시 손볼 자리로 옮기고(비공개로 둔다 = 안 올린다)
+//   표지가 미리 통과한 상식 편으로 이 슬롯을 다시 부른다. 그것도 없으면 슬롯을 건너뛴다. 편성 대장엔 안 적는다 — 그 뉴스는 다시 고를 수 있다.
+//   12/18: 썸네일 관문과 눈검증 '판정 없음'이 같이 쓴다(한 곳에만 두면 다른 쪽이 새로 짠다).
+async function holdAndRunReserve(why, entry = {}) {
+  const { mkdirSync: mk, readdirSync: ls, renameSync: mv, copyFileSync: cp, rmSync: rm } = await import('node:fs');
+  const { appendGateLog } = await import('./lib/thumb-gate.mjs');
+  const RW = resolve(ROOT, 'reports/video/rework');
+  const dest = join(RW, `${new Date().toISOString().replace(/[:.]/g, '-')}-${String(last.keyword ?? last.id ?? 'x').replace(/[^\w가-힣-]+/g, '_').slice(0, 40)}`);
+  mk(dest, { recursive: true });
+  for (const f of ls(SRC_DIR).filter((x) => x.startsWith(`shorts-${LOCALE}`))) {
+    try { mv(join(SRC_DIR, f), join(dest, f)); } catch { cp(join(SRC_DIR, f), join(dest, f)); rm(join(SRC_DIR, f), { force: true }); }
+  }
+  for (const d of ls(RW)) { try { if (Date.now() - statSync(join(RW, d)).mtimeMs > 3 * 86400e3) rm(join(RW, d), { recursive: true, force: true }); } catch { /* 비치명 */ } }
+  appendGateLog({ event: 'held', kind: 'shorts', title, rework: dest, why, ...entry }, resolve(ROOT, 'logs/thumb-gate.jsonl'));
+  log(`[보류] 올리지 않는다 — ${why} · 손볼 자리: ${dest}`);
+  if (RESERVE_ONLY) { log(`건너뜀 — 예비 편도 못 넘었다(${why})`); process.exit(0); }
+  const r = spawnSync(node, process.argv.slice(1), { cwd: ROOT, stdio: 'inherit',
+    env: { ...process.env, VIDEO_PUBLISH_RESERVE_ONLY: why, VIDEO_PUBLISH_PARENT_PID: String(process.pid) } });
+  process.exit(r.status ?? 1);
+}
+
 // ── 2.5 눈검증 (2026-09-19, 사용자 "영상 다 만들고 gemini한테 눈검증 시켜서 문제없는지 확인해") ──
 //
 // 왜 다른 모델인가: 만든 쪽이 스스로 보면 자기가 의도한 것을 읽는다. 오늘만 해도 썸네일이
 //   새까만 채로 발행됐고(스크린샷·업로드 모두 성공), 광고 배지가 0.2초만 뜨는 것도 며칠 못 봤다.
 //   결과를 모르는 눈이 봐야 잡힌다.
 //
-// **막지는 않는다.** 판정이 틀릴 수 있고(표본이 성글면 "안 보인다"고 한다 — 실제로 겪었다),
+// **결함 판정으로는 막지 않는다**(12/18부터 판정을 못 낸 편만 예비로 넘긴다 — holdAndRunReserve). 판정이 틀릴 수 있고(표본이 성글면 "안 보인다"고 한다 — 실제로 겪었다),
 //   영상 한 편을 잃는 것보다 사람이 보고 내리는 편이 낫다. 로그에 남기고 계속 간다.
 //   판정이 쌓이면 그때 막을지 정한다.
+let eyeHold = null;   // 12/18 mini2: 판정 없음(agy·Claude 둘 다 못 봄)이면 이 편은 안 올리고 예비로
 try {
-  const { inspectVideo, eyeWhy } = await import('./lib/video-eye.mjs');
+  const { inspectVideo, eyeWhy, eyeHoldReason } = await import('./lib/video-eye.mjs');
   const eye = await inspectVideo(VIDEO, { kind: 'shorts', timeoutMs: 120000 });
+  eyeHold = eyeHoldReason(eye);
   if (!eye.checked) log(`[눈검증] 판정 없음 — ${eye.notes}`);   // 못 본 것을 '이상 없음' 으로 적지 않는다
   else if (!eye.ok || eye.issues.length) {
     log(`[눈검증] ⚠ ${eye.model} 이 문제를 봤다 (${eye.frames.join('s·')}s)`);
@@ -563,7 +587,8 @@ try {
     const t = await inspectVideo(THUMB, { kind: 'thumb', frames: 1, durationSec: 1, timeoutMs: 90000 }).catch(() => null);
     if (t?.checked && (!t.ok || t.issues.length)) { log('[눈검증] ⚠ 썸네일:'); for (const i of t.issues) log(`   · ${i}`); }
   }
-} catch (e) { log(`[눈검증] 건너뜀(오류): ${String(e?.message).slice(0, 80)}`); }
+} catch (e) { log(`[눈검증] 건너뜀(오류): ${String(e?.message).slice(0, 80)}`); eyeHold = `눈검증 오류(${String(e?.message).slice(0, 60)})`; }
+if (isShorts && eyeHold) await holdAndRunReserve(eyeHold);
 
 // ── 썸네일 관문 (2026-10-28 사장님, Mac mini2 경유) ─────────────────────────────
 //   ChatGPT·agy(argon-medium)·Claude 가 따로 10점 만점, 셋 다 8 이상이면 통과. 7 이하면 지적한 글로 다시 굽고 다시 매긴다(3번·10분).
@@ -600,23 +625,8 @@ if (isShorts && (await import('./lib/thumb-gate.mjs')).gateOn()) {
     } catch (e) { log(`[맞춤 썸네일] 건너뜀(막지 않음): ${String(e?.message ?? e).slice(0, 80)}`); }
   }
   if (!THUMB_GATE.passed) {
-    // 10/28 저녁 사장님(Mac mini2 경유): 점수를 못 받은 썸네일은 올리지 않는다. 이 편은 다시 손볼 자리로 옮기고(비공개로 둔다 = 안 올린다)
-    //   표지가 미리 통과한 상식 편으로 이 슬롯을 다시 부른다. 그것도 없으면 슬롯을 건너뛴다. 편성 대장엔 안 적는다 — 그 뉴스는 다시 고를 수 있다.
-    const { mkdirSync: mk, readdirSync: ls, renameSync: mv, copyFileSync: cp, rmSync: rm } = await import('node:fs');
-    const RW = resolve(ROOT, 'reports/video/rework');
-    const dest = join(RW, `${new Date().toISOString().replace(/[:.]/g, '-')}-${String(last.keyword ?? last.id ?? 'x').replace(/[^\w가-힣-]+/g, '_').slice(0, 40)}`);
-    mk(dest, { recursive: true });
-    for (const f of ls(SRC_DIR).filter((x) => x.startsWith(`shorts-${LOCALE}`))) {
-      try { mv(join(SRC_DIR, f), join(dest, f)); } catch { cp(join(SRC_DIR, f), join(dest, f)); rm(join(SRC_DIR, f), { force: true }); }
-    }
-    for (const d of ls(RW)) { try { if (Date.now() - statSync(join(RW, d)).mtimeMs > 3 * 86400e3) rm(join(RW, d), { recursive: true, force: true }); } catch { /* 비치명 */ } }
-    appendGateLog({ event: 'held', kind: 'shorts', title, rework: dest, ...(({ log: _l, ...x }) => x)(THUMB_GATE) }, GATE_LOG);
-    log(`[첫 화면 관문] 올리지 않는다 — ${THUMB_GATE.flagged} · 손볼 자리: ${dest}`);
-    if (RESERVE_ONLY) { log(`건너뜀 — 예비 표지도 관문을 못 넘었다(${THUMB_GATE.flagged})`); process.exit(0); }
-    const why = `썸네일 미달(${THUMB_GATE.flagged})`;
-    const r = spawnSync(node, process.argv.slice(1), { cwd: ROOT, stdio: 'inherit',
-      env: { ...process.env, VIDEO_PUBLISH_RESERVE_ONLY: why, VIDEO_PUBLISH_PARENT_PID: String(process.pid) } });
-    process.exit(r.status ?? 1);
+    // 10/28 저녁 사장님(Mac mini2 경유): 점수를 못 받은 썸네일은 올리지 않는다 — 손볼 자리로 옮기고 예비 편으로 이 슬롯을 다시 부른다.
+    await holdAndRunReserve(`썸네일 미달(${THUMB_GATE.flagged})`, { ...(({ log: _l, ...x }) => x)(THUMB_GATE) });
   }
 }
 

@@ -232,6 +232,16 @@ ${SCHEMA_HINT}`;
   return { ok: true, checked: false, issues: [], readable: true, model: 'none', notes: `검사 못 함 — agy·Claude 로 못 봄${EYE_WHY.length ? ` · ${EYE_WHY.join(' · ')}` : ''}` };
 }
 
+/**
+ * 발행을 멈출 사유 — 눈검증이 **판정을 못 냈을 때만**(agy·Claude 둘 다 못 봄, 또는 검사 자체가 오류로 null).
+ *   2026-12-18 Mac mini2: 그런 편은 내보내지 말고 예비 다음 편으로(예비 124h). 결함을 본 판정(ok=false)은 전처럼 막지 않는다.
+ * @returns {string|null}
+ */
+export function eyeHoldReason(eye) {
+  if (eye && eye.checked !== false) return null;
+  return `눈검증 판정 없음(${String(eye?.notes ?? '검사 오류').replace(/\s+/g, ' ').slice(0, 80)})`;
+}
+
 /** 영상 하나를 통째로 검사한다. */
 export async function inspectVideo(video, opt = {}) {
   const frames = grabFrames(video, opt.frames ?? 0, opt.durationSec);

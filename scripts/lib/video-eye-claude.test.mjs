@@ -9,7 +9,8 @@
 import { writeFileSync, mkdtempSync, rmSync, chmodSync } from 'fs';
 import { join } from 'path'; import { tmpdir } from 'os';
 process.env.EYE_BACKEND = 'api';
-const { inspectFrames, parseClaudeEye } = await import('./video-eye.mjs');
+const { inspectFrames, parseClaudeEye, eyeHoldReason } = await import('./video-eye.mjs');
+import { readFileSync } from 'fs';
 const dir = mkdtempSync(join(tmpdir(), 'eye-claude-test-'));
 let fails = 0;
 const check = (cond, m, info = '') => { console.log(cond ? `  PASS  ${m}` : `  FAIL  ${m} ${info}`); if (!cond) fails++; };
@@ -70,6 +71,14 @@ try {
     const r = await inspectFrames(frames, { timeoutMs: 20000 });
     check(r.checked === false, '[5] EYE_CLAUDE=0 → Claude 대체 안 함', JSON.stringify(r));
     delete process.env.EYE_CLAUDE;
+  }
+  { // [6] 12/18 mini2: agy·Claude 둘 다 못 봐 '판정 없음'이면 그 편은 내보내지 않는다(예비 다음 편으로)
+    check(/판정 없음/.test(eyeHoldReason({ checked: false, ok: true, notes: '검사 못 함 — agy·Claude 로 못 봄' }) ?? ''), '[6a] checked=false → 보류 사유');
+    check(eyeHoldReason({ checked: true, ok: true, notes: '' }) === null, '[6b] 검사함·이상 없음 → 보류 안 함');
+    check(eyeHoldReason({ checked: true, ok: false, issues: ['x'], notes: '' }) === null, '[6c] 검사함·결함 → 보류 안 함(전처럼 사람 확인)');
+    check(/판정 없음/.test(eyeHoldReason(null) ?? ''), '[6d] 눈검증 자체가 오류(null) → 보류 사유');
+    const pub = readFileSync(new URL('../video-publish.mjs', import.meta.url), 'utf8');
+    check(/eyeHoldReason\(/.test(pub) && /holdAndRunReserve\(eyeHold/.test(pub), '[6e] video-publish 가 판정 없음이면 예비로 넘긴다');
   }
 } finally { rmSync(dir, { recursive: true, force: true }); }
 console.log(fails ? `\n❌ ${fails}건 실패` : '\n✅ 전부 통과');
