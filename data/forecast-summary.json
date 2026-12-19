@@ -1,5 +1,5 @@
 {
- "at": "2026-12-18T22:20:00.188Z",
+ "at": "2026-12-19T07:20:00.226Z",
  "recorded": 182,
  "scored": 180,
  "contaminated": {
@@ -16,8 +16,8 @@
  },
  "coverage": {
   "kr": {
-   "sessions": 45,
-   "recorded": 44,
+   "sessions": 46,
+   "recorded": 45,
    "missing": [
     "2026-11-24"
    ]
