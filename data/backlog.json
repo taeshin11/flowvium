@@ -84,9 +84,9 @@
     "tag": "deferred"
   },
   "DE": {
-    "rpoUsd": 1871000000,
-    "rpoYoYPct": 2.6,
-    "end": "2026-08-02",
+    "rpoUsd": 1920000000,
+    "rpoYoYPct": 6.1,
+    "end": "2026-11-01",
     "tag": "RPO"
   },
   "GE": {
@@ -180,9 +180,9 @@
     "tag": "RPO"
   },
   "ACN": {
-    "rpoUsd": 37000000000,
-    "rpoYoYPct": 8.8,
-    "end": "2026-08-31",
+    "rpoUsd": 38000000000,
+    "rpoYoYPct": 8.6,
+    "end": "2026-11-30",
     "tag": "RPO"
   },
   "ADBE": {
@@ -270,9 +270,9 @@
     "tag": "deferred"
   },
   "AVGO": {
-    "rpoUsd": 179200000000,
-    "rpoYoYPct": 551.6,
-    "end": "2026-08-02",
+    "rpoUsd": 186000000000,
+    "rpoYoYPct": 458.6,
+    "end": "2026-11-01",
     "tag": "RPO"
   },
   "WMT": {
@@ -792,9 +792,9 @@
     "tag": "RPO"
   },
   "SNPS": {
-    "rpoUsd": 10900000000,
-    "rpoYoYPct": 7.9,
-    "end": "2026-07-31",
+    "rpoUsd": 14000000000,
+    "rpoYoYPct": 22.8,
+    "end": "2026-10-31",
     "tag": "RPO"
   },
   "FTNT": {
@@ -810,15 +810,15 @@
     "tag": "RPO"
   },
   "KEYS": {
-    "rpoUsd": 616000000,
-    "rpoYoYPct": 16.4,
-    "end": "2026-07-31",
+    "rpoUsd": 642000000,
+    "rpoYoYPct": 2.1,
+    "end": "2026-10-31",
     "tag": "RPO"
   },
   "HPE": {
-    "rpoUsd": 10900000000,
-    "rpoYoYPct": 7.9,
-    "end": "2026-07-31",
+    "rpoUsd": 11400000000,
+    "rpoYoYPct": 10.7,
+    "end": "2026-10-31",
     "tag": "RPO"
   },
   "HPQ": {
@@ -1098,9 +1098,9 @@
     "tag": "RPO"
   },
   "TOL": {
-    "rpoUsd": 458123000,
-    "rpoYoYPct": -5.3,
-    "end": "2026-07-31",
+    "rpoUsd": 363501000,
+    "rpoYoYPct": -13.2,
+    "end": "2026-10-31",
     "tag": "deferred"
   },
   "LPLA": {
@@ -1176,9 +1176,9 @@
     "tag": "deferred"
   },
   "ORCL": {
-    "rpoUsd": 664000000000,
-    "rpoYoYPct": 45.8,
-    "end": "2026-08-31",
+    "rpoUsd": 638000000000,
+    "rpoYoYPct": 21.9,
+    "end": "2026-11-30",
     "tag": "RPO"
   },
   "TSLA": {
@@ -1188,9 +1188,9 @@
     "tag": "RPO"
   },
   "MU": {
-    "rpoUsd": 134000000000,
+    "rpoUsd": 172000000000,
     "rpoYoYPct": null,
-    "end": "2026-09-03",
+    "end": "2026-12-03",
     "tag": "RPO"
   },
   "AMAT": {
