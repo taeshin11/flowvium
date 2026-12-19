@@ -93,6 +93,14 @@ async function render(item) {
   // ── 음성 ── make-shorts 3절과 같다(멜로 + 숫자·약어 한글화 + 귀검증)
   const out = synthesizeKoreanAuto(scenes.map((s) => s.say), { outPrefix: `${WORK}/q`, log });
   scenes.forEach((s, i) => { s.audio = out[i].path; s.alignment = out[i].alignment; s.dur = out[i].durationSec; });
+  // 12/19: 말 사이 긴 쉼을 0.18~0.30초로(make-shorts 와 같다, lib/vo-pause.test). 잡음 관문은 줄인 뒤 파일을 잰다.
+  if (process.env.SHORTS_PAUSE !== '0') {
+    const { tightenPauses } = await import('../lib/vo-pause.mjs');
+    let total = 0;
+    scenes.forEach((s, i) => { const r = tightenPauses(s.audio, s.alignment, { seed: `${s.say?.slice(0, 20)}:${i}` }); if (r.removed) { s.alignment = r.alignment; s.dur = r.durationSec; total += r.removed; } });
+    log(`[음성] 긴 쉼 줄임 ${total.toFixed(2)}초`);
+  }
+  if (process.env.SHORTS_POLISH !== '0') { const { polishVoice } = await import('../lib/vo-polish.mjs'); for (const s of scenes) polishVoice(s.audio); }   // 12/19 highpass 80·2:1(lib/vo-polish.test)
   const { assertNoVoBurst } = await import('../lib/vo-burst.mjs');
   const bad = assertNoVoBurst(scenes.map((s) => ({ path: s.audio, alignment: s.alignment })));
   if (bad.length) { log(`❌ ${item.id} 대사 잡음 관문: ${bad.map((b) => b.path.split('/').pop()).join(', ')}`); return false; }

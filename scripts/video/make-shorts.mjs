@@ -1328,6 +1328,22 @@ if (SUB_CTA) {
     log(`[음성] ${i + 1} ${r.durationSec.toFixed(1)}초`);
   }
 }
+// 2026-12-19 사장님 지시 1·2(Mac mini2): 말 사이 0.35초 넘는 쉼을 0.18~0.30초로, 쉼마다 다르게(lib/vo-pause.test 머리말 — 0.6~0.9초 침묵이 늘어졌다).
+//   자막 시각도 같이 당긴다. 아래 잡음 관문이 줄인 뒤의 바로 그 파일을 잰다. SHORTS_PAUSE=0 으로 끔.
+if (process.env.SHORTS_PAUSE !== '0') {
+  const { tightenPauses } = await import('../lib/vo-pause.mjs');
+  let total = 0, n = 0;
+  for (let i = 0; i < scenes.length; i++) {
+    const r = tightenPauses(scenes[i].audio, scenes[i].alignment, { seed: `${issue?.keyword ?? ""}:${i}` });
+    if (r.removed) { scenes[i].alignment = r.alignment; scenes[i].dur = r.durationSec; total += r.removed; n += r.cuts; }
+  }
+  log(`[음성] 긴 쉼 ${n}곳을 0.18~0.30초로 — ${total.toFixed(2)}초 줄임`);
+}
+// 12/19 사장님 지시 2: 목소리 highpass 80Hz → 2:1 압축(lib/vo-polish.test). 더킹·loudnorm −14 는 뒤에 이미 있다. SHORTS_POLISH=0 으로 끔.
+if (process.env.SHORTS_POLISH !== '0') {
+  const { polishVoice } = await import('../lib/vo-polish.mjs');
+  for (const s of scenes) polishVoice(s.audio);
+}
 // 2026-10-17 사장님 "woosh 문제 없도록 다 방지" — 엔진 출구에서 잘라냈어도 여기서 한 번 더 잰다.
 //   이어붙일 바로 그 파일들이다. 잡음이 남았거나 자르다 말이 잘렸으면 이 회차는 내지 않는다(lib/vo-burst).
 {
