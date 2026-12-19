@@ -16,6 +16,8 @@ const [textsFile, outPrefix] = process.argv.slice(2);
 const key = process.env.GEMINI_API_KEY;
 if (!key) { console.error('GEMINI_API_KEY 없음'); process.exit(1); }
 const texts = JSON.parse(readFileSync(textsFile, 'utf8'));
+// 12/19 감독 메모(lib/gemini-tts GEMINI_DIRECTOR_NOTES). GEMINI_TTS_NOTES=0 이면 대본 글만 — 되듣기에서 떨어진 문장을 다시 부를 때.
+const NOTES = process.env.GEMINI_TTS_NOTES !== '0';
 const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_TTS_MODEL}:generateContent`;
 
 async function one(text) {
@@ -26,7 +28,7 @@ async function one(text) {
   for (let t = 0; ; t++) {
     await takeSlot(CALLS, { log: (m) => console.error(`  [gemini-tts] ${m}`) });
     const r = await fetch(url, { method: 'POST', headers: { 'x-goog-api-key': key, 'content-type': 'application/json' },
-      body: JSON.stringify(geminiTtsBody(text, GEMINI_TTS_VOICE)), signal: AbortSignal.timeout(120_000) });
+      body: JSON.stringify(geminiTtsBody(text, GEMINI_TTS_VOICE, { notes: NOTES })), signal: AbortSignal.timeout(120_000) });
     const body = await r.text();
     if (r.status >= 500 && t === 0) { console.error(`  [gemini-tts] HTTP ${r.status} — 한 번 더`); continue; }
     let j; try { j = JSON.parse(body); } catch { throw new Error(`HTTP ${r.status} JSON 아님: ${body.slice(0, 60)}`); }

@@ -17,12 +17,25 @@ import { geminiTtsBody, parseGeminiAudio, koEngine } from './gemini-tts.mjs';
 let fail = 0;
 const ok = (m) => console.log(`  PASS  ${m}`);
 const bad = (m) => { console.log(`  FAIL  ${m}`); fail++; };
+// [1] 12/19 사장님 지시 1(Mac mini2 "AI 목소리 자연스럽게"): 영어 감독 메모 + '#### TRANSCRIPT' 뒤에 대본.
+//   실측(scratchpad gtts-prompt, whisper 되들음): 한국어 지시문(인물 프로필·장면·감독 메모·"지시문은 읽지 말 것")은 2/2 번 **통째로 읽었다**(일치 0.26·0.27).
+//   짧은 영어 앞말("Say in a … tone:")도 읽었다(0.61). 구글 형식 영어 머리말(# AUDIO PROFILE … #### TRANSCRIPT)은 4/4 번 안 읽었고(0.91~0.96 — 메모 없는 판 0.94~0.97),
+//   같은 대본 3쌍에서 음높이 표준편차가 모두 컸다(4.54→5.49·4.00→4.50·3.86→4.86 반음). [sighs] 태그는 안 쓴다 — 9/03 사장님 "한숨도 많고".
+//   그래서 메모는 영어만(한국어 대본과 섞여 읽히면 되듣기 점수가 바로 떨어진다), notes:false 면 예전처럼 대본 글만.
 {
   const b = geminiTtsBody('나스닥은 1.05% 올랐습니다.', 'Kore');
-  const t = b.contents?.[0]?.parts?.[0]?.text;
-  (t === '나스닥은 1.05% 올랐습니다.' && b.generationConfig.responseModalities[0] === 'AUDIO'
+  const t = b.contents?.[0]?.parts?.[0]?.text ?? '';
+  const [head, script] = t.split('#### TRANSCRIPT\n');
+  (script === '나스닥은 1.05% 올랐습니다.' && /^# AUDIO PROFILE/.test(head) && /DIRECTOR'S NOTES/.test(head) && !/[가-힣]/.test(head)
+    && !/sigh/i.test(head) && b.generationConfig.responseModalities[0] === 'AUDIO'
     && b.generationConfig.speechConfig.voiceConfig.prebuiltVoiceConfig.voiceName === 'Kore' && !b.systemInstruction)
-    ? ok('[1] 대본 글만 · AUDIO · Kore · systemInstruction 없음') : bad(`[1] ${JSON.stringify(b)}`);
+    ? ok('[1] 영어 감독 메모 + TRANSCRIPT 뒤 대본 · 메모에 한글·한숨 없음 · AUDIO · Kore') : bad(`[1] ${JSON.stringify(b).slice(0, 300)}`);
+  const p = geminiTtsBody('나스닥은 1.05% 올랐습니다.', 'Kore', { notes: false }).contents[0].parts[0].text;
+  p === '나스닥은 1.05% 올랐습니다.' ? ok('[1b] notes:false 면 대본 글만') : bad(`[1b] ${p}`);
+  const s = readFileSync(new URL('./tts-korean.mjs', import.meta.url), 'utf8');
+  const f = readFileSync(new URL('../tts/gemini_fetch.mjs', import.meta.url), 'utf8');
+  (/GEMINI_TTS_NOTES/.test(f) && /notes:\s*false/.test(s.slice(s.indexOf('function wholeSentenceCheck'), s.indexOf('export function synthesizeKoreanAuto') + 4000)))
+    ? ok('[1c] 되듣기에서 떨어진 문장은 메모 없이 다시 부른다(메모를 읽었을 때 같은 메모로 또 부르지 않게)') : bad('[1c] 메모 끄기 연결 안 됨');
 }
 {
   const wav = Buffer.concat([Buffer.from('RIFF'), Buffer.alloc(40)]);

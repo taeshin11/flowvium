@@ -314,7 +314,7 @@ function synthesizeGeminiRaw(texts, opts) {
     let fetched;
     try {
       fetched = JSON.parse(execFileSync(process.execPath, [resolve(ROOT, 'scripts/tts/gemini_fetch.mjs'), tf, outPrefix], {
-        timeout: timeoutMs, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, GEMINI_API_KEY: key } }));
+        timeout: timeoutMs, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, GEMINI_API_KEY: key, GEMINI_TTS_NOTES: opts.notes === false || process.env.KO_TTS_GEMINI_NOTES === '0' ? '0' : '1' } }));
     } catch (e) { throw new Error(`Gemini 호출 실패 — ${String(e.stderr || e.message).trim().split('\n').pop().slice(0, 160)}`); }
     const out = geminiAlign(fetched.out.map((o) => o.path), display && display.length === texts.length ? display : texts,
       { tempo: Number(process.env.KO_TTS_GEMINI_TEMPO || 1.0), timeoutMs });
@@ -398,7 +398,8 @@ export function synthesizeKoreanAuto(texts, opts = {}) {
       saveLearned(ear.learned);
       const fixed = ear.out;
       return wholeSentenceCheck(texts, fixed, {
-        synth: (idx) => synthesizeKoreanGemini(idx.map((i) => spoken[i]), { ...opts, display: idx.map((i) => texts[i]), outPrefix: `${opts.outPrefix}-whole${++n}` }),
+        // 12/19: 다시 부를 땐 감독 메모 없이 — 떨어진 까닭이 메모를 읽은 것이면 같은 메모로 또 부르는 건 소용없다(lib/gemini-tts.test [1c]).
+        synth: (idx) => synthesizeKoreanGemini(idx.map((i) => spoken[i]), { ...opts, notes: false, display: idx.map((i) => texts[i]), outPrefix: `${opts.outPrefix}-whole${++n}` }),
         log, record: (x) => recordEngine({ engine: 'gemini', whole: x }) });
     } catch (e) {
       // 회차 전체를 melo 로 — 한 편 안에서 목소리가 섞이지 않게. 한도(429) 소진도 여기로 온다.

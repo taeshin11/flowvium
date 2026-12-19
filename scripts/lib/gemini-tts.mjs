@@ -4,10 +4,21 @@
 export const GEMINI_TTS_MODEL = process.env.KO_TTS_GEMINI_MODEL || 'gemini-3.8-flash-tts';
 export const GEMINI_TTS_VOICE = process.env.KO_TTS_GEMINI_VOICE || 'Kore';
 
-/** 대본 글만 보낸다 — 말투 지시를 붙이면 그 지시를 읽는다(10/22 실측). */
-export function geminiTtsBody(text, voice = GEMINI_TTS_VOICE) {
+/**
+ * 감독 메모(12/19 사장님 지시 1 "AI 목소리 자연스럽게"). 근거·실측은 gemini-tts.test [1] 머리말.
+ *   한국어 지시문·짧은 영어 앞말은 소리 내 읽었다(10/22·12/19). 구글 형식 영어 머리말 + '#### TRANSCRIPT' 는 4/4 번 안 읽었고 억양 폭이 커졌다.
+ *   메모는 영어로만 — 한글이 섞이면 대본과 구별이 안 된다. 한숨 지시는 넣지 않는다(9/03 사장님 "한숨도 많고").
+ */
+export const GEMINI_DIRECTOR_NOTES = `# AUDIO PROFILE: Korean economy YouTuber in her 30s, friendly and clear.
+## THE SCENE: A small studio, talking straight to a viewer on a phone.
+### DIRECTOR'S NOTES
+Pace: slightly fast, short natural breaths between sentences. Style: confident but warm, vary sentence endings and pitch like a real person, not a news robot.
+#### TRANSCRIPT
+`;
+/** 요청 본문. notes:false 면 예전처럼 대본 글만(되듣기에서 떨어진 문장을 다시 부를 때 — tts-korean wholeSentenceCheck). */
+export function geminiTtsBody(text, voice = GEMINI_TTS_VOICE, { notes = true } = {}) {
   return {
-    contents: [{ parts: [{ text: String(text) }] }],
+    contents: [{ parts: [{ text: notes ? `${GEMINI_DIRECTOR_NOTES}${String(text)}` : String(text) }] }],
     generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } } } },
   };
 }
