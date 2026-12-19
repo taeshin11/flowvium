@@ -86,3 +86,51 @@ body{font-family:-apple-system,'Apple SD Gothic Neo',Helvetica,sans-serif;positi
 .v{font-size:150px;font-weight:900;color:#ffd400;letter-spacing:-.03em;line-height:1.05;margin-top:12px}
 </style><div class="card">${label ? `<div class="lb fit wrap" data-lines="2">${escHtml(label)}</div>` : ''}<div class="v fit">${escHtml(value)}</div></div>${FIT_JS}`;
 }
+
+/** 마디 계획(12/19): from~dur 를 maxSec 이하 같은 길이 마디로. 구도는 원래 → 당긴 → 원래 → 다른 높이 를 돈다(이웃 마디는 늘 다르다). */
+export const BEAT_MAX_SEC = 2;
+export function beatCuts({ from = 0, dur, maxSec = BEAT_MAX_SEC }) {
+  const span = (Number(dur) || 0) - from;
+  if (span <= 0) return { len: 0, cuts: [] };
+  const n = Math.max(1, Math.ceil(span / maxSec - 1e-9)); const len = span / n;
+  const seq = ['base', 'tight', 'base', 'tight2'];
+  const r = (x) => Math.round(x * 1000) / 1000;
+  return { len, cuts: Array.from({ length: n }, (_, k) => ({ from: r(from + k * len), to: r(k === n - 1 ? dur : from + (k + 1) * len), kind: seq[k % 4] })) };
+}
+
+/** 마디 필터 — 쓰는 구도만 나눠(split) 마디마다 밀기, 당긴 구도는 그 마디에만 얹는다. */
+function beatFilter(inLabel, outLabel, { from = 0, dur, zoom, tag = 'q' }) {
+  const z = zoom === undefined ? {} : { zoom };
+  const { len, cuts } = beatCuts({ from, dur });
+  if (!cuts.length) return mediaFilter(inLabel, outLabel, { motion: false, tag, ...z });
+  const m = { beat: { from, len } };
+  const kinds = ['base', ...['tight', 'tight2'].filter((k) => cuts.some((c) => c.kind === k))];
+  const lab = (k) => `${tag}${k}`;
+  const parts = [kinds.length > 1 ? `[${inLabel}]split=${kinds.length}${kinds.map((k) => `[${lab(k)}i]`).join('')}` : `[${inLabel}]null[${lab('base')}i]`];
+  for (const k of kinds) parts.push(mediaFilter(`${lab(k)}i`, lab(k), { motion: m, tag: lab(k), ...(k === 'tight' ? { tight: T1 } : k === 'tight2' ? { tight: T2 } : {}), ...z }));
+  let cur = lab('base');
+  for (const k of kinds.slice(1)) {   // 한 구도의 마디들을 한 번에 얹는다 — 필터 출력은 한 번만 쓸 수 있다
+    const on = cuts.filter((c) => c.kind === k).map((c) => `between(t,${c.from.toFixed(3)},${c.to.toFixed(3)})`).join('+');
+    const nx = `${tag}o${k}`;
+    parts.push(`[${cur}][${lab(k)}]overlay=0:0:enable='${on}'[${nx}]`); cur = nx;
+  }
+  parts.push(`[${cur}]null[${outLabel}]`);
+  return parts.join(';');
+}
+
+/**
+ * 장면 사진 필터 한 곳(12/19). make-shorts·make-evergreen-short 가 장면마다 이것만 부른다.
+ *   opening: 첫 장면(0~2.7초 컷) · still: 정지 사진인가(영상 클립·아웃트로 그림은 false) · dur: 장면 길이.
+ *   정지 사진은 2초 이하 마디로 구도를 바꾸며 민다(12/19 사장님 지시 4, lib/shorts-beats.test) — 첫 장면은 2.7초 컷 뒤부터.
+ */
+export function sceneMediaFilter(inLabel, outLabel, { opening = false, still = true, dur, hasCard = false, cardInput = null, motion = false, zoom } = {}) {
+  const z = zoom === undefined ? {} : { zoom };
+  if (!opening) return still ? beatFilter(inLabel, outLabel, { from: 0, dur, ...z }) : mediaFilter(inLabel, outLabel, { motion: false, ...z });
+  const cuts = openingCuts({ dur, hasCard });
+  const open = (i, o) => openingFilter(i, o, { cuts, cardInput, motion: motion && still, ...z });
+  if (!still) return open(inLabel, outLabel);
+  const F = cuts.at(-1).from;
+  if (!(dur - F > 0.05)) return open(inLabel, outLabel);
+  return [`[${inLabel}]split=2[scA][scB]`, beatFilter('scA', 'scbeat', { from: F, dur, ...z }), open('scB', 'scopen'),
+    `[scbeat][scopen]overlay=0:0:enable='lt(t,${F.toFixed(3)})'[${outLabel}]`].join(';');
+}

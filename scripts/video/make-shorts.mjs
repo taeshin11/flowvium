@@ -54,7 +54,7 @@ import { searchGoogleImages, closeGoogleImages, googleCoolingDown } from '../lib
 import { recentShortsIssues, normalizeIssueKey, shortsPublishedCount, recentShortsSkeletons } from '../lib/db.mjs';
 import { SKELETONS, pickSkeleton, skeletonRule, firstCaptionOk, saveItemOk, saveItems, saveMode, saveModeForPrompt, promptSourceLines, saveRetryNote, subCtaLine } from '../lib/shorts-skeleton.mjs';
 import { brokenRules, pickAttempt } from '../lib/script-attempts.mjs';
-import { keyNumber, openingCuts, openingFilter } from '../lib/shorts-opening.mjs';
+import { keyNumber, sceneMediaFilter } from '../lib/shorts-opening.mjs';
 
 loadEnvLocal();
 const argv = process.argv.slice(2);
@@ -2409,9 +2409,10 @@ for (let i = 0; i < scenes.length; i++) {
   const audioIdxPre = 1 + scenes[i].ov.length;
   const opening = i === firstScene;
   // 2026-11-18: 첫 장면은 0~3초를 세 컷으로(사진 → 당긴 컷 → 숫자 카드/다른 높이). 카드 입력은 소리 다음 번호.
-  let chain = opening
-    ? openingFilter('0:v', 'v0', { cuts: openingCuts({ dur, hasCard: !!CARD_PNG }), cardInput: CARD_PNG ? audioIdxPre + 1 : null, motion: MOTION === 'push' && !isVid, ...(scenes[i].zoom ? { zoom: true } : {}) })
-    : mediaFilter('0:v', 'v0', { motion: false, ...(scenes[i].zoom ? { zoom: true } : {}) });   // zoom: 5b 첫 화면 미리 매기기
+  // 2026-12-19 사장님 지시 4(Mac mini2): 정지 사진은 2초 이하 마디로 구도를 바꾸며 민다(lib/shorts-beats.test 머리말 — 장면 5~20초가 사진 한 장 그대로였다).
+  //   영상 클립·아웃트로·글 카드(card.png — 당기면 글이 잘린다)는 그대로.
+  const still = !isVid && !scenes[i].isOutro && !!scenes[i].media;
+  let chain = sceneMediaFilter('0:v', 'v0', { opening, still, dur, hasCard: !!CARD_PNG, cardInput: CARD_PNG ? audioIdxPre + 1 : null, motion: MOTION === 'push', ...(scenes[i].zoom ? { zoom: true } : {}) });   // zoom: 5b 첫 화면 미리 매기기
   cues.forEach((c, k) => {
     const from = Math.max(0, c.start).toFixed(2);
     const to = Math.min(dur, k === cues.length - 1 ? dur : c.end).toFixed(2);

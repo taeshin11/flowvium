@@ -32,7 +32,7 @@ import { mixBgm, cardTailSec } from '../lib/bgm-mix.mjs';
 import { licensedBeds } from '../lib/bgm-beds.mjs';
 import { cuesFromAlignment, fillGaps } from '../lib/subtitle.mjs';
 import { synthesizeKoreanAuto } from '../lib/tts-korean.mjs';
-import { SHORTS as G, shortsOverlayHtml, mediaFilter, audioArgs, LAYOUT, hookLines, SERIES_LABEL, SAFE_VER } from '../lib/shorts-layout.mjs';
+import { SHORTS as G, shortsOverlayHtml, audioArgs, LAYOUT, hookLines, SERIES_LABEL, SAFE_VER } from '../lib/shorts-layout.mjs';
 import { checkEvergreen } from '../lib/evergreen-check.mjs';
 import { evergreenDir, listSpares } from '../lib/shorts-spare.mjs';
 import { generateImage } from '../lib/agy-image.mjs';
@@ -137,10 +137,9 @@ async function render(item) {
     const { dur, cues } = scenes[i];
     // 12/05: 첫 장면은 뉴스 쇼츠와 같은 첫 3초(0초 당긴 컷 → 원래 → 다른 높이, 0.9·1.8·2.7초 컷, 모두 0초부터 밀기 — lib/shorts-opening).
     //   상식 편엔 기사 숫자가 없어(날짜·가격 금지) 숫자 카드는 없다.
-    const { openingCuts, openingFilter } = await import('../lib/shorts-opening.mjs');
-    let chain = i === 0
-      ? openingFilter('0:v', 'v0', { cuts: openingCuts({ dur, hasCard: false }), motion: MOTION === 'push' })
-      : mediaFilter('0:v', 'v0', { motion: false });
+    //   12/19: 정지 그림은 2초 이하 마디로 구도를 바꾸며 민다(lib/shorts-beats.test) — 첫 장면은 2.7초 컷 뒤부터.
+    const { sceneMediaFilter } = await import('../lib/shorts-opening.mjs');
+    let chain = sceneMediaFilter('0:v', 'v0', { opening: i === 0, still: true, dur, hasCard: false, motion: MOTION === 'push' });
     cues.forEach((c, k) => {
       const from = Math.max(0, c.start).toFixed(2);
       const to = Math.min(dur, k === cues.length - 1 ? dur : c.end).toFixed(2);

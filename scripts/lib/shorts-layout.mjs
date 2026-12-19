@@ -318,7 +318,9 @@ export function mediaFilter(inLabel, outLabel, { motion = false, zoom: zoomOn = 
     // 소재 영역을 화면의 제자리에 앉힌다. 위아래는 오버레이의 검은 띠가 덮는다.
     // 12/05: motion:'open' = 첫 장면 컷용 빠른 밀기(3초에 15% — 0초부터 눈에 보이게). 'openpush' = 같고 3초 뒤 6초에 10% 더(push 갈래).
     //   true = 예전 느린 밀기(4초에 12%).
-    ...(motion ? [(() => { const e = motion === 'open' ? '1+0.15*min(t/3\\,1)'
+    // 12/19: motion:{beat:{from,len}} = 마디 밀기 — from 초부터 len 초마다 1.0 에서 다시 시작해 8% 다가간다(lib/shorts-beats.test).
+    ...(motion ? [(() => { const e = motion?.beat ? `1+0.08*mod(max(t-${(+motion.beat.from).toFixed(3)}\\,0)\\,${(+motion.beat.len).toFixed(3)})/${(+motion.beat.len).toFixed(3)}`
+        : motion === 'open' ? '1+0.15*min(t/3\\,1)'
         : motion === 'openpush' ? '1+0.15*min(t/3\\,1)+0.10*min(max(t-3\\,0)/6\\,1)'   // push 갈래: 3초 뒤에도 천천히 더
         : '1+0.12*min(t/4\\,1)';
       return `[${M}]scale=w='trunc(${W}*(${e})/2)*2':h='trunc(${MH}*(${e})/2)*2':eval=frame,crop=${W}:${MH}[${M2}]`; })()] : []),
