@@ -127,9 +127,10 @@ export function cuesFromAlignment(alignment, opts = {}) {
       cur.text += sep + p.text;
       cur.to = p.to;
       cur.sentenceEnd = ends;
+      if (p.glue) { const w = cur.words.at(-1); w.text += p.text; w.to = p.to; } else cur.words.push({ text: p.text, from: p.from, to: p.to });
     } else {
       if (cur) cues.push(cur);
-      cur = { text: p.text, from: p.from, to: p.to, sentenceEnd: ends };
+      cur = { text: p.text, from: p.from, to: p.to, sentenceEnd: ends, words: [{ text: p.text, from: p.from, to: p.to }] };
     }
   }
   if (cur) cues.push(cur);
@@ -139,7 +140,30 @@ export function cuesFromAlignment(alignment, opts = {}) {
     end: en[c.to] + offset,
     // 여러 줄이면 줄바꿈을 여기서 넣는다 — toAss 가 \n 을 ASS 의 \N 으로 바꾼다.
     text: maxLines > 1 ? wrapLines(c.text, maxChars, maxLines).join('\n') : c.text,
+    // 12/19 단어 단위 자막(word-caption.test): 큐 안 낱말과 그 시각. 붙여읽기 조각(glue)은 앞 낱말에 붙인다.
+    words: c.words.map((w) => ({ text: w.text, start: st[w.from] + offset, end: en[w.to] + offset })),
   }));
+}
+
+/**
+ * 큐 하나 → 낱말 강조 상태들(12/19, word-caption.test). 상태마다 {from, to, active}: active = 큐 글에서 **공백 아닌 글자 순번** [a, b)
+ *   (화면 글은 숫자 붙여쓰기로 공백만 바뀐다 — 순번은 그대로라 같은 낱말을 짚는다). 첫 상태는 큐 시작부터, 끝 상태는 end(다음 큐 시작·장면 끝)까지.
+ *   낱말 시각이 없으면(대사를 그대로 띄우는 예비 큐) 상태 하나·강조 없음.
+ */
+export function wordStates(cue, { end } = {}) {
+  const until = Number.isFinite(end) ? end : cue.end;
+  const words = Array.isArray(cue?.words) ? cue.words : [];
+  if (!words.length) return [{ from: cue.start, to: until, active: null }];
+  const out = []; let off = 0; let from = cue.start;
+  words.forEach((w, j) => {
+    const len = String(w.text).replace(/\s+/g, '').length;
+    const to = j === words.length - 1 ? until : Math.max(from, words[j + 1].start);
+    if (to - from > 1e-3) out.push({ from, to, active: [off, off + len] });   // 길이 0 상태(시각이 겹친 낱말)는 건너뛴다
+    off += len; from = to;
+  });
+  if (!out.length) return [{ from: cue.start, to: until, active: null }];
+  out.at(-1).to = until;
+  return out;
 }
 
 /**

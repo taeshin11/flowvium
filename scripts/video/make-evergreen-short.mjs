@@ -30,7 +30,7 @@ import { loadEnvLocal } from '../lib/llm-config.mjs';
 import { measure as measureLoudness, normalize as normalizeLoudness } from '../lib/loudness.mjs';
 import { mixBgm, cardTailSec } from '../lib/bgm-mix.mjs';
 import { licensedBeds } from '../lib/bgm-beds.mjs';
-import { cuesFromAlignment, fillGaps } from '../lib/subtitle.mjs';
+import { cuesFromAlignment, fillGaps, wordStates } from '../lib/subtitle.mjs';
 import { synthesizeKoreanAuto } from '../lib/tts-korean.mjs';
 import { SHORTS as G, shortsOverlayHtml, audioArgs, LAYOUT, hookLines, SERIES_LABEL, SAFE_VER } from '../lib/shorts-layout.mjs';
 import { checkEvergreen } from '../lib/evergreen-check.mjs';
@@ -113,12 +113,17 @@ async function render(item) {
     for (let i = 0; i < scenes.length; i++) {
       const cues = fillGaps(cuesFromAlignment(scenes[i].alignment, { maxChars: 12, maxLines: 2, maxDur: 4.0 }), 1.2);
       scenes[i].cues = cues.length ? cues : [{ start: 0, end: scenes[i].dur, text: scenes[i].say.slice(0, 24) }];
-      scenes[i].ov = [];
+      // 12/19 단어 단위 자막(lib/word-caption.test): 큐 안 낱말마다 한 장 — 지금 말하는 낱말만 연두. 구간은 ovWin(마지막 큐는 장면 끝까지).
+      scenes[i].ov = []; scenes[i].ovWin = [];
       for (let k = 0; k < scenes[i].cues.length; k++) {
-        await page.setContent(shortsOverlayHtml({ hook: scenes[i].hook, caption: scenes[i].cues[k].text, series: SERIES_LABEL }));
-        const f = `${WORK}/ov${i}_${k}.png`;
-        await page.screenshot({ path: f, omitBackground: true });
-        scenes[i].ov.push(f);
+        const c = scenes[i].cues[k];
+        const states = wordStates(c, { end: k === scenes[i].cues.length - 1 ? scenes[i].dur : c.end });
+        for (let j = 0; j < states.length; j++) {
+          await page.setContent(shortsOverlayHtml({ hook: scenes[i].hook, caption: c.text, active: states[j].active, series: SERIES_LABEL }));
+          const f = `${WORK}/ov${i}_${k}_${j}.png`;
+          await page.screenshot({ path: f, omitBackground: true });
+          scenes[i].ov.push(f); scenes[i].ovWin.push([states[j].from, states[j].to]);
+        }
       }
     }
     // 세로 썸네일 — 첫 그림 + 제목(make-shorts 와 같은 꼴, lib/shorts-thumb). 제목은 lib/evergreen-check 가 38자 안으로 묶었다.
@@ -134,21 +139,21 @@ async function render(item) {
   // ── 장면 합성 ── make-shorts 6절과 같다(정지 그림 + 큐 오버레이 + 소리)
   const parts = [];
   for (let i = 0; i < scenes.length; i++) {
-    const { dur, cues } = scenes[i];
+    const { dur } = scenes[i];
     // 12/05: 첫 장면은 뉴스 쇼츠와 같은 첫 3초(0초 당긴 컷 → 원래 → 다른 높이, 0.9·1.8·2.7초 컷, 모두 0초부터 밀기 — lib/shorts-opening).
     //   상식 편엔 기사 숫자가 없어(날짜·가격 금지) 숫자 카드는 없다.
     //   12/19: 정지 그림은 2초 이하 마디로 구도를 바꾸며 민다(lib/shorts-beats.test) — 첫 장면은 2.7초 컷 뒤부터.
     const { sceneMediaFilter } = await import('../lib/shorts-opening.mjs');
     let chain = sceneMediaFilter('0:v', 'v0', { opening: i === 0, still: true, dur, hasCard: false, motion: MOTION === 'push' });
-    cues.forEach((c, k) => {
-      const from = Math.max(0, c.start).toFixed(2);
-      const to = Math.min(dur, k === cues.length - 1 ? dur : c.end).toFixed(2);
+    scenes[i].ovWin.forEach(([a, b], k) => {
+      const from = Math.max(0, a).toFixed(2);
+      const to = Math.min(dur, b).toFixed(2);
       chain += `;[v${k}][${k + 1}:v]overlay=0:0:enable='between(t,${from},${to})'[v${k + 1}]`;
     });
     const part = `${WORK}/p${i}.mp4`;
     const r = spawnSync(ffmpegPath, ['-v', 'error', '-loop', '1', '-t', String(dur), '-i', scenes[i].media,
       ...scenes[i].ov.flatMap((f) => ['-i', f]), '-i', scenes[i].audio,
-      '-filter_complex', chain, '-map', `[v${cues.length}]`, '-map', `${1 + scenes[i].ov.length}:a`,
+      '-filter_complex', chain, '-map', `[v${scenes[i].ovWin.length}]`, '-map', `${1 + scenes[i].ov.length}:a`,
       '-c:v', 'libx264', '-preset', 'medium', '-crf', '20', '-pix_fmt', 'yuv420p', ...audioArgs(), '-r', String(G.FPS), '-t', String(dur), '-y', part],
       ffmpegOpts({ stdio: ['ignore', 'ignore', 'pipe'] }));
     if (r.status !== 0) { log(`❌ ${item.id} 장면 ${i + 1} 합성 실패: ${String(r.stderr).slice(0, 200)}`); return false; }

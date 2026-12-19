@@ -125,7 +125,8 @@ const g = M.SHORTS;
   const calls = (s) => (s.match(/shortsOverlayHtml\(\{[^}]*\}/g) ?? []);
   const all = [...calls(src('../video/make-shorts.mjs')), ...calls(src('../video/make-evergreen-short.mjs'))];
   const miss = all.filter((c) => !/series:/.test(c));
-  all.length >= 3 && miss.length === 0 ? ok(`오버레이 호출 ${all.length}곳 모두 series`) : bad(`series 빠진 호출: ${miss.join(' | ').slice(0, 200)}`);
+  // 12/19: 첫 화면 미리 다시 그리기가 make-shorts renderSceneOverlays 를 같이 쓴다 — 호출 자리가 3 → 2(뉴스 쇼츠 1·상시 쇼츠 1). 경로 수는 그대로.
+  all.length >= 2 && miss.length === 0 && /renderSceneOverlays\(0, t/.test(src('../video/make-shorts.mjs')) ? ok(`오버레이 호출 ${all.length}곳 모두 series`) : bad(`series 빠진 호출: ${miss.join(' | ').slice(0, 200)}`);
 }
 
 // ── 소재는 잘리지 않는다 ────────────────────────────────────────────────────────
@@ -201,6 +202,12 @@ const g = M.SHORTS;
   ];
   for (const [inp, want] of CASES) {
     t(inp) === want ? ok(`대본: "${inp.slice(0, 18)}…"`) : bad(`대본: ${t(inp)}  (원함: ${want})`);
+  }
+  // 12/19 실제 렌더(단어 자막 눈검증): "삼성전자 주식 가진 분이라면 이 소식이" 가 "분이라면이 소식이" 로 떴다 — 관형사 '이'·'그' 를 조사로 붙였다.
+  //   조사는 체언 뒤에만 온다. 앞말이 용언 어미(…면·…고·…서·…며·…데·…니·…지·…요·…다·…까·…게·…자)로 끝나면 붙이지 않는다.
+  for (const [inp, want] of [['가진 분이라면 이 소식이 중요합니다', '가진 분이라면 이 소식이 중요합니다'], ['오르고 이 종목은', '오르고 이 종목은'],
+    ['그래서 이 숫자가', '그래서 이 숫자가'], ['봤는데 이 회사가', '봤는데 이 회사가'], ['AI 가 바꾼다', 'AI가 바꾼다'], ['메모리 를 샀다', '메모리를 샀다']]) {
+    t(inp) === want ? ok(`조사 붙이기: "${inp}" → "${want}"`) : bad(`조사 붙이기: ${t(inp)}  (원함: ${want})`);
   }
   // 단위가 아닌 말은 그대로 — 다 붙이면 "6개월만에" 가 되어 읽기 나빠진다
   t('6 개월 만에 이룬 성과입니다') === '6개월 만에 이룬 성과입니다'

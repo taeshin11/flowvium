@@ -173,8 +173,10 @@ export function tightenNumbers(text) {
   //   앞이 낱말일 때만 붙인다 — 문장 첫머리의 '이', '그' 같은 관형사는 건드리지 않는다.
   //   ⚠ 앞말이 **이미 조사로 끝났으면** 붙이지 않는다. 한 낱말에 조사가 둘 붙지 않는다 —
   //     "연합뉴스는 이 사실을" 의 '이' 는 관형사인데 "연합뉴스는이" 로 붙어 버렸다(실측).
+  //   12/19: '이' 는 붙이지 않는다 — 관형사 '이'(이 소식·이 종목)와 글자가 같아 띄어쓰기로는 못 가른다.
+  //     "분이라면 이 소식이"·"그래서 이 숫자가" 가 "분이라면이"·"그래서이" 로 떴다(단어 자막 눈검증). 잘못 붙이면 없는 낱말이 되고, 안 붙이면 띄어쓰기 하나다.
   t = t.replace(
-    /([가-힣A-Za-z0-9]+)\s+(이|가|은|는|을|를|의|에|에서|으로|로|와|과|도|만|까지|부터|보다)(?=[\s.,!?)]|$)/g,
+    /([가-힣A-Za-z0-9]+)\s+(가|은|는|을|를|의|에|에서|으로|로|와|과|도|만|까지|부터|보다)(?=[\s.,!?)]|$)/g,
     //   앞말이 이미 조사로 끝났는지 볼 때는 **붙이려는 조사 목록 전체**를 본다.
     //   처음엔 짧은 목록만 봐서 "현재까지 이" 가 "현재까지이" 로 붙었다(실측).
     (m0, w, p) => (/(은|는|이|가|을|를|의|에서|에|으로|로|와|과|도|만|까지|부터|보다)$/.test(w) ? m0 : w + p));
@@ -206,8 +208,9 @@ body{font-family:-apple-system,'Apple SD Gothic Neo',Helvetica,sans-serif;positi
 /* 훅: 1줄 흰색, 2줄 노랑. 참고 화면과 같은 위계 — 눈이 노란 줄에 먼저 간다. */
 .h1{font-size:96px;font-weight:900;color:#fff;line-height:1.16;letter-spacing:-.02em}
 .h2{font-size:104px;font-weight:900;color:#ffd400;line-height:1.16;letter-spacing:-.02em;margin-top:6px}
-/* 캡션: 형광 연두. 검은 띠 위에서 가장 잘 읽히는 색이다. */
-.cap{font-size:${CAP_FONT}px;font-weight:900;color:#b6ff3b;line-height:${CAP_LINE};letter-spacing:-.01em;
+/* 캡션: 흰 바탕에 **지금 말하는 낱말만** 형광 연두(12/19 단어 단위 자막, word-caption.test). 연두는 검은 띠 위에서 가장 잘 읽히는 색이다. */
+.cap .on{color:#b6ff3b}
+.cap{font-size:${CAP_FONT}px;font-weight:900;color:#fff;line-height:${CAP_LINE};letter-spacing:-.01em;
   text-shadow:0 3px 0 rgba(0,0,0,.55);
   /* 자막 라이브러리가 접어 준 줄바꿈을 그대로 지킨다. 종전엔 호출부가 \n 을 공백으로 바꿔
      브라우저가 다시 흘렸고, 그래서 "…예 / 고를" 처럼 낱말 한가운데서 잘렸다(첫 렌더 실측).
@@ -223,11 +226,25 @@ body{font-family:-apple-system,'Apple SD Gothic Neo',Helvetica,sans-serif;positi
   background:rgba(0,0,0,.45);padding:8px 14px}
 </style>
 <div class="top">${o.series ? `<div class="series fit">${esc(o.series)}</div>` : ''}<div class="h1 fit">${esc(l1)}</div><div class="h2 fit">${esc(l2)}</div></div>
-<div class="bot"><div class="cap fit wrap" data-lines="2">${esc(capText(o.caption))}</div></div>
+<div class="bot"><div class="cap fit wrap" data-lines="2">${capHtml(capText(o.caption), o.active)}</div></div>
 ${o.credit ? `<div class="credit fit">${esc(o.credit)}</div>` : ''}
 ${o.brand ? `<div class="brand">${esc(o.brand)}</div>` : ''}${FIT_JS}`;
 }
 
+/** 자막 글 → HTML. active = 공백 아닌 글자 순번 [a, b) — 그 글자들만 <span class="on">(줄바꿈을 넘으면 줄마다 따로 감싼다). */
+function capHtml(text, active) {
+  const e = (c) => esc(c);
+  if (!Array.isArray(active)) return e(text);
+  const [a, b] = active; let n = 0; let open = false; let h = '';
+  for (const c of String(text)) {
+    if (/\s/.test(c)) { if (open && c === '\n') { h += '</span>\n<span class="on">'; continue; } h += c; continue; }
+    if (n === a && !open) { h += '<span class="on">'; open = true; }
+    h += e(c); n++;
+    if (n === b && open) { h += '</span>'; open = false; }
+  }
+  if (open) h += '</span>';
+  return h.replace(/<span class="on"><\/span>/g, '');
+}
 /** 자막 줄 — 줄 안 공백은 하나로, 줄 앞뒤 공백·빈 줄은 뺀다(white-space:pre 라 그대로 그려진다). */
 const capText = (t) => tightenNumbers(t).split('\n').map((l) => l.replace(/[ \t]+/g, ' ').trim()).filter(Boolean).join('\n');
 

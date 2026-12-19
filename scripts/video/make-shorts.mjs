@@ -41,7 +41,7 @@ import { mixBgm, cardTailSec } from '../lib/bgm-mix.mjs';
 import { licensedBeds } from '../lib/bgm-beds.mjs';
 import { tagBriefScenes, briefMeta, leadStory, thumbHeadline, footageFloor, sceneHeadlines } from '../lib/brief-scenes.mjs';
 import { personPortraits, searchTerms, searchCommons, searchOpenverse, searchArchiveVideo, searchKoglCommons, pickFootageMany, preferKorean, creditLine, titleRelevant, hasDistinctiveTerm, isRealFootage, koreanEntities, properNounsFrom, preferRecent, dropArchival, needsKoreaAnchor, looksKorean, isBarePlace, canSearchAlone, isVaguePlaceQuery } from '../lib/footage.mjs';
-import { cuesFromAlignment, fillGaps } from '../lib/subtitle.mjs';
+import { cuesFromAlignment, fillGaps, wordStates } from '../lib/subtitle.mjs';
 import { synthesizeKorean, synthesizeKoreanAuto, koTtsReady, meloTtsReady, qwenTtsReady } from '../lib/tts-korean.mjs';
 import { SHORTS as G, shortsOverlayHtml, mediaFilter, tightenNumbers, audioArgs, LAYOUT, SERIES_LABEL, SAFE_VER } from '../lib/shorts-layout.mjs';
 const LAYOUT_IS_ZOOM = LAYOUT === 'zoom';   // 이미 줌 배치면 첫 화면 미리 매기기의 줌 판은 같은 그림이라 건너뛴다
@@ -2201,19 +2201,33 @@ for (let i = 0; i < scenes.length; i++) {
   //   그러면 3초 뒤부터 화면 글자와 목소리가 어긋난다(첫 렌더 실측).
   //   큐마다 오버레이를 만들고 아래 합성에서 시간 구간으로 얹는다.
   scenes[i].cues = cues.length ? cues : [{ start: 0, end: scenes[i].dur, text: scenes[i].say.slice(0, 24) }];
-  scenes[i].ov = [];
-  for (let k = 0; k < scenes[i].cues.length; k++) {
-    await page.setContent(shortsOverlayHtml({
-      hook: scenes[i].hook,
-      caption: scenes[i].cues[k].text,     // 줄바꿈을 지운다 — 라이브러리가 접어 준 대로 쓴다
-      credit: scenes[i].credit,
-      series: SERIES_LABEL,
-      // 2026-10-20: 사진 왼쪽 위 'FLOWVIUM' 글자를 뺐다 — 시청자 정보가 없다(3곳 투표 3/3 CUT, shorts-layout.test).
-    }));
-    const f = `${WORK}/ov${i}_${k}.png`;
-    await page.screenshot({ path: f, omitBackground: true });
-    scenes[i].ov.push(f);
+  Object.assign(scenes[i], await renderSceneOverlays(i, scenes[i].hook));
+}
+/**
+ * 장면 오버레이 — 큐마다, 큐 안 **낱말마다** 한 장(지금 말하는 낱말만 연두, 12/19 사장님 지시 3 · lib/word-caption.test).
+ *   반환 { ov: 파일들, ovWin: 같은 순서의 [from, to] } — 아래 합성이 그 구간으로 얹는다. 마지막 큐는 장면 끝까지.
+ *   첫 화면 미리(훅을 바꿔 다시 그리기)도 이 함수를 쓴다 — 두 길의 오버레이가 어긋나지 않게.
+ */
+async function renderSceneOverlays(i, hook, suffix = '') {
+  const sc = scenes[i]; const ov = []; const ovWin = [];
+  for (let k = 0; k < sc.cues.length; k++) {
+    const c = sc.cues[k];
+    const states = wordStates(c, { end: k === sc.cues.length - 1 ? sc.dur : c.end });
+    for (let j = 0; j < states.length; j++) {
+      await page.setContent(shortsOverlayHtml({
+        hook,
+        caption: c.text,     // 줄바꿈을 지운다 — 라이브러리가 접어 준 대로 쓴다
+        active: states[j].active,
+        credit: sc.credit,
+        series: SERIES_LABEL,
+        // 2026-10-20: 사진 왼쪽 위 'FLOWVIUM' 글자를 뺐다 — 시청자 정보가 없다(3곳 투표 3/3 CUT, shorts-layout.test).
+      }));
+      const f = `${WORK}/ov${i}_${k}_${j}${suffix}.png`;
+      await page.screenshot({ path: f, omitBackground: true });
+      ov.push(f); ovWin.push([states[j].from, states[j].to]);
+    }
   }
+  return { ov, ovWin };
 }
 // 2026-11-18 첫 3초 컷(lib/shorts-opening.test 머리말): 2~3초 컷에 쓸 핵심 숫자 카드 — 헤드라인(원문)의 숫자만.
 //   브리핑 편은 첫 장면과 첫 헤드라인 짝이 보장되지 않아 카드를 안 쓴다(당긴 컷 둘로 간다).
@@ -2264,21 +2278,16 @@ if ((await import('../lib/thumb-gate.mjs')).gateOn() && process.env.SHORTS_PRESC
         judges: { agy: agyJudge, claude: claudeJudge }, need: ['agy', 'claude'], maxFixes: 2, deadlineMs: 5 * 60_000,
         anchors: existsSync(SHORTS_ANCHORS.high) && existsSync(SHORTS_ANCHORS.low) ? SHORTS_ANCHORS : null,
         rerender: async (t) => {
-          const n = tried.size + 1; const ovs = [];
-          for (let k = 0; k < scenes[0].cues.length; k++) {
-            await page.setContent(shortsOverlayHtml({ hook: t, caption: scenes[0].cues[k].text, credit: scenes[0].credit, series: SERIES_LABEL }));
-            const f = `${WORK}/ov0_${k}-h${n}.png`;
-            await page.screenshot({ path: f, omitBackground: true });
-            ovs.push(f);
-          }
-          tried.set(t, ovs);
-          return still(ovs[0], n);
+          const n = tried.size + 1;
+          const r = await renderSceneOverlays(0, t, `-h${n}`);
+          tried.set(t, r);
+          return still(r.ov[0], n);
         },
         log: (m) => log(m.replace('[썸네일 관문]', '[첫 화면 미리]')),
       });
       if (g.text !== scenes[0].hook && tried.has(g.text)) {
         log(`[첫 화면 미리] 훅을 바꾼다 "${scenes[0].hook}" → "${g.text}"`);
-        scenes[0].hook = g.text; scenes[0].ov = tried.get(g.text);
+        scenes[0].hook = g.text; Object.assign(scenes[0], tried.get(g.text));
       }
       let sc = g.rounds[g.best].scores;
       // 사진 쪽 수단(10/28 Mac mini2 "주인공이 크고 또렷하게"): 심판이 그림을 짚었으면 **같은 사진**을 가운데로 당겨(줌) 한 판 더 본다.
@@ -2402,7 +2411,6 @@ for (let i = 0; i < scenes.length; i++) {
   const dur = scenes[i].dur;
   const part = `${WORK}/p${i}.mp4`;
   // 큐 오버레이를 시간 구간으로 차례차례 얹는다. enable 로 그 구간에만 보이게 한다.
-  const cues = scenes[i].cues;
   const ovInputs = scenes[i].ov.flatMap((f) => ['-i', f]);
   // 첫 장면(정지 사진일 때만 — 영상 클립은 이미 움직인다)에 push 칸이면 천천히 다가간다.
   const firstScene = scenes.findIndex((x) => !x.isOutro);
@@ -2413,9 +2421,10 @@ for (let i = 0; i < scenes.length; i++) {
   //   영상 클립·아웃트로·글 카드(card.png — 당기면 글이 잘린다)는 그대로.
   const still = !isVid && !scenes[i].isOutro && !!scenes[i].media;
   let chain = sceneMediaFilter('0:v', 'v0', { opening, still, dur, hasCard: !!CARD_PNG, cardInput: CARD_PNG ? audioIdxPre + 1 : null, motion: MOTION === 'push', ...(scenes[i].zoom ? { zoom: true } : {}) });   // zoom: 5b 첫 화면 미리 매기기
-  cues.forEach((c, k) => {
-    const from = Math.max(0, c.start).toFixed(2);
-    const to = Math.min(dur, k === cues.length - 1 ? dur : c.end).toFixed(2);
+  // 12/19: 낱말 상태마다 한 장(renderSceneOverlays) — 구간은 그 함수가 낸 ovWin(마지막은 장면 끝까지).
+  scenes[i].ovWin.forEach(([a, b], k) => {
+    const from = Math.max(0, a).toFixed(2);
+    const to = Math.min(dur, b).toFixed(2);
     chain += `;[v${k}][${k + 1}:v]overlay=0:0:enable='between(t,${from},${to})'[v${k + 1}]`;
   });
   const audioIdx = 1 + scenes[i].ov.length;
@@ -2426,7 +2435,7 @@ for (let i = 0; i < scenes.length; i++) {
     '-i', scenes[i].audio,
     ...(opening && CARD_PNG ? ['-loop', '1', '-t', String(dur), '-i', CARD_PNG] : []),
     '-filter_complex', chain,
-    '-map', `[v${cues.length}]`, '-map', `${audioIdx}:a`,
+    '-map', `[v${scenes[i].ovWin.length}]`, '-map', `${audioIdx}:a`,
     '-c:v', 'libx264', '-preset', 'medium', '-crf', '20', '-pix_fmt', 'yuv420p',
     ...audioArgs(), '-r', String(G.FPS), '-t', String(dur), '-y', part,
   ];
