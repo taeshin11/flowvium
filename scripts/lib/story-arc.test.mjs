@@ -5,7 +5,8 @@
  *    모든 문제가 해결된 것 같은 지점에 반전을 하나 넣어 줘."
  *   END 한 줄 '훅:유형 · 결말:유형 · 반전:N초', 게이트 질문 "세 가지가 화면에 실제로 보이는가".
  */
-import { STORY_RULE, BRIEF_STORY_RULE, HOOK_TYPES, ENDING_TYPES, storyArc } from './story-arc.mjs';
+import { STORY_RULE, BRIEF_STORY_RULE, HOOK_TYPES, ENDING_TYPES, storyArc, pickHook, storyRule } from './story-arc.mjs';
+import { readFileSync } from 'fs';
 
 let fail = 0;
 const ok = (m) => console.log(`  PASS  ${m}`);
@@ -58,6 +59,18 @@ const bad = (m) => { console.log(`  FAIL  ${m}`); fail++; };
   (a.line === '훅:인지충돌 · 결말:클리프행어' && a.twistSec === null && a.expect.length === 2 && a.at.length === 2 && c.ending === '없음'
     && !/반전/.test(BRIEF_STORY_RULE) && /다음 회차/.test(BRIEF_STORY_RULE) && /미러링/.test(BRIEF_STORY_RULE) && /인지충돌, 비주얼 훅, 호기심 갭/.test(BRIEF_STORY_RULE))
     ? ok(`[7] 브리핑: ${a.line} · 카타르시스는 브리핑 결말 아님`) : bad(`[7] ${JSON.stringify([a, c])}`);
+}
+
+
+// [8] 훅 유형 돌리기(12/20 첫날 6편 중 5편 '인지충돌' 쏠림): 연속 세 편은 세 유형을 다 쓰고, 프롬프트에 이번 편 유형 · 사장님 문장은 그대로
+{
+  const three = [0, 1, 2].map((k) => pickHook(100 + k));
+  const r = storyRule(pickHook(7)), b = storyRule(pickHook(7), { brief: true });
+  const src = readFileSync(new URL('../video/make-shorts.mjs', import.meta.url), 'utf8');
+  (new Set(three).size === 3 && three.every((h) => HOOK_TYPES.includes(h))
+    && r.includes(`이번 편 첫 3초는 '${pickHook(7)}'`) && r.includes('첫 3초에는 인지충돌, 비주얼 훅, 호기심 갭 중 하나를 써 줘.') && r.includes('"twist"')
+    && b.includes(`'${pickHook(7)}'`) && !/반전을 하나/.test(b) && /storyRule\(/.test(src))
+    ? ok(`[8] 훅 돌리기 ${three.join('→')} · 대본 만들기에 연결`) : bad(`[8] ${three} / ${r.slice(-200)}`);
 }
 
 console.log(fail ? `\n❌ ${fail}건 실패` : '\n✅ 전부 통과');

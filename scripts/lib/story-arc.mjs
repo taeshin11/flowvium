@@ -49,3 +49,20 @@ export function storyArc(scenes, { brief = false } = {}) {
   const at = [1.5, brief || twistSec == null ? null : r1(twistSec + 1), r1(Math.max(0, t - 2))].filter((x) => x != null);
   return { hook, ending, twistIdx, twistSec, line, expect, at };
 }
+
+/**
+ * 이번 편에 권할 훅 유형 — 편 수로 돌린다(뼈대 돌리기와 같은 seed). 12/20 첫날 6편 중 5편이 '인지충돌'로 쏠렸다:
+ *   셋 중 고르라고만 하면 모델은 뉴스에 가장 쉬운 하나만 고른다. 연속 세 편은 세 유형을 다 쓴다.
+ */
+export function pickHook(seed) {
+  const n = HOOK_TYPES.length;
+  return HOOK_TYPES[((Math.trunc(Number(seed) || 0) % n) + n) % n];
+}
+
+/** 프롬프트 규칙 + 이번 편 훅 유형. 기사 사실로 그 유형이 안 되면 다른 유형을 쓰고 hookType 에 실제 쓴 유형을 적게 한다(지어내기 금지가 먼저). */
+export function storyRule(hook, { brief = false } = {}) {
+  const base = brief ? BRIEF_STORY_RULE : STORY_RULE;
+  if (!HOOK_TYPES.includes(hook)) return base;
+  return `${base}
+  · 이번 편 첫 3초는 '${hook}' 유형으로 써 줘(편마다 유형을 돌린다 — 같은 유형만 계속 쓰지 않게). 기사 사실로 이 유형이 안 되면 다른 유형을 쓰고 hookType 에 실제로 쓴 유형을 적어라.`;
+}

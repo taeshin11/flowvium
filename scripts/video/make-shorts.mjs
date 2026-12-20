@@ -52,7 +52,7 @@ import { attributionIssues } from '../lib/attribution.mjs';
 import { resolveMediaRoot } from '../lib/media-root.mjs';
 import { searchGoogleImages, closeGoogleImages, googleCoolingDown } from '../lib/google-images.mjs';
 import { recentShortsIssues, normalizeIssueKey, shortsPublishedCount, recentShortsSkeletons } from '../lib/db.mjs';
-import { STORY_RULE, BRIEF_STORY_RULE, storyArc } from '../lib/story-arc.mjs';   // 12/20 사장님 구성 원칙(훅·결말·반전)
+import { storyRule, pickHook, storyArc } from '../lib/story-arc.mjs';   // 12/20 사장님 구성 원칙(훅·결말·반전)
 import { SKELETONS, pickSkeleton, skeletonRule, firstCaptionOk, saveItemOk, saveItems, saveMode, saveModeForPrompt, promptSourceLines, saveRetryNote, subCtaLine } from '../lib/shorts-skeleton.mjs';
 import { brokenRules, pickAttempt } from '../lib/script-attempts.mjs';
 import { keyNumber, sceneMediaFilter } from '../lib/shorts-opening.mjs';
@@ -910,6 +910,8 @@ if (!BRIEF) log(`[대본] 뼈대: ${SKELETON.name}(${SKELETON.id}) · 출처 ${S
 //   (lib/hook-overlap firstHookPlan — 주어 말고 제목 낱말을 안 쓰면 두 검사를 다 통과한다).
 // 12/20 사장님 구성 원칙(lib/story-arc). 브리핑 편은 장면마다 다른 뉴스라 반전 없이 훅·결말만(BRIEF_STORY_RULE, Mac mini2). SHORTS_STORY=0 으로 끔.
 const STORY_ON = process.env.SHORTS_STORY !== '0';
+// 12/20: 훅 유형을 편마다 돌린다(첫날 6편 중 5편 '인지충돌') — 뼈대와 같은 편 수 seed(lib/story-arc pickHook).
+const HOOK_PICK = pickHook(shortsPublishedCount());
 const HOOK_PLAN = firstHookPlan(headlines[0], issue?.keyword);
 const FIRST_HOOK_RULE = HOOK_PLAN.subjects.length ? `
   · **이번 회차 1번 장면 hook**: 주어 ${HOOK_PLAN.subjects.map((x) => `"${x}"`).join(' 또는 ')} 를 넣고, 나머지는 제목에 없는 말(결과·이유의 실마리·영향 — 기사에 있는 것만)로 채운다.
@@ -949,7 +951,7 @@ ${(BRIEF ?? []).map((p2, i) => {
     (47~63%), 하위 = "영국 기준금리 동결"·"올해 경제 성장률"·"서울 ODA 국제회의"(12~24%). 지표 이름만으로 시작하지 마라.
   · **낱말을 쉼표로 나열하지 마라.** 실측으로 나간 나쁜 예: "영문, 프랑스, 국빈방문" / "이민, 소형선박, 영국해협"
   · 좋음: "프랑스 국빈방문" · "영국해협 이민 협약" · "첨단분야 협력" — 뜻이 통하는 한 덩어리로.
-- JSON 배열만 출력: [{"hook":"문구","say":"읽을 문장(${Math.round(budget / headlines.length * 0.8)}~${Math.round(budget / headlines.length * 1.2)}자)","visual":""}]${STORY_ON ? BRIEF_STORY_RULE : ''}
+- JSON 배열만 출력: [{"hook":"문구","say":"읽을 문장(${Math.round(budget / headlines.length * 0.8)}~${Math.round(budget / headlines.length * 1.2)}자)","visual":""}]${STORY_ON ? storyRule(HOOK_PICK, { brief: true }) : ''}
 - 장면 ${headlines.length}개. 총 ${budget}자 안팎.`;
 
 const FOLLOWUP_LINE = issue.__followup ? (await import('../lib/followup.mjs')).followupPromptLine(issue.__followup) : '';
@@ -973,7 +975,7 @@ ${issue.__followup ? `${FOLLOWUP_LINE}
 - **정당·기관·인물 이름은 헤드라인에 적힌 그대로 옮겨라.** 줄이거나 바꾸지 마라.
   실측으로 나간 오기: "국민의힘"→"국민힘", "정부"→"청와대"(현 정부는 대통령실이다).
   뉴스 채널에서 이름을 틀리면 그 한 글자가 신뢰를 깎는다.
-- **1번 장면이 훅이다.** 첫 세 어절에 가장 강한 사실을 박아라. "오늘은", "이번 소식은" 금지.${SKELETON_RULE}${STORY_ON ? STORY_RULE : ''}
+- **1번 장면이 훅이다.** 첫 세 어절에 가장 강한 사실을 박아라. "오늘은", "이번 소식은" 금지.${SKELETON_RULE}${STORY_ON ? storyRule(HOOK_PICK) : ''}
 - **앵커 어투로 쓴다.** 사실을 **단정적으로** 전한다:
   · 좋음: "미국이 반도체 표적관세를 예고했습니다." "설비투자가 살아나고 있습니다."
   · 나쁨(전문·추측 어투 — 앵커는 이렇게 말하지 않는다):
