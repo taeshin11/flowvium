@@ -16,10 +16,27 @@ import { ROOT } from './project-root.mjs';
 
 export const THUMB_BG = 'shorts-ko-thumb-bg.jpg';
 
-/** 썸네일 글 — [속보] 같은 말머리를 빼고, 24자를 넘으면 낱말 경계에서 자르고 말줄임표. */
+/** 따옴표 짝이 맞는가 — 따옴표 안의 쉼표에서 자르면 '李대통령 "한은' 같은 토막이 된다. */
+const quotesPaired = (t) => [/"/g, /'/g].every((re) => (t.match(re) || []).length % 2 === 0)
+  && (t.match(/[“‘]/g) || []).length === (t.match(/[”’]/g) || []).length;
+const MIN_CLAUSE = 8;
+
+/**
+ * 썸네일 글 — [속보] 같은 말머리를 빼고, 24자를 넘으면 줄인다.
+ *   12/20: 헤드라인은 '…'·'..'·',' 로 마디가 나뉜다. 24자 안에 끝나는 마디가 있으면 그 마디까지만(말줄임표 없이) —
+ *   낱말에서 뚝 자르면 "'추종매매 유도' 안…" 처럼 뜻이 끊겼다(12/19·12/20 눈검증, shorts-thumb-cut.test).
+ *   그런 마디가 없을 때만 예전처럼 낱말 경계에서 자르고 말줄임표.
+ */
 export function cutHead(raw, max = 24) {
   let head = String(raw ?? '').replace(/^\[[^\]]*\]\s*/, '').replace(/\s+/g, ' ').trim();
   if (head.length > max) {
+    let best = '';
+    for (const m of head.matchAll(/\s*(?:…|\.{2,}|,)/g)) {
+      const c = head.slice(0, m.index).trim();
+      if (c.length > max) break;
+      if (c.length >= MIN_CLAUSE && quotesPaired(c)) best = c;
+    }
+    if (best) return best;
     const cut = head.slice(0, max + 1);
     const sp = cut.lastIndexOf(' ');
     head = `${(sp > 10 ? cut.slice(0, sp) : cut.slice(0, max)).replace(/[,·…]$/, '')}…`;
