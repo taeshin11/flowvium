@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-12-20T13:01:09.394Z",
+  "generatedAt": "2026-12-20T22:43:03.673Z",
   "universe": "US",
   "scanned": 332,
-  "count": 13,
+  "count": 14,
   "strongCount": 2,
-  "watchCount": 11,
+  "watchCount": 12,
   "officialFewAccount": 0,
   "watchlist": [
     {
@@ -89,6 +89,23 @@
       "runup20dPct": 0.5,
       "runup5dPct": 3.3,
       "medDollarVolUsd": 5538075,
+      "smartAccum": false,
+      "official": null
+    },
+    {
+      "ticker": "ACP",
+      "name": "Aberdeen Income Credit Strategi",
+      "tier": "watch",
+      "score": 27,
+      "coFire": 2,
+      "lead": [
+        "거래량 추세 1.7× 상승",
+        "종가 일중 상단 70%(강한 매수 흡수)",
+        "아래꼬리 매집 7개(저가 매수받침)"
+      ],
+      "runup20dPct": -2.7,
+      "runup5dPct": -0.5,
+      "medDollarVolUsd": 3850659,
       "smartAccum": false,
       "official": null
     },
