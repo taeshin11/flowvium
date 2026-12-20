@@ -23,6 +23,7 @@ import { mkdirSync, existsSync } from 'fs';
 import { resolve } from 'path';
 import { ROOT } from './project-root.mjs';
 import { envValue } from './footage.mjs';
+import { IMAGE_POLICY } from './agy-image.mjs';
 
 export const FLOW_URL = 'https://labs.google/fx/tools/flow';
 export const PROFILE_DIR = resolve(ROOT, 'secrets/flow-profile');
@@ -310,8 +311,10 @@ async function openDefaults(page, { tries = 3 } = {}) {
  * 설정 패널의 **이미지 모델** 드롭다운. 동영상 것과 같은 패널에 나란히 있다.
  * 실측(2026-08-28): 항목은 `🍌 Nano Banana Pro / 🍌 Nano Banana 2 / 🍌 Nano Banana 2 Lite`.
  *   **셋 다 크레딧 표시가 없고, 실제로 생성해도 잔량이 안 줄었다**(25030 → 25030).
+ * 12/20 사장님 "사진만들때는 다 나노바나나3로 해" — 값은 그림 규칙 한 곳(lib/agy-image IMAGE_POLICY.required)에서 온다.
+ *   드롭다운에 없으면 setImageModel 이 option_missing 으로 멈춘다(Nano Banana 2 로 대신 만들지 않는다).
  */
-export const IMAGE_MODEL = 'Nano Banana 2';
+export const IMAGE_MODEL = IMAGE_POLICY.required;
 
 /**
  * 드롭다운 표시에서 **모델 이름만** 남긴다.

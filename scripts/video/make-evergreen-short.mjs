@@ -35,7 +35,7 @@ import { synthesizeKoreanAuto } from '../lib/tts-korean.mjs';
 import { SHORTS as G, shortsOverlayHtml, audioArgs, LAYOUT, hookLines, SERIES_LABEL, SAFE_VER } from '../lib/shorts-layout.mjs';
 import { checkEvergreen } from '../lib/evergreen-check.mjs';
 import { evergreenDir, listSpares } from '../lib/shorts-spare.mjs';
-import { generateImage } from '../lib/agy-image.mjs';
+import { generateImage, imageStop } from '../lib/agy-image.mjs';
 import { cutHead, shortsThumbHtml, dataUrlOf, THUMB_BG, gateShortsThumb, gateShortsOpening } from '../lib/shorts-thumb.mjs';
 import { isReportPipelineRunning } from '../lib/report-running.mjs';
 
@@ -83,6 +83,8 @@ async function render(item) {
         // 10/28 실측: 할당량이 차면(429, 몇 시간 뒤 리셋) 남은 편이 전부 그림 단계에서 실패한다 — 16편 × 2번을 헛돌았다.
         //   리셋 전엔 될 수 없으니 채우기를 멈추고 다음 실행(evergreen-fill)에 맡긴다.
         if (r.quotaExhausted) throw Object.assign(new Error(r.reason), { quota: true, resetAfterMs: r.resetAfterMs });
+        // 12/20 그림 모델 규칙(lib/agy-image IMAGE_POLICY) — 다시 해도 안 된다. 다음 편으로 넘어가 헛돌지 않게 멈춘다.
+        if (r.stopped) throw Object.assign(new Error(r.reason), { stopped: true });
       }
       if (!r?.ok) { log(`❌ ${item.id} 그림 ${i + 1} 을 못 만들었다 — 이 편은 거른다(빈 화면으로 내지 않는다)`); return false; }
       log(`  그림 ${i + 1} ${r.width}x${r.height} 밝기 ${r.yavg.toFixed(0)} · ${r.seconds}초`);
@@ -340,7 +342,7 @@ if (ID) {
   if (done.has(ID) && !argv.includes('--force')) { log(`${ID} 는 이미 나갔다 — 다시 만들지 않는다(--force)`); process.exit(0); }
   // 할당량이면 종료코드 3 — --fill 부모가 그 자리에서 멈춘다.
   try { process.exit((await render(item)) ? 0 : 1); }
-  catch (e) { if (!e.quota) throw e; onQuota(e); process.exit(3); }
+  catch (e) { if (e.stopped) { log(`그림 멈춤 — ${e.message}`); process.exit(3); } if (!e.quota) throw e; onQuota(e); process.exit(3); }
 }
 if (FILL > 0) {
   // 한 번에 하나만 — 10/28 오전 크론 따라잡기(재기동마다)·매시 실행·손 실행이 겹쳐 네다섯 개가 같은 그림 할당량을 나눠 쓰고
@@ -348,8 +350,9 @@ if (FILL > 0) {
   const lk = await (await import('../lib/run-lock.mjs')).acquireRunLock(resolve(ROOT, 'logs/evergreen-fill.lock'), { label: 'evergreen-fill' });
   if (!lk.ok) process.exit(0);
   // 그림 창(리셋 전이면 그림을 부르지 않는다). 표지 점검(채점)은 그림이 필요 없으니 매시 돈다 — 밤 슬롯 전에 통과한 편을 늘려 둔다.
-  let canDraw = true;
-  try { canDraw = !(Date.now() < Date.parse(JSON.parse(readFileSync(RESET_FILE, 'utf8')).resetAt)); } catch { /* 기록 없음 = 막힌 적 없음 */ }
+  let canDraw = !imageStop();   // 12/20 그림 모델 규칙(lib/agy-image IMAGE_POLICY)
+  if (!canDraw) log(`새 그림은 멈춤 — ${imageStop()}`);
+  else try { canDraw = !(Date.now() < Date.parse(JSON.parse(readFileSync(RESET_FILE, 'utf8')).resetAt)); } catch { /* 기록 없음 = 막힌 적 없음 */ }
   let have = inPool.size;
   if (canDraw) log(`풀 ${have}편 · 목표 ${FILL}편 · 이미 나간 주제 ${done.size}개`);
   // 표지 점검 먼저 — 한 편에 그림 0~1장이라 새 편(4장)보다 싸고, 이미 풀에 있는 편이 곧 나간다.
@@ -361,6 +364,7 @@ if (FILL > 0) {
   const { staleRebakes, runRebakes } = await import('../lib/evergreen-check.mjs');
   const hasCache = (id) => { const it = DATA.items.find((x) => x.id === id); return !!it && it.scenes.every((_, i) => existsSync(join(IMG_CACHE, id, `s${i}.jpg`))); };
   const canDrawNow = () => {
+    if (imageStop()) return false;   // 12/20 그림 모델 규칙 — 새 그림이 필요한 편은 굽지 않는다(캐시 있는 편은 그대로)
     if (!existsSync(RESET_FILE)) return true;
     try { return !(Date.now() < Date.parse(JSON.parse(readFileSync(RESET_FILE, 'utf8')).resetAt)); }
     catch { return true; }
@@ -406,8 +410,9 @@ if (FILL > 0) {
   const guide = loadGuide();
   let prevCombo = (() => { const last = listSpares(POOL).filter((x) => !x.dir.endsWith('.part'))[0]?.meta; return last ? { layout: last.layout, motion: last.motion } : null; })();
   for (const item of DATA.items) {
-    if (have >= FILL || quotaHit || !canDraw) break;
+    if (have >= FILL || quotaHit) break;
     if (inPool.has(item.id) || done.has(item.id)) continue;
+    if (!canDraw && !hasCache(item.id)) continue;   // 그림 창이 닫혀도 그림이 이미 다 있는 편은 굽는다(새 그림을 안 부른다)
     // 보고서 중엔 무거운 일을 하지 않는다(그림·음성·합성) — 끝날 때까지 기다리고, 2시간 넘으면 다음 실행에 맡긴다.
     for (let w = 0; await isReportPipelineRunning().catch(() => false); w++) {
       if (w >= 24) { log('보고서가 2시간 넘게 돈다 — 여기서 멈추고 다음 실행에 맡긴다'); process.exit(0); }

@@ -16,7 +16,9 @@ import { join } from 'path';
 import { tmpdir } from 'os';
 import { spawnSync } from 'child_process';
 import ffmpegPath from 'ffmpeg-static';
-import { generateImage, resetMs } from './agy-image.mjs';
+import { generateImage, resetMs, IMAGE_POLICY, imageStop } from './agy-image.mjs';
+// 그림 장치 시험은 규칙을 연 채로(policy 주입) — 규칙 자체는 [8]에서 본다.
+const OPEN = { ...IMAGE_POLICY, allowed: true };
 
 let fail = 0;
 const ok = (m) => console.log(`  PASS  ${m}`);
@@ -49,7 +51,7 @@ function fakeAgy({ w = 768, h = 1376, color = '0x3366aa', makeImage = true, id =
 {
   const f = fakeAgy();
   const out = join(work, 'out1.jpg');
-  const r = await generateImage({ prompt: '어두운 추상 배경', out, aspect: '9:16', agyImpl: f.impl, brainRoot });
+  const r = await generateImage({ prompt: '어두운 추상 배경', out, aspect: '9:16', policy: OPEN, agyImpl: f.impl, brainRoot });
   (r.ok && existsSync(out) && r.width === 768 && r.height === 1376)
     ? ok(`[1] 생성 → ${r.width}x${r.height} 저장`) : bad(`[1] ${JSON.stringify(r)}`);
   !existsSync(f.dir) ? ok('[1b] agy 대화 폴더(중간물)를 지웠다') : bad('[1b] 대화 폴더가 남았다');
@@ -64,7 +66,7 @@ function fakeAgy({ w = 768, h = 1376, color = '0x3366aa', makeImage = true, id =
 // [2] 그림을 안 만들고 말로만 답했다 → 실패
 {
   const f = fakeAgy({ makeImage: false, id: '22222222-2222-3333-4444-555555555555' });
-  const r = await generateImage({ prompt: 'x', out: join(work, 'out2.jpg'), aspect: '9:16', agyImpl: f.impl, brainRoot });
+  const r = await generateImage({ prompt: 'x', out: join(work, 'out2.jpg'), aspect: '9:16', policy: OPEN, agyImpl: f.impl, brainRoot });
   (!r.ok && /그림|image/i.test(r.reason)) ? ok(`[2] 그림 없음 → 실패 (${r.reason})`) : bad(`[2] ${JSON.stringify(r)}`);
 }
 
@@ -72,7 +74,7 @@ function fakeAgy({ w = 768, h = 1376, color = '0x3366aa', makeImage = true, id =
 {
   const f = fakeAgy({ color: 'black', id: '33333333-2222-3333-4444-555555555555' });
   const orig = spawnSync; // noise 없이 순수 검정이 되도록 색만 검정 — noise 30 이라도 평균은 낮다
-  const r = await generateImage({ prompt: 'x', out: join(work, 'out3.jpg'), aspect: '9:16', agyImpl: async (args) => {
+  const r = await generateImage({ prompt: 'x', out: join(work, 'out3.jpg'), aspect: '9:16', policy: OPEN, agyImpl: async (args) => {
     const res = await f.impl(args);
     // 순수 검정으로 덮어쓴다
     spawnSync(ffmpegPath, ['-v', 'error', '-y', '-f', 'lavfi', '-i', 'color=c=black:s=768x1376', '-frames:v', '1', join(f.dir, 'pic_123.jpg')]);
@@ -85,7 +87,7 @@ function fakeAgy({ w = 768, h = 1376, color = '0x3366aa', makeImage = true, id =
 // [4] 비율이 틀림(9:16 을 달랬는데 정사각) → 실패
 {
   const f = fakeAgy({ w: 1024, h: 1024, id: '44444444-2222-3333-4444-555555555555' });
-  const r = await generateImage({ prompt: 'x', out: join(work, 'out4.jpg'), aspect: '9:16', agyImpl: f.impl, brainRoot });
+  const r = await generateImage({ prompt: 'x', out: join(work, 'out4.jpg'), aspect: '9:16', policy: OPEN, agyImpl: f.impl, brainRoot });
   (!r.ok && /비율/.test(r.reason)) ? ok(`[4] 비율 틀림 → 실패 (${r.reason})`) : bad(`[4] ${JSON.stringify(r)}`);
 }
 
@@ -94,12 +96,12 @@ function fakeAgy({ w = 768, h = 1376, color = '0x3366aa', makeImage = true, id =
   const ref = join(work, 'ref.jpg');
   spawnSync(ffmpegPath, ['-v', 'error', '-y', '-f', 'lavfi', '-i', 'color=c=red:s=64x64', '-frames:v', '1', ref]);
   const f = fakeAgy({ id: '55555555-2222-3333-4444-555555555555' });
-  const r = await generateImage({ prompt: 'x', out: join(work, 'out5.jpg'), aspect: '9:16', refs: [ref], agyImpl: f.impl, brainRoot });
+  const r = await generateImage({ prompt: 'x', out: join(work, 'out5.jpg'), aspect: '9:16', refs: [ref], policy: OPEN, agyImpl: f.impl, brainRoot });
   const a = f.seen.args ?? [];
   const p = a[a.indexOf('-p') + 1] ?? '';
   const addDir = a[a.indexOf('--add-dir') + 1] ?? '';
   (r.ok && p.includes(addDir) && /ref/.test(p)) ? ok('[5] 참고 그림 경로를 넘긴다') : bad(`[5] ok=${r.ok} p=${p.slice(0, 200)}`);
-  const r2 = await generateImage({ prompt: 'x', out: join(work, 'out5b.jpg'), aspect: '9:16', refs: [ref, ref, ref, ref], agyImpl: f.impl, brainRoot });
+  const r2 = await generateImage({ prompt: 'x', out: join(work, 'out5b.jpg'), aspect: '9:16', refs: [ref, ref, ref, ref], policy: OPEN, agyImpl: f.impl, brainRoot });
   (!r2.ok && /3/.test(r2.reason)) ? ok('[5b] 참고 그림 4장 → 거절') : bad(`[5b] ${JSON.stringify(r2)}`);
 }
 
@@ -115,14 +117,14 @@ function fakeAgy({ w = 768, h = 1376, color = '0x3366aa', makeImage = true, id =
       'Encountered error in step execution: failed to generate content: 429 Too Many Requests, body: {"error":{"code":429,"message":"You have exhausted your capacity on this model. Your quota will reset after 3h15m42s.","status":"RESOURCE_EXHAUSTED"}}');
     return { stdout: JSON.stringify({ conversation_id: id, status: 'SUCCESS', response: '{"done":true}' }) };
   };
-  const r = await generateImage({ prompt: 'x', out: join(work, 'o7.jpg'), aspect: '1:1', agyImpl: impl, brainRoot });
+  const r = await generateImage({ prompt: 'x', out: join(work, 'o7.jpg'), aspect: '1:1', policy: OPEN, agyImpl: impl, brainRoot });
   (!r.ok && /할당량/.test(r.reason) && /3h15m42s/.test(r.reason) && r.quotaExhausted === true) ? ok(`[7] 할당량 소진을 사유로(${r.reason})`) : bad(`[7] ${JSON.stringify(r)}`);
 }
 
 // [6] 모르는 비율은 부르기 전에 막는다
 {
   let called = false;
-  const r = await generateImage({ prompt: 'x', out: join(work, 'o6.jpg'), aspect: '7:5', agyImpl: async () => { called = true; return { stdout: '{}' }; }, brainRoot });
+  const r = await generateImage({ prompt: 'x', out: join(work, 'o6.jpg'), aspect: '7:5', policy: OPEN, agyImpl: async () => { called = true; return { stdout: '{}' }; }, brainRoot });
   (!r.ok && !called) ? ok('[6] 모르는 비율 → 부르지 않고 실패') : bad(`[6] ${JSON.stringify(r)} called=${called}`);
 }
 
@@ -131,6 +133,15 @@ function fakeAgy({ w = 768, h = 1376, color = '0x3366aa', makeImage = true, id =
   const v = [resetMs('2h52m13s'), resetMs('45m'), resetMs('30s'), resetMs(null), resetMs('soon')];
   (v[0] === (2 * 3600 + 52 * 60 + 13) * 1000 && v[1] === 45 * 60000 && v[2] === 30000 && v[3] === null && v[4] === null)
     ? ok('[7] 리셋 문구 → 밀리초, 모르면 null') : bad(`[7] ${v.join(',')}`);
+}
+
+// [8] 12/20 사장님 "사진만들때는 다 나노바나나3로 해": agy generate_image 는 모델을 못 고르고 Nano Banana 2(gemini-3.1-flash-image)다.
+//   기본 규칙에선 agy 를 아예 부르지 않고 멈춘다(다른 모델로 대신 만들지 않는다).
+{
+  let called = false;
+  const r = await generateImage({ prompt: 'x', out: join(work, 'o8.jpg'), aspect: '16:9', agyImpl: async () => { called = true; return { stdout: '{}' }; }, brainRoot });
+  (r.ok === false && r.stopped === true && !called && /Nano Banana 3/.test(r.reason) && imageStop() && IMAGE_POLICY.allowed === false && imageStop(OPEN) === null)
+    ? ok('[8] 기본 규칙: agy 그림 멈춤 · agy 안 부름 · 이유에 Nano Banana 3') : bad(`[8] ${JSON.stringify(r)} called=${called}`);
 }
 
 console.log(fail ? `\n❌ ${fail}건 실패` : '\n✅ 전부 통과');

@@ -34,6 +34,19 @@ import { AGY_MODEL_CHAIN } from './agy-report.mjs';
 const ASPECTS = { '1:1': 1, '9:16': 9 / 16, '16:9': 16 / 9, '3:4': 3 / 4, '4:3': 4 / 3 };
 const MAX_REFS = 3;
 const DEFAULT_BRAIN = join(homedir(), '.gemini/antigravity-cli/brain');
+
+/**
+ * 그림 모델 규칙(12/20 사장님 "사진만들때는 다 나노바나나3로 해", Mac mini2 경유 — agy 그림은 멈추고 보고).
+ *   agy generate_image 는 모델을 고를 인자가 없고(도구 인자 {Prompt, ImageName, AspectRatio, ImagePaths}, agy --help 에도 없음)
+ *   실제 모델은 gemini-3.1-flash-image = Nano Banana 2 다(brain 도구 기록 24건 실측, 12/20).
+ *   그래서 기본은 멈춤 — 다른 모델로 대신 만들지 않는다. Nano Banana 3 를 agy 에서 고를 수 있게 되면 그때 allowed 를 켠다.
+ *   시험은 policy 를 주입해 그림 장치만 본다(agy-image.test [8] 이 이 기본값을 지킨다).
+ */
+export const IMAGE_POLICY = Object.freeze({ required: 'Nano Banana 3', agyModel: 'Nano Banana 2(gemini-3.1-flash-image)', allowed: false });
+/** 멈춘 이유(문구) — 허용이면 null. */
+export function imageStop(policy = IMAGE_POLICY) {
+  return policy.allowed ? null : `agy 그림은 ${policy.agyModel} 라 멈췄다 — 그림은 ${policy.required} 로만 만든다(12/20 사장님)`;
+}
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** 너비·높이·평균 밝기(Y, 0~255). 못 재면 null. */
@@ -93,6 +106,8 @@ function findImage(convDir) {
  * @returns {Promise<{ok:boolean, reason?:string, path?:string, width?:number, height?:number, yavg?:number, seconds?:number}>}
  */
 export async function generateImage(o) {
+  const stop = imageStop(o.policy);
+  if (stop) return { ok: false, stopped: true, reason: stop };
   const { prompt, out, aspect = '9:16', refs = [], timeoutMs = 180_000, agyImpl } = o;
   const brainRoot = o.brainRoot ?? DEFAULT_BRAIN;
   const model = o.model ?? AGY_MODEL_CHAIN[0];

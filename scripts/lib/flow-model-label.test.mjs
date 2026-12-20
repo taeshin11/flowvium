@@ -32,3 +32,12 @@ test('빈 값에 안 죽는다', () => {
   assert.equal(modelName(null), '');
   assert.equal(modelName(undefined), '');
 });
+
+// 12/20 사장님 "사진만들때는 다 나노바나나3로 해" — Flow 이미지 모델도 그림 규칙 한 곳(lib/agy-image IMAGE_POLICY)을 따른다.
+//   드롭다운에 그 항목이 없으면 setImageModel 이 option_missing 으로 멈춘다(다른 모델로 대신 만들지 않는다).
+test('Flow 이미지 모델 = Nano Banana 3 (그림 규칙과 같은 값)', async () => {
+  const { IMAGE_MODEL } = await import('./flow.mjs');
+  const { IMAGE_POLICY } = await import('./agy-image.mjs');
+  assert.equal(IMAGE_MODEL, 'Nano Banana 3');
+  assert.equal(IMAGE_MODEL, IMAGE_POLICY.required);
+});
