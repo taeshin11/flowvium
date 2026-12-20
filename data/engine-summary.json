@@ -1,11 +1,11 @@
 {
- "at": "2026-12-20T07:45:31.562Z",
+ "at": "2026-12-20T22:45:34.886Z",
  "protocol": "docs/prospective-study-protocol.md v0.3",
  "studyStartedAt": "2026-10-15T13:20:17.795Z",
- "ledgerLines": 309,
- "signals": 39941,
- "newSignals": 11924,
- "priceFetchFailed": 0,
+ "ledgerLines": 312,
+ "signals": 40425,
+ "newSignals": 12084,
+ "priceFetchFailed": 1,
  "note": "순초과 = 종목 - 기준지수 - 왕복비용(US 15bp·KR 40bp 가정). t 는 Newey-West(lag=h-1). 확증은 24주(20일) — 그 전 숫자는 방향만.",
  "byRoleMarketH": {
   "pick|us|1": {
@@ -154,37 +154,37 @@
   },
   "cand_unpicked|kr|1": {
    "new": 33,
-   "ok": 33,
+   "ok": 32,
    "stale": 0,
    "mismatch": 0,
    "pending": 0,
-   "noData": 0,
+   "noData": 1,
    "days": 13,
-   "meanNet": -0.01216,
-   "se": 0.00761,
-   "t": -1.6
+   "meanNet": -0.01004,
+   "se": 0.00777,
+   "t": -1.29
   },
   "cand_unpicked|kr|5": {
    "new": 33,
-   "ok": 27,
+   "ok": 26,
    "stale": 0,
    "mismatch": 0,
    "pending": 6,
-   "noData": 0,
+   "noData": 1,
    "days": 12,
-   "meanNet": 0.05694,
-   "se": 0.02098,
-   "t": 2.71
+   "meanNet": 0.05824,
+   "se": 0.02021,
+   "t": 2.88
   },
   "cand_unpicked|kr|20": {
    "new": 33,
-   "ok": 22,
+   "ok": 21,
    "stale": 0,
    "mismatch": 0,
    "pending": 11,
-   "noData": 0,
+   "noData": 1,
    "days": 9,
-   "meanNet": -0.01037,
+   "meanNet": -0.01504,
    "se": null,
    "t": null
   },
@@ -193,8 +193,8 @@
    "ok": 0,
    "stale": 0,
    "mismatch": 0,
-   "pending": 33,
-   "noData": 0,
+   "pending": 32,
+   "noData": 1,
    "days": 0,
    "meanNet": null,
    "se": null,
@@ -298,47 +298,47 @@
   },
   "judge_veto|kr|1": {
    "new": 33,
-   "ok": 33,
+   "ok": 32,
    "stale": 0,
    "mismatch": 0,
    "pending": 0,
-   "noData": 0,
-   "days": 18,
-   "meanNet": -0.01598,
-   "se": 0.00928,
-   "t": -1.72
+   "noData": 1,
+   "days": 17,
+   "meanNet": -0.01925,
+   "se": 0.00923,
+   "t": -2.08
   },
   "judge_veto|kr|5": {
    "new": 33,
-   "ok": 29,
+   "ok": 28,
    "stale": 0,
    "mismatch": 0,
    "pending": 4,
-   "noData": 0,
-   "days": 17,
-   "meanNet": -0.01876,
-   "se": 0.01311,
-   "t": -1.43
+   "noData": 1,
+   "days": 16,
+   "meanNet": -0.02038,
+   "se": 0.01365,
+   "t": -1.49
   },
   "judge_veto|kr|20": {
    "new": 33,
-   "ok": 24,
+   "ok": 23,
    "stale": 0,
    "mismatch": 0,
    "pending": 9,
-   "noData": 0,
-   "days": 13,
-   "meanNet": -0.01336,
-   "se": 0.02124,
-   "t": -0.63
+   "noData": 1,
+   "days": 12,
+   "meanNet": -0.01327,
+   "se": 0.02019,
+   "t": -0.66
   },
   "judge_veto|kr|60": {
    "new": 33,
    "ok": 0,
    "stale": 0,
    "mismatch": 0,
-   "pending": 33,
-   "noData": 0,
+   "pending": 32,
+   "noData": 1,
    "days": 0,
    "meanNet": null,
    "se": null,
@@ -393,11 +393,11 @@
    "t": null
   },
   "control|us|1": {
-   "new": 6500,
+   "new": 6600,
    "ok": 6336,
    "stale": 0,
    "mismatch": 24,
-   "pending": 140,
+   "pending": 240,
    "noData": 0,
    "days": 64,
    "meanNet": -0.00035,
@@ -405,11 +405,11 @@
    "t": -0.51
   },
   "control|us|5": {
-   "new": 6500,
+   "new": 6600,
    "ok": 5940,
    "stale": 0,
    "mismatch": 24,
-   "pending": 536,
+   "pending": 636,
    "noData": 0,
    "days": 60,
    "meanNet": 0.00647,
@@ -417,11 +417,11 @@
    "t": 2.31
   },
   "control|us|20": {
-   "new": 6500,
+   "new": 6600,
    "ok": 3663,
    "stale": 0,
    "mismatch": 24,
-   "pending": 2813,
+   "pending": 2913,
    "noData": 0,
    "days": 37,
    "meanNet": 0.03017,
@@ -429,11 +429,11 @@
    "t": 9.68
   },
   "control|us|60": {
-   "new": 6500,
+   "new": 6600,
    "ok": 0,
    "stale": 0,
    "mismatch": 24,
-   "pending": 6476,
+   "pending": 6576,
    "noData": 0,
    "days": 0,
    "meanNet": null,
@@ -441,11 +441,11 @@
    "t": null
   },
   "control|kr|1": {
-   "new": 3900,
+   "new": 3960,
    "ok": 3840,
    "stale": 0,
    "mismatch": 0,
-   "pending": 60,
+   "pending": 120,
    "noData": 0,
    "days": 64,
    "meanNet": -0.00229,
@@ -453,11 +453,11 @@
    "t": -1.78
   },
   "control|kr|5": {
-   "new": 3900,
+   "new": 3960,
    "ok": 3600,
    "stale": 0,
    "mismatch": 0,
-   "pending": 300,
+   "pending": 360,
    "noData": 0,
    "days": 60,
    "meanNet": 0.00255,
@@ -465,11 +465,11 @@
    "t": 0.48
   },
   "control|kr|20": {
-   "new": 3900,
+   "new": 3960,
    "ok": 2400,
    "stale": 0,
    "mismatch": 0,
-   "pending": 1500,
+   "pending": 1560,
    "noData": 0,
    "days": 40,
    "meanNet": 0.0303,
@@ -477,11 +477,11 @@
    "t": 2.09
   },
   "control|kr|60": {
-   "new": 3900,
+   "new": 3960,
    "ok": 0,
    "stale": 0,
    "mismatch": 0,
-   "pending": 3900,
+   "pending": 3960,
    "noData": 0,
    "days": 0,
    "meanNet": null,
@@ -1242,7 +1242,7 @@
   },
   "H2 pick-cand_unpicked|kr|1": {
    "days": 7,
-   "mean": 0.00609,
+   "mean": 0.00217,
    "se": null,
    "t": null
   },
@@ -1272,7 +1272,7 @@
   },
   "H2 pick-cand_unpicked|kr|5": {
    "days": 7,
-   "mean": -0.00791,
+   "mean": -0.01013,
    "se": null,
    "t": null
   },
@@ -1302,7 +1302,7 @@
   },
   "H2 pick-cand_unpicked|kr|20": {
    "days": 5,
-   "mean": -0.02172,
+   "mean": -0.01332,
    "se": null,
    "t": null
   },
@@ -1498,13 +1498,13 @@
    },
    "H9 funnel_veto_trend-cand|kr|1": {
     "days": 5,
-    "mean": 0.01601,
+    "mean": 0.0149,
     "se": null,
     "t": null
    },
    "H10 wide funnel_veto_trend-cand|kr|1": {
     "days": 5,
-    "mean": 0.01601,
+    "mean": 0.0149,
     "se": null,
     "t": null
    },
@@ -1528,13 +1528,13 @@
    },
    "H9 funnel_veto_trend-cand|kr|5": {
     "days": 4,
-    "mean": -0.03662,
+    "mean": -0.03285,
     "se": null,
     "t": null
    },
    "H10 wide funnel_veto_trend-cand|kr|5": {
     "days": 4,
-    "mean": -0.03662,
+    "mean": -0.03285,
     "se": null,
     "t": null
    },
@@ -1558,13 +1558,13 @@
    },
    "H9 funnel_veto_trend-cand|kr|20": {
     "days": 3,
-    "mean": -0.02794,
+    "mean": -0.02617,
     "se": null,
     "t": null
    },
    "H10 wide funnel_veto_trend-cand|kr|20": {
     "days": 3,
-    "mean": -0.02794,
+    "mean": -0.02617,
     "se": null,
     "t": null
    },
