@@ -1,0 +1,44 @@
+/**
+ * story-arc.mjs — 쇼츠 구성 원칙: 첫 3초 훅 유형 · 결말 유형 · 해결된 듯한 지점의 반전. (2026-12-20 신설)
+ *
+ * 왜: 12/20 사장님 "이거 다 반영해"(Mac mini2 경유 — 모든 새 기획 프롬프트에 그대로).
+ *   END 에 '훅:유형 · 결말:유형 · 반전:N초' 한 줄, 게이트 질문 "세 가지가 화면에 실제로 보이는가".
+ * 뉴스 쇼츠라 반전·결말도 **기사에 있는 사실로만** — 없는 반전을 지어내면 거짓말이다(대본 규칙 '없는 숫자·인용 금지'와 같다).
+ * 모델이 고른 유형은 대본 JSON 의 hookType(1번 장면)·twist(반전 장면)·endingType(마지막 장면)으로 받는다.
+ *   목록 밖 말이나 빠진 칸은 '없음' — 우리가 채워 넣지 않는다.
+ */
+
+export const HOOK_TYPES = Object.freeze(['인지충돌', '비주얼 훅', '호기심 갭']);
+export const ENDING_TYPES = Object.freeze(['카타르시스', '클리프행어', '미러링']);
+
+export const STORY_RULE = `
+- **구성 원칙(사장님)**: 첫 3초에는 인지충돌, 비주얼 훅, 호기심 갭 중 하나를 써 줘. 결말은 카타르시스, 클리프행어, 미러링 중 하나로 해 줘. 모든 문제가 해결된 것 같은 지점에 반전을 하나 넣어 줘.
+  · 인지충돌 = 상식과 부딪히는 사실 · 비주얼 훅 = 첫 화면 사진·숫자 자체가 눈을 끄는 것 · 호기심 갭 = 답을 감춘 질문.
+  · 카타르시스 = 시원하게 풀리는 결론 · 클리프행어 = 다음이 궁금하게 남김(다음 발표·결정 날짜 등) · 미러링 = 첫 장면의 말·장면으로 돌아가 닫기.
+  · 반전은 2번 장면부터, 이야기가 정리되는 듯한 장면에 — "그런데" 없이 사실로 뒤집는다.
+  · ⚠ 반전·결말도 기사에 있는 사실로만. 기사에 반전이 없으면 억지로 만들지 말고 twist 를 빼라.
+  · JSON 칸: 1번 장면에 "hookType"(${HOOK_TYPES.join('|')}), 반전 장면에 "twist":true, 마지막 장면에 "endingType"(${ENDING_TYPES.join('|')}).`;
+
+const r1 = (x) => Math.round(x * 10) / 10;
+
+/**
+ * 대본 장면(dur 은 TTS 뒤 길이) → 유형·반전 시각·END 한 줄·눈검증 질문과 그 프레임 시각.
+ * @param {{hookType?:string, endingType?:string, twist?:boolean, dur?:number, isOutro?:boolean}[]} scenes
+ */
+export function storyArc(scenes) {
+  const talk = (scenes ?? []).filter((s) => !s?.isOutro);
+  const hook = HOOK_TYPES.includes(talk[0]?.hookType) ? talk[0].hookType : '없음';
+  const ending = ENDING_TYPES.includes(talk.at(-1)?.endingType) ? talk.at(-1).endingType : '없음';
+  const starts = []; let t = 0;
+  for (const s of talk) { starts.push(t); t += Number(s.dur) || 0; }
+  const twistIdx = talk.findIndex((s, i) => i > 0 && s.twist === true);   // 1번 장면의 반전은 '해결된 뒤'가 아니다
+  const twistSec = twistIdx > 0 ? r1(starts[twistIdx]) : null;
+  const line = `훅:${hook} · 결말:${ending} · 반전:${twistSec == null ? '없음' : `${Math.round(twistSec)}초`}`;
+  const expect = [
+    `첫 3초 훅(${hook})이 화면에 실제로 보이는가`,
+    `${twistSec == null ? '반전 장면' : `${Math.round(twistSec)}초 무렵 반전`}이 화면에 실제로 보이는가`,
+    `결말(${ending})이 화면에 실제로 보이는가`,
+  ];
+  const at = [1.5, twistSec == null ? null : r1(twistSec + 1), r1(Math.max(0, t - 2))].filter((x) => x != null);
+  return { hook, ending, twistIdx, twistSec, line, expect, at };
+}

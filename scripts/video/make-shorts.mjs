@@ -52,6 +52,7 @@ import { attributionIssues } from '../lib/attribution.mjs';
 import { resolveMediaRoot } from '../lib/media-root.mjs';
 import { searchGoogleImages, closeGoogleImages, googleCoolingDown } from '../lib/google-images.mjs';
 import { recentShortsIssues, normalizeIssueKey, shortsPublishedCount, recentShortsSkeletons } from '../lib/db.mjs';
+import { STORY_RULE, storyArc } from '../lib/story-arc.mjs';   // 12/20 사장님 구성 원칙(훅·결말·반전)
 import { SKELETONS, pickSkeleton, skeletonRule, firstCaptionOk, saveItemOk, saveItems, saveMode, saveModeForPrompt, promptSourceLines, saveRetryNote, subCtaLine } from '../lib/shorts-skeleton.mjs';
 import { brokenRules, pickAttempt } from '../lib/script-attempts.mjs';
 import { keyNumber, sceneMediaFilter } from '../lib/shorts-opening.mjs';
@@ -907,6 +908,8 @@ if (!BRIEF) log(`[대본] 뼈대: ${SKELETON.name}(${SKELETON.id}) · 출처 ${S
 // 2026-11-21: 11/19~20 14편이 세 번 다 '첫 훅 주어 없음'(10)·'제목 되풀이'(7)로 걸렸다. 주어 잣대가 모델에게 안 보였고(이슈 키워드),
 //   "주어를 담아라"와 "제목을 되풀이하지 마라"가 서로 당겼다. 검사와 같은 함수로 이번 회차의 주어 후보·피할 제목 낱말을 구체적으로 준다
 //   (lib/hook-overlap firstHookPlan — 주어 말고 제목 낱말을 안 쓰면 두 검사를 다 통과한다).
+// 12/20 사장님 구성 원칙(lib/story-arc) — 한 이슈 편만(브리핑은 장면마다 다른 뉴스라 반전·결말이 이어지지 않는다). SHORTS_STORY=0 으로 끔.
+const STORY_ON = !BRIEF && process.env.SHORTS_STORY !== '0';
 const HOOK_PLAN = firstHookPlan(headlines[0], issue?.keyword);
 const FIRST_HOOK_RULE = HOOK_PLAN.subjects.length ? `
   · **이번 회차 1번 장면 hook**: 주어 ${HOOK_PLAN.subjects.map((x) => `"${x}"`).join(' 또는 ')} 를 넣고, 나머지는 제목에 없는 말(결과·이유의 실마리·영향 — 기사에 있는 것만)로 채운다.
@@ -970,7 +973,7 @@ ${issue.__followup ? `${FOLLOWUP_LINE}
 - **정당·기관·인물 이름은 헤드라인에 적힌 그대로 옮겨라.** 줄이거나 바꾸지 마라.
   실측으로 나간 오기: "국민의힘"→"국민힘", "정부"→"청와대"(현 정부는 대통령실이다).
   뉴스 채널에서 이름을 틀리면 그 한 글자가 신뢰를 깎는다.
-- **1번 장면이 훅이다.** 첫 세 어절에 가장 강한 사실을 박아라. "오늘은", "이번 소식은" 금지.${SKELETON_RULE}
+- **1번 장면이 훅이다.** 첫 세 어절에 가장 강한 사실을 박아라. "오늘은", "이번 소식은" 금지.${SKELETON_RULE}${STORY_ON ? STORY_RULE : ''}
 - **앵커 어투로 쓴다.** 사실을 **단정적으로** 전한다:
   · 좋음: "미국이 반도체 표적관세를 예고했습니다." "설비투자가 살아나고 있습니다."
   · 나쁨(전문·추측 어투 — 앵커는 이렇게 말하지 않는다):
@@ -1357,6 +1360,8 @@ if (process.env.SHORTS_POLISH !== '0') {
 }
 const totalSec = scenes.reduce((n, s) => n + s.dur, 0);
 log(`[음성] 합계 ${totalSec.toFixed(1)}초`);
+const STORY = STORY_ON ? storyArc(scenes) : null;   // 12/20 '훅:유형 · 결말:유형 · 반전:N초'(22:00 보고·눈검증 질문)
+if (STORY) log(`[구성] ${STORY.line}`);
 
 // ── 4. 소재 ─────────────────────────────────────────────────────────────────────
 // 상한 200MB. 60MB 로 뒀더니 Pexels 4K 클립(115MB)이 걸려 카드로 떨어졌다(실측).
@@ -2651,6 +2656,7 @@ writeFileSync(join(OUT_DIR, 'shorts-ko-meta.json'), JSON.stringify({
   motion: MOTION,      // 2026-10-17: 첫 장면 움직임 A/B(push|still) — lib/explore-slot motionFor
   arm: process.env.SHORTS_ARM ?? null,   // 2026-11-27: 11/24 변경 A/B 갈래(lib/series-ab) — 손 실행은 비운다
   // 2026-11-18 사장님 5원칙 — 편마다 22:00 보고에 한 줄(첫 3초 자막·뼈대 출처·저장 요소)
+  story: STORY,   // 2026-12-20 구성 원칙(lib/story-arc) — 훅·결말·반전 시각, 눈검증이 그 시각 프레임으로 묻는다
   skeleton: BRIEF ? null : SKELETON.id,
   skeletonSrc: BRIEF ? null : SKELETON.src,
   firstCaption: scenes.find((x) => !x.isOutro)?.cues?.[0]?.text ?? null,

@@ -573,7 +573,9 @@ async function holdAndRunReserve(why, entry = {}) {
 let eyeHold = null;   // 12/18 mini2: 판정 없음(agy·Claude 둘 다 못 봄)이면 이 편은 안 올리고 예비로
 try {
   const { inspectVideo, eyeWhy, eyeHoldReason } = await import('./lib/video-eye.mjs');
-  const eye = await inspectVideo(VIDEO, { kind: 'shorts', timeoutMs: 120000 });
+  // 12/20 구성 원칙 게이트(lib/story-arc): "세 가지가 화면에 실제로 보이는가" — 훅·반전·결말 시각 프레임을 더해 묻는다.
+  const story = isShorts ? last?.story : null;
+  const eye = await inspectVideo(VIDEO, { kind: 'shorts', timeoutMs: 120000, expect: story?.expect ?? [], at: story?.at ?? [] });
   eyeHold = eyeHoldReason(eye);
   if (!eye.checked) log(eye.limited ? `[눈검증] 판정 없음(한도) — 그대로 올린다(12/19 사장님) · ${eye.notes}` : `[눈검증] 판정 없음 — ${eye.notes}`);   // 못 본 것을 '이상 없음' 으로 적지 않는다
   else if (!eye.ok || eye.issues.length) {

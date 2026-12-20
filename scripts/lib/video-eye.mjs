@@ -36,7 +36,7 @@ loadEnvLocal?.();
  *   0.75·2.25·3.75·5.25초가 뽑혀 2.9초의 '전송 완료' 장면을 통째로 건너뛰었고,
  *   검수 모델이 "전송 완료가 안 보인다" 고 옳게 답했다 — **검수가 틀린 게 아니라 표본이 성글었다.**
  */
-export function grabFrames(video, n = 0, durationSec = null) {
+export function grabFrames(video, n = 0, durationSec = null, extraAt = []) {
   if (!existsSync(video)) throw new Error(`파일이 없다: ${video}`);
   // 이미지(썸네일)는 시간축이 없다 — 뽑지 말고 그대로 쓴다.
   if (/\.(jpe?g|png|webp)$/i.test(video)) return [{ at: 0, file: video }];
@@ -49,8 +49,11 @@ export function grabFrames(video, n = 0, durationSec = null) {
   const count = n > 0 ? n : Math.max(4, Math.min(8, Math.round(dur)));
   const dir = mkdtempSync(join(tmpdir(), 'eye-'));
   const out = [];
-  for (let i = 0; i < count; i += 1) {
-    const t = Math.max(0.3, (dur * (i + 0.5)) / count);
+  // 12/20: 고른 간격 + 지정 시각(구성 원칙의 훅·반전·결말 — lib/story-arc, video-eye-at.test). 영상 밖 시각은 버린다.
+  const times = [...Array.from({ length: count }, (_, i) => Math.max(0.3, (dur * (i + 0.5)) / count)),
+    ...(extraAt ?? []).map(Number).filter((t) => Number.isFinite(t) && t >= 0 && t < dur)].sort((a, b) => a - b);
+  for (let i = 0; i < times.length; i += 1) {
+    const t = times[i];
     const f = join(dir, `f${i}.jpg`);
     const r = spawnSync(ffmpegPath, ['-v', 'error', '-y', '-ss', String(t.toFixed(2)), '-i', video,
       '-frames:v', '1', '-vf', 'scale=540:-2', '-q:v', '4', f], { encoding: 'utf8' });
@@ -265,7 +268,7 @@ export function eyeHoldReason(eye) {
 
 /** 영상 하나를 통째로 검사한다. */
 export async function inspectVideo(video, opt = {}) {
-  const frames = grabFrames(video, opt.frames ?? 0, opt.durationSec);
+  const frames = grabFrames(video, opt.frames ?? 0, opt.durationSec, opt.at ?? []);
   const res = await inspectFrames(frames, opt);
   return { ...res, frames: frames.map((f) => f.at) };
 }
