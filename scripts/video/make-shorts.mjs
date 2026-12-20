@@ -52,7 +52,7 @@ import { attributionIssues } from '../lib/attribution.mjs';
 import { resolveMediaRoot } from '../lib/media-root.mjs';
 import { searchGoogleImages, closeGoogleImages, googleCoolingDown } from '../lib/google-images.mjs';
 import { recentShortsIssues, normalizeIssueKey, shortsPublishedCount, recentShortsSkeletons } from '../lib/db.mjs';
-import { STORY_RULE, storyArc } from '../lib/story-arc.mjs';   // 12/20 사장님 구성 원칙(훅·결말·반전)
+import { STORY_RULE, BRIEF_STORY_RULE, storyArc } from '../lib/story-arc.mjs';   // 12/20 사장님 구성 원칙(훅·결말·반전)
 import { SKELETONS, pickSkeleton, skeletonRule, firstCaptionOk, saveItemOk, saveItems, saveMode, saveModeForPrompt, promptSourceLines, saveRetryNote, subCtaLine } from '../lib/shorts-skeleton.mjs';
 import { brokenRules, pickAttempt } from '../lib/script-attempts.mjs';
 import { keyNumber, sceneMediaFilter } from '../lib/shorts-opening.mjs';
@@ -908,8 +908,8 @@ if (!BRIEF) log(`[대본] 뼈대: ${SKELETON.name}(${SKELETON.id}) · 출처 ${S
 // 2026-11-21: 11/19~20 14편이 세 번 다 '첫 훅 주어 없음'(10)·'제목 되풀이'(7)로 걸렸다. 주어 잣대가 모델에게 안 보였고(이슈 키워드),
 //   "주어를 담아라"와 "제목을 되풀이하지 마라"가 서로 당겼다. 검사와 같은 함수로 이번 회차의 주어 후보·피할 제목 낱말을 구체적으로 준다
 //   (lib/hook-overlap firstHookPlan — 주어 말고 제목 낱말을 안 쓰면 두 검사를 다 통과한다).
-// 12/20 사장님 구성 원칙(lib/story-arc) — 한 이슈 편만(브리핑은 장면마다 다른 뉴스라 반전·결말이 이어지지 않는다). SHORTS_STORY=0 으로 끔.
-const STORY_ON = !BRIEF && process.env.SHORTS_STORY !== '0';
+// 12/20 사장님 구성 원칙(lib/story-arc). 브리핑 편은 장면마다 다른 뉴스라 반전 없이 훅·결말만(BRIEF_STORY_RULE, Mac mini2). SHORTS_STORY=0 으로 끔.
+const STORY_ON = process.env.SHORTS_STORY !== '0';
 const HOOK_PLAN = firstHookPlan(headlines[0], issue?.keyword);
 const FIRST_HOOK_RULE = HOOK_PLAN.subjects.length ? `
   · **이번 회차 1번 장면 hook**: 주어 ${HOOK_PLAN.subjects.map((x) => `"${x}"`).join(' 또는 ')} 를 넣고, 나머지는 제목에 없는 말(결과·이유의 실마리·영향 — 기사에 있는 것만)로 채운다.
@@ -949,7 +949,7 @@ ${(BRIEF ?? []).map((p2, i) => {
     (47~63%), 하위 = "영국 기준금리 동결"·"올해 경제 성장률"·"서울 ODA 국제회의"(12~24%). 지표 이름만으로 시작하지 마라.
   · **낱말을 쉼표로 나열하지 마라.** 실측으로 나간 나쁜 예: "영문, 프랑스, 국빈방문" / "이민, 소형선박, 영국해협"
   · 좋음: "프랑스 국빈방문" · "영국해협 이민 협약" · "첨단분야 협력" — 뜻이 통하는 한 덩어리로.
-- JSON 배열만 출력: [{"hook":"문구","say":"읽을 문장(${Math.round(budget / headlines.length * 0.8)}~${Math.round(budget / headlines.length * 1.2)}자)","visual":""}]
+- JSON 배열만 출력: [{"hook":"문구","say":"읽을 문장(${Math.round(budget / headlines.length * 0.8)}~${Math.round(budget / headlines.length * 1.2)}자)","visual":""}]${STORY_ON ? BRIEF_STORY_RULE : ''}
 - 장면 ${headlines.length}개. 총 ${budget}자 안팎.`;
 
 const FOLLOWUP_LINE = issue.__followup ? (await import('../lib/followup.mjs')).followupPromptLine(issue.__followup) : '';
@@ -1360,7 +1360,7 @@ if (process.env.SHORTS_POLISH !== '0') {
 }
 const totalSec = scenes.reduce((n, s) => n + s.dur, 0);
 log(`[음성] 합계 ${totalSec.toFixed(1)}초`);
-const STORY = STORY_ON ? storyArc(scenes) : null;   // 12/20 '훅:유형 · 결말:유형 · 반전:N초'(22:00 보고·눈검증 질문)
+const STORY = STORY_ON ? storyArc(scenes, { brief: !!BRIEF }) : null;   // 12/20 '훅:유형 · 결말:유형 · 반전:N초'(22:00 보고·눈검증 질문)
 if (STORY) log(`[구성] ${STORY.line}`);
 
 // ── 4. 소재 ─────────────────────────────────────────────────────────────────────

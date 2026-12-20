@@ -34,7 +34,8 @@ import { licensedBeds } from '../lib/bgm-beds.mjs';
 import { cuesFromAlignment, fillGaps, wordStates } from '../lib/subtitle.mjs';
 import { synthesizeKoreanAuto } from '../lib/tts-korean.mjs';
 import { SHORTS as G, shortsOverlayHtml, audioArgs, LAYOUT, hookLines, SERIES_LABEL, SAFE_VER } from '../lib/shorts-layout.mjs';
-import { checkEvergreen } from '../lib/evergreen-check.mjs';
+import { checkEvergreen, storyRequired } from '../lib/evergreen-check.mjs';
+import { storyArc } from '../lib/story-arc.mjs';
 import { evergreenDir, listSpares } from '../lib/shorts-spare.mjs';
 import { generateImage } from '../lib/gemini-web-image.mjs';   // 12/20 그림은 Nano Banana 3(Gemini 웹) — agy 는 NB2 라 멈춤(lib/agy-image IMAGE_POLICY)
 import { cutHead, shortsThumbHtml, dataUrlOf, THUMB_BG, gateShortsThumb, gateShortsOpening } from '../lib/shorts-thumb.mjs';
@@ -64,7 +65,7 @@ function publishedIds({ recentShortsIssues, normalizeIssueKey }) {
 }
 
 async function render(item) {
-  const chk = checkEvergreen(item);
+  const chk = checkEvergreen(item, { requireStory: storyRequired(DATA, item) });   // 12/20 storyFrom 번째 편부터 훅·결말·반전 칸(lib/evergreen-check)
   if (!chk.ok) { log(`❌ ${item.id} 대본 규칙: ${chk.why.join(' · ')}`); return false; }
   const WORK = join(tmpdir(), 'flowvium-evergreen', item.id);
   rmSync(WORK, { recursive: true, force: true });
@@ -114,6 +115,8 @@ async function render(item) {
     if (r.cut) { scenes[0].alignment = r.alignment; if (r.durationSec) scenes[0].dur = r.durationSec; }
   }
   const totalSec = scenes.reduce((n, s) => n + s.dur, 0);
+  const STORY = storyRequired(DATA, item) ? storyArc(scenes) : null;   // 12/20 구성 원칙(새로 쓴 편만) — 눈검증이 그 시각을 본다
+  if (STORY) log(`[구성] ${STORY.line}`);
   log(`  음성 ${totalSec.toFixed(1)}초 (${scenes.map((s) => s.dur.toFixed(1)).join('·')})`);
 
   // ── 캡션 오버레이 ── make-shorts 5절과 같은 값(12자·2줄·4초)
@@ -222,6 +225,7 @@ async function render(item) {
     keyword: `${KEY_PREFIX}${item.id}`, topic: '주식 상식', brief: false, synthetic: false, subCta: false,
     thumb: thumbMeta,   // 썸네일 글·원문 — 썸네일 관문(video-publish)
     promo: pick.path ? 'flowvium' : null, explore: false, layout: LAYOUT, opener: null, motion: MOTION, trend: false,
+    story: STORY,
     seconds: Number(totalSec.toFixed(1)), createdAt: new Date().toISOString(),
     opening3s,   // 12/05 첫 3초 관문 잰 값
     safeArea: SAFE_VER,   // 12/10 폰 안전영역 배치로 구웠다

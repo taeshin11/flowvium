@@ -5,7 +5,7 @@
  *    모든 문제가 해결된 것 같은 지점에 반전을 하나 넣어 줘."
  *   END 한 줄 '훅:유형 · 결말:유형 · 반전:N초', 게이트 질문 "세 가지가 화면에 실제로 보이는가".
  */
-import { STORY_RULE, HOOK_TYPES, ENDING_TYPES, storyArc } from './story-arc.mjs';
+import { STORY_RULE, BRIEF_STORY_RULE, HOOK_TYPES, ENDING_TYPES, storyArc } from './story-arc.mjs';
 
 let fail = 0;
 const ok = (m) => console.log(`  PASS  ${m}`);
@@ -50,6 +50,15 @@ const bad = (m) => { console.log(`  FAIL  ${m}`); fail++; };
 
 // [6] 유형 목록은 사장님이 준 셋씩
 (HOOK_TYPES.join() === '인지충돌,비주얼 훅,호기심 갭' && ENDING_TYPES.join() === '카타르시스,클리프행어,미러링') ? ok('[6] 유형 목록') : bad('[6]');
+
+// [7] 브리핑 편(뉴스 여럿, Mac mini2 12/20): 반전 없이 훅 유형 + 결말(클리프행어=다음 회차 예고 · 미러링)만
+{
+  const a = storyArc([{ hookType: '인지충돌', dur: 6 }, { twist: true, dur: 6 }, { endingType: '클리프행어', dur: 6 }], { brief: true });
+  const c = storyArc([{ hookType: '인지충돌', dur: 6 }, { endingType: '카타르시스', dur: 6 }], { brief: true });
+  (a.line === '훅:인지충돌 · 결말:클리프행어' && a.twistSec === null && a.expect.length === 2 && a.at.length === 2 && c.ending === '없음'
+    && !/반전/.test(BRIEF_STORY_RULE) && /다음 회차/.test(BRIEF_STORY_RULE) && /미러링/.test(BRIEF_STORY_RULE) && /인지충돌, 비주얼 훅, 호기심 갭/.test(BRIEF_STORY_RULE))
+    ? ok(`[7] 브리핑: ${a.line} · 카타르시스는 브리핑 결말 아님`) : bad(`[7] ${JSON.stringify([a, c])}`);
+}
 
 console.log(fail ? `\n❌ ${fail}건 실패` : '\n✅ 전부 통과');
 process.exit(fail ? 1 : 0);

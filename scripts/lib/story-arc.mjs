@@ -19,26 +19,33 @@ export const STORY_RULE = `
   · ⚠ 반전·결말도 기사에 있는 사실로만. 기사에 반전이 없으면 억지로 만들지 말고 twist 를 빼라.
   · JSON 칸: 1번 장면에 "hookType"(${HOOK_TYPES.join('|')}), 반전 장면에 "twist":true, 마지막 장면에 "endingType"(${ENDING_TYPES.join('|')}).`;
 
+/** 브리핑 편(뉴스 여럿 — 장면마다 다른 뉴스라 반전이 이어지지 않는다, Mac mini2 12/20): 훅 유형 + 결말 둘만. */
+export const BRIEF_ENDINGS = Object.freeze(['클리프행어', '미러링']);
+export const BRIEF_STORY_RULE = `
+- **구성 원칙(사장님)**: 첫 3초에는 인지충돌, 비주얼 훅, 호기심 갭 중 하나를 써 줘. 결말은 클리프행어(다음 회차 예고 — "다음 브리핑에서 이어서 전합니다"처럼, 없는 일정·내용은 지어내지 말 것) 또는 미러링(첫 장면의 말로 돌아가 닫기) 중 하나로 해 줘.
+  · JSON 칸: 1번 장면에 "hookType"(${HOOK_TYPES.join('|')}), 마지막 장면에 "endingType"(${BRIEF_ENDINGS.join('|')}).`;
+
 const r1 = (x) => Math.round(x * 10) / 10;
 
 /**
  * 대본 장면(dur 은 TTS 뒤 길이) → 유형·반전 시각·END 한 줄·눈검증 질문과 그 프레임 시각.
  * @param {{hookType?:string, endingType?:string, twist?:boolean, dur?:number, isOutro?:boolean}[]} scenes
+ * @param {{brief?:boolean}} [opt] brief=true 면 반전 없이 훅·결말만(결말은 BRIEF_ENDINGS)
  */
-export function storyArc(scenes) {
+export function storyArc(scenes, { brief = false } = {}) {
   const talk = (scenes ?? []).filter((s) => !s?.isOutro);
   const hook = HOOK_TYPES.includes(talk[0]?.hookType) ? talk[0].hookType : '없음';
-  const ending = ENDING_TYPES.includes(talk.at(-1)?.endingType) ? talk.at(-1).endingType : '없음';
+  const ending = (brief ? BRIEF_ENDINGS : ENDING_TYPES).includes(talk.at(-1)?.endingType) ? talk.at(-1).endingType : '없음';
   const starts = []; let t = 0;
   for (const s of talk) { starts.push(t); t += Number(s.dur) || 0; }
-  const twistIdx = talk.findIndex((s, i) => i > 0 && s.twist === true);   // 1번 장면의 반전은 '해결된 뒤'가 아니다
+  const twistIdx = brief ? -1 : talk.findIndex((s, i) => i > 0 && s.twist === true);   // 1번 장면의 반전은 '해결된 뒤'가 아니다
   const twistSec = twistIdx > 0 ? r1(starts[twistIdx]) : null;
-  const line = `훅:${hook} · 결말:${ending} · 반전:${twistSec == null ? '없음' : `${Math.round(twistSec)}초`}`;
+  const line = `훅:${hook} · 결말:${ending}${brief ? '' : ` · 반전:${twistSec == null ? '없음' : `${Math.round(twistSec)}초`}`}`;
   const expect = [
     `첫 3초 훅(${hook})이 화면에 실제로 보이는가`,
-    `${twistSec == null ? '반전 장면' : `${Math.round(twistSec)}초 무렵 반전`}이 화면에 실제로 보이는가`,
+    ...(brief ? [] : [`${twistSec == null ? '반전 장면' : `${Math.round(twistSec)}초 무렵 반전`}이 화면에 실제로 보이는가`]),
     `결말(${ending})이 화면에 실제로 보이는가`,
   ];
-  const at = [1.5, twistSec == null ? null : r1(twistSec + 1), r1(Math.max(0, t - 2))].filter((x) => x != null);
+  const at = [1.5, brief || twistSec == null ? null : r1(twistSec + 1), r1(Math.max(0, t - 2))].filter((x) => x != null);
   return { hook, ending, twistIdx, twistSec, line, expect, at };
 }

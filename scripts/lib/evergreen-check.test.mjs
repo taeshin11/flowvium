@@ -272,4 +272,19 @@ assert.ok(data.items.length >= 15, `36시간치(15편) 이상: ${data.items.leng
     assert.equal(picked[0].motion, 'zoom');
   }
 }
+// 12/20 구성 원칙(Mac mini2): 지금부터 새로 쓰는 편은 훅·결말·반전 칸이 있어야 한다 — data 의 storyFrom 번째 편부터. 그 전 편은 그대로.
+{
+  const { storyRequired } = await import('./evergreen-check.mjs');
+  const noStory = checkEvergreen(ok, { requireStory: true });
+  assert.equal(noStory.ok, false);
+  assert.ok(noStory.why.some((w) => /훅 유형/.test(w)) && noStory.why.some((w) => /결말/.test(w)) && noStory.why.some((w) => /반전/.test(w)), noStory.why.join(' / '));
+  const withStory = { ...ok, scenes: [{ ...ok.scenes[0], hookType: '인지충돌' }, { ...ok.scenes[1], twist: true, endingType: '미러링' }] };
+  assert.deepEqual(checkEvergreen(withStory, { requireStory: true }), { ok: true, why: [] });
+  assert.equal(checkEvergreen(ok).ok, true);   // 기존 편(칸 없음)은 그대로 통과
+  assert.ok(Number.isInteger(data.storyFrom) && data.storyFrom === data.items.length - (data.items.slice(data.storyFrom).length), 'data.storyFrom 정수');
+  assert.equal(storyRequired(data, data.items[0]), data.storyFrom <= 0);
+  assert.equal(storyRequired({ storyFrom: 1, items: [ok, withStory] }, withStory), true);
+  assert.equal(storyRequired({ storyFrom: 1, items: [ok, withStory] }, ok), false);
+  for (const it of data.items) if (storyRequired(data, it)) assert.deepEqual(checkEvergreen(it, { requireStory: true }).why, [], it.id);
+}
 console.log(`evergreen-check.test: ✅ ${data.items.length}편 포함 전부 통과`);
