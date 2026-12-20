@@ -6,7 +6,8 @@
  *   PER·금리 인하·거래량 같은 날짜·가격 없는 설명. 정규 렌더가 실패하거나 뉴스 파이프라인이 멎었을 때만."
  *   뉴스 예비(lib/shorts-spare)는 6시간이면 버린다 — 늦은 뉴스는 가치가 없어서. 이건 언제 나가도 맞는 말이라 기한이 없다.
  * 대본: data/evergreen-shorts.json(사람이 쓰고 agy 가 감수) → lib/evergreen-check 를 못 넘으면 안 만든다.
- * 그림: agy generate_image(사장님 지정 — 그림은 agy). 뉴스가 아니라 개념 그림이라 쓸 수 있다(lib/agy-image 머리말:
+ * 그림: 12/20부터 Gemini 웹 Nano Banana 3(lib/gemini-web-image — 사장님 "사진만들때는 다 나노바나나3로 해"; 그 전엔 agy).
+ *   뉴스가 아니라 개념 그림이라 쓸 수 있다(lib/agy-image 머리말:
  *   뉴스 장면엔 숫자를 지어 그려 못 쓴다). 그래도 글자·숫자 없는 그림만 달라고 하고, 만든 뒤 눈으로 본다.
  *   그림은 풀과 따로 캐시한다 — 풀의 편은 나가면 지워지지만 다시 만들 때 그림을 또 그리지 않게.
  * 합성: make-shorts 와 같은 라이브러리·같은 순서(음성 → 잡음 관문 → 캡션 오버레이 → 장면 → 끝 카드 → 배경음 → 최종 음량).
@@ -35,7 +36,7 @@ import { synthesizeKoreanAuto } from '../lib/tts-korean.mjs';
 import { SHORTS as G, shortsOverlayHtml, audioArgs, LAYOUT, hookLines, SERIES_LABEL, SAFE_VER } from '../lib/shorts-layout.mjs';
 import { checkEvergreen } from '../lib/evergreen-check.mjs';
 import { evergreenDir, listSpares } from '../lib/shorts-spare.mjs';
-import { generateImage, imageStop } from '../lib/agy-image.mjs';
+import { generateImage } from '../lib/gemini-web-image.mjs';   // 12/20 그림은 Nano Banana 3(Gemini 웹) — agy 는 NB2 라 멈춤(lib/agy-image IMAGE_POLICY)
 import { cutHead, shortsThumbHtml, dataUrlOf, THUMB_BG, gateShortsThumb, gateShortsOpening } from '../lib/shorts-thumb.mjs';
 import { isReportPipelineRunning } from '../lib/report-running.mjs';
 
@@ -83,7 +84,7 @@ async function render(item) {
         // 10/28 실측: 할당량이 차면(429, 몇 시간 뒤 리셋) 남은 편이 전부 그림 단계에서 실패한다 — 16편 × 2번을 헛돌았다.
         //   리셋 전엔 될 수 없으니 채우기를 멈추고 다음 실행(evergreen-fill)에 맡긴다.
         if (r.quotaExhausted) throw Object.assign(new Error(r.reason), { quota: true, resetAfterMs: r.resetAfterMs });
-        // 12/20 그림 모델 규칙(lib/agy-image IMAGE_POLICY) — 다시 해도 안 된다. 다음 편으로 넘어가 헛돌지 않게 멈춘다.
+        // 12/20 멈춤(로그인 안 됨·'Nano Banana 3' 글자 없음·크롬 꺼짐 — lib/gemini-web-image) — 다시 해도 안 된다. 헛돌지 않게 멈춘다.
         if (r.stopped) throw Object.assign(new Error(r.reason), { stopped: true });
       }
       if (!r?.ok) { log(`❌ ${item.id} 그림 ${i + 1} 을 못 만들었다 — 이 편은 거른다(빈 화면으로 내지 않는다)`); return false; }
@@ -350,9 +351,8 @@ if (FILL > 0) {
   const lk = await (await import('../lib/run-lock.mjs')).acquireRunLock(resolve(ROOT, 'logs/evergreen-fill.lock'), { label: 'evergreen-fill' });
   if (!lk.ok) process.exit(0);
   // 그림 창(리셋 전이면 그림을 부르지 않는다). 표지 점검(채점)은 그림이 필요 없으니 매시 돈다 — 밤 슬롯 전에 통과한 편을 늘려 둔다.
-  let canDraw = !imageStop();   // 12/20 그림 모델 규칙(lib/agy-image IMAGE_POLICY)
-  if (!canDraw) log(`새 그림은 멈춤 — ${imageStop()}`);
-  else try { canDraw = !(Date.now() < Date.parse(JSON.parse(readFileSync(RESET_FILE, 'utf8')).resetAt)); } catch { /* 기록 없음 = 막힌 적 없음 */ }
+  let canDraw = true;
+  try { canDraw = !(Date.now() < Date.parse(JSON.parse(readFileSync(RESET_FILE, 'utf8')).resetAt)); } catch { /* 기록 없음 = 막힌 적 없음 */ }
   let have = inPool.size;
   if (canDraw) log(`풀 ${have}편 · 목표 ${FILL}편 · 이미 나간 주제 ${done.size}개`);
   // 표지 점검 먼저 — 한 편에 그림 0~1장이라 새 편(4장)보다 싸고, 이미 풀에 있는 편이 곧 나간다.
@@ -364,7 +364,6 @@ if (FILL > 0) {
   const { staleRebakes, runRebakes } = await import('../lib/evergreen-check.mjs');
   const hasCache = (id) => { const it = DATA.items.find((x) => x.id === id); return !!it && it.scenes.every((_, i) => existsSync(join(IMG_CACHE, id, `s${i}.jpg`))); };
   const canDrawNow = () => {
-    if (imageStop()) return false;   // 12/20 그림 모델 규칙 — 새 그림이 필요한 편은 굽지 않는다(캐시 있는 편은 그대로)
     if (!existsSync(RESET_FILE)) return true;
     try { return !(Date.now() < Date.parse(JSON.parse(readFileSync(RESET_FILE, 'utf8')).resetAt)); }
     catch { return true; }

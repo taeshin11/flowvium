@@ -60,6 +60,19 @@ function probe(path) {
   return { width: +d[1], height: +d[2], yavg: +y[1] };
 }
 
+/**
+ * 받은 그림 재기(크기·밝기·비율) — agy·Gemini 웹(lib/gemini-web-image) 공용. 도구가 "성공"해도 빈 그림일 수 있다.
+ *   밝기: 새까맣거나(≤8) 하얗게 날아간(≥247) 그림은 빈 그림이다. 비율은 ±6% 까지.
+ */
+export function checkImage(path, aspect) {
+  const m = probe(path);
+  if (!m) return { ok: false, reason: `그림을 못 읽는다: ${basename(path)}` };
+  if (m.yavg <= 8 || m.yavg >= 247) return { ok: false, reason: `밝기 ${m.yavg.toFixed(1)} — 빈 그림`, ...m };
+  const want = ASPECTS[aspect];
+  if (want && Math.abs(m.width / m.height - want) / want > 0.06) return { ok: false, reason: `비율 ${m.width}x${m.height} — ${aspect} 가 아니다`, ...m };
+  return { ok: true, ...m };
+}
+
 /** 도구 출력의 오류(있으면). 할당량 소진이면 quota:true 와 리셋까지 남은 시간. */
 function toolError(convDir) {
   const steps = join(convDir, '.system_generated/steps');
@@ -163,15 +176,9 @@ export async function generateImage(o) {
     if (why?.quota) return { ok: false, quotaExhausted: true, resetAfterMs: resetMs(why.reset), reason: `이미지 모델 할당량 소진 — ${why.reset ? `${why.reset} 뒤 리셋` : '리셋 시각 모름'} (agy 도구 출력 429)` };
     return { ok: false, reason: `그림을 만들지 않았다(도구 출력에 그림 없음)${why?.text ? ` — ${why.text}` : ''}` };
   }
-  const m = probe(img);
-  if (!m) { cleanup(); return { ok: false, reason: `그림을 못 읽는다: ${basename(img)}` }; }
-  // 밝기: 새까맣거나(≤8) 하얗게 날아간(≥247) 그림은 빈 그림이다.
-  if (m.yavg <= 8 || m.yavg >= 247) { cleanup(); return { ok: false, reason: `밝기 ${m.yavg.toFixed(1)} — 빈 그림`, ...m }; }
-  const want = ASPECTS[aspect];
-  const got = m.width / m.height;
-  if (Math.abs(got - want) / want > 0.06) {
-    cleanup(); return { ok: false, reason: `비율 ${m.width}x${m.height} — ${aspect} 가 아니다`, ...m };
-  }
+  const c = checkImage(img, aspect);
+  if (!c.ok) { cleanup(); return c; }
+  const m = { width: c.width, height: c.height, yavg: c.yavg };
   mkdirSync(dirname(resolve(out)), { recursive: true });
   copyFileSync(img, out);
   cleanup();
