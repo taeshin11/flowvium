@@ -45,8 +45,10 @@ export const SAFE_VER = '2026-12-10';
 const HOOK_H = Number(process.env.SHORTS_HOOK_H || 570);
 /** 자막 글자 — 위 여백·크기·줄 높이. 오버레이 CSS 와 가림 검사가 같은 값을 쓴다. */
 const CAP_PAD_TOP = 24, CAP_FONT = 76, CAP_LINE = 1.28;
-// 자막 두 줄 끝은 SAFE.bottom 과 10/20 iPhone 13 실측 기준(72%, shorts-layout-ab.test [5]) 중 엄한 쪽.
-const CAP_TOP = Math.floor(Math.min(SAFE.bottom - 8, 0.72 * 1920) - CAP_PAD_TOP - 2 * CAP_FONT * CAP_LINE);
+// 자막 두 줄 끝(= 폰에서 유튜브 채널명·제목·구독 버튼이 덮기 시작하는 y)은 SAFE.bottom 과 10/20 iPhone 13 실측 기준(72%, shorts-layout-ab.test [5]) 중 엄한 쪽.
+// 그 아래는 일부러 비운 검정이다 — 눈검증 프롬프트도 이 값을 쓴다(lib/video-eye eyePrompt, 12/20).
+export const UI_RESERVED_FROM = Math.min(SAFE.bottom - 8, 0.72 * 1920);
+const CAP_TOP = Math.floor(UI_RESERVED_FROM - CAP_PAD_TOP - 2 * CAP_FONT * CAP_LINE);
 // 짝수로 — 홀수(593)면 zoom 자르기 뒤 scale 이 594 로 올려 pad 가 실패했다(12/10 실제 렌더 'Padded dimensions cannot be smaller').
 const MEDIA_H = Number(process.env.SHORTS_MEDIA_H || (CAP_TOP - HOOK_H)) & ~1;
 export const SHORTS = {

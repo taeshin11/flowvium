@@ -26,6 +26,7 @@ import { tmpdir } from 'os';
 import { join } from 'path';
 import ffmpegPath from 'ffmpeg-static';
 import { loadEnvLocal } from './llm-config.mjs';
+import { UI_RESERVED_FROM } from './shorts-layout.mjs';
 
 loadEnvLocal?.();
 
@@ -211,6 +212,28 @@ const SCHEMA_HINT = `아래 JSON 하나만 출력하라(설명·코드펜스 금
 {"ok":true|false,"issues":["..."],"readable":true|false,"notes":"한 줄"}
 issues 에는 **눈에 보이는 결함만** 적어라. 없으면 빈 배열.`;
 
+/** 눈검증 프롬프트(검사 종류·보여야 할 것). 시험에서 직접 본다(video-eye-reserved.test). */
+export function eyePrompt(opt = {}) {
+  const what = opt.kind === 'ad' ? '세로 광고 영상' : opt.kind === 'thumb' ? '쇼츠 썸네일' : '세로 뉴스 쇼츠';
+  const expect = (opt.expect ?? []).length
+    ? `\n이 화면에는 다음이 보여야 한다: ${opt.expect.join(' · ')}. 안 보이면 issues 에 적어라.` : '';
+  // 12/20: 쇼츠 아래쪽 비운 검정(폰 유튜브 글자 자리)을 '빈 화면'으로 3번 경고했다 — 잣대에 그 자리를 알려 준다. 썸네일·광고엔 유튜브 글자가 안 덮인다.
+  const uiReserved = opt.kind !== 'thumb' && opt.kind !== 'ad'
+    ? `\n화면 아래 ${Math.round(UI_RESERVED_FROM / 1920 * 100)}% 지점 아래의 검은 자리는 폰에서 유튜브 채널명·제목·구독 버튼이 덮는 곳이라 일부러 비워 둔 것이다 — 비었다고 적지 마라. 그 위(훅 띠·사진·자막)가 비면 적어라.` : '';
+  return `너는 영상 품질 검수자다. 아래는 ${what}에서 시간 순으로 뽑은 프레임이다.
+다음을 확인하라 — 글자가 잘리거나 화면 밖으로 나갔는가 · 글자가 서로 겹쳤는가 ·
+화면이 거의 검거나 비었는가 · 글자가 너무 작아 안 읽히는가 · 깨진 문자(□ � 등)가 있는가 ·
+사진과 글자가 겹쳐 안 읽히는가.${expect}${uiReserved}
+**우리가 얹은 글자만** 본다 — 검은 띠 위의 훅(흰색·노랑), 아래 띠의 형광 연두 캡션, 배지·브랜드·주소.
+사진이나 영상 **안에 원래 박혀 있던 글자**(방송사 자막, 기사 사진 속 문구, 화면 속 이메일 본문)는
+**잘려 보여도 정상이다** — 우리가 소재를 띠 크기에 맞춰 잘라 쓰기 때문이다. 그걸 문제로 적지 마라.
+2026-09-19 실측: 사진 속 방송 자막이 잘린 것을 우리 자막이 잘렸다고 보고한 오탐이 있었다.
+우리 캡션인지 아닌지 헷갈리면 **색으로 가른다** — 우리 캡션은 형광 연두(#b6ff3b), 훅은 흰색/노랑이다.
+그 색이 아니면 소재 안의 글자다.
+"보기 좋다/나쁘다" 같은 취향도 적지 마라. 눈에 보이는 결함만 적어라.
+${SCHEMA_HINT}`;
+}
+
 /**
  * 프레임들을 보고 판정한다.
  * @param {{at:number,file:string}[]} frames
@@ -223,21 +246,7 @@ export async function inspectFrames(frames, opt = {}) {
   // 2026-12-07: Gemini API 키 경로를 없앴다 — 눈검증은 agy 만 쓴다(키가 없어도 돈다).
   // 12/19: 사유는 이번 검사 것만 — 모듈 배열이 쌓여 앞 편(·썸네일) 사유가 다음 편 notes 에 붙었다(video-eye-claude.test [7b]).
   EYE_WHY.length = 0; LIMITED.agy = false; LIMITED.claude = false;
-  const what = opt.kind === 'ad' ? '세로 광고 영상' : opt.kind === 'thumb' ? '쇼츠 썸네일' : '세로 뉴스 쇼츠';
-  const expect = (opt.expect ?? []).length
-    ? `\n이 화면에는 다음이 보여야 한다: ${opt.expect.join(' · ')}. 안 보이면 issues 에 적어라.` : '';
-  const prompt = `너는 영상 품질 검수자다. 아래는 ${what}에서 시간 순으로 뽑은 프레임이다.
-다음을 확인하라 — 글자가 잘리거나 화면 밖으로 나갔는가 · 글자가 서로 겹쳤는가 ·
-화면이 거의 검거나 비었는가 · 글자가 너무 작아 안 읽히는가 · 깨진 문자(□ � 등)가 있는가 ·
-사진과 글자가 겹쳐 안 읽히는가.${expect}
-**우리가 얹은 글자만** 본다 — 검은 띠 위의 훅(흰색·노랑), 아래 띠의 형광 연두 캡션, 배지·브랜드·주소.
-사진이나 영상 **안에 원래 박혀 있던 글자**(방송사 자막, 기사 사진 속 문구, 화면 속 이메일 본문)는
-**잘려 보여도 정상이다** — 우리가 소재를 띠 크기에 맞춰 잘라 쓰기 때문이다. 그걸 문제로 적지 마라.
-2026-09-19 실측: 사진 속 방송 자막이 잘린 것을 우리 자막이 잘렸다고 보고한 오탐이 있었다.
-우리 캡션인지 아닌지 헷갈리면 **색으로 가른다** — 우리 캡션은 형광 연두(#b6ff3b), 훅은 흰색/노랑이다.
-그 색이 아니면 소재 안의 글자다.
-"보기 좋다/나쁘다" 같은 취향도 적지 마라. 눈에 보이는 결함만 적어라.
-${SCHEMA_HINT}`;
+  const prompt = eyePrompt(opt);
 
   // Ultra 계정이 붙어 있으면 3 Pro 로 본다. 실패하면 조용히 API(2.5-flash)로 내려간다.
   if (process.env.EYE_BACKEND === 'api') EYE_WHY.push('EYE_BACKEND=api 지정 — API 경로는 12/07 에 없앴다, agy 안 씀');
