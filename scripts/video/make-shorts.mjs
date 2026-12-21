@@ -1362,7 +1362,7 @@ if (process.env.SHORTS_POLISH !== '0') {
 }
 const totalSec = scenes.reduce((n, s) => n + s.dur, 0);
 log(`[음성] 합계 ${totalSec.toFixed(1)}초`);
-const STORY = STORY_ON ? storyArc(scenes, { brief: !!BRIEF }) : null;   // 12/20 '훅:유형 · 결말:유형 · 반전:N초'(22:00 보고·눈검증 질문)
+const STORY = STORY_ON ? storyArc(scenes, { brief: !!BRIEF, cta: SUB_CTA_TEXT }) : null;   // 12/20 '훅:유형 · 결말:유형 · 반전:N초'(22:00 보고·눈검증 질문)
 if (STORY) log(`[구성] ${STORY.line}`);
 
 // ── 4. 소재 ─────────────────────────────────────────────────────────────────────

@@ -29,10 +29,10 @@ const r1 = (x) => Math.round(x * 10) / 10;
 
 /**
  * 대본 장면(dur 은 TTS 뒤 길이) → 유형·반전 시각·END 한 줄·눈검증 질문과 그 프레임 시각.
- * @param {{hookType?:string, endingType?:string, twist?:boolean, dur?:number, isOutro?:boolean}[]} scenes
- * @param {{brief?:boolean}} [opt] brief=true 면 반전 없이 훅·결말만(결말은 BRIEF_ENDINGS)
+ * @param {{hookType?:string, endingType?:string, twist?:boolean, dur?:number, say?:string, isOutro?:boolean}[]} scenes
+ * @param {{brief?:boolean, cta?:string|null}} [opt] brief=true 면 반전 없이 훅·결말만(결말은 BRIEF_ENDINGS), cta 는 마지막 장면 끝 구독 권유 문장
  */
-export function storyArc(scenes, { brief = false } = {}) {
+export function storyArc(scenes, { brief = false, cta = null } = {}) {
   const talk = (scenes ?? []).filter((s) => !s?.isOutro);
   const hook = HOOK_TYPES.includes(talk[0]?.hookType) ? talk[0].hookType : '없음';
   const ending = (brief ? BRIEF_ENDINGS : ENDING_TYPES).includes(talk.at(-1)?.endingType) ? talk.at(-1).endingType : '없음';
@@ -46,7 +46,14 @@ export function storyArc(scenes, { brief = false } = {}) {
     ...(brief ? [] : [`${twistSec == null ? '반전 장면' : `${Math.round(twistSec)}초 무렵 반전`}이 화면에 실제로 보이는가`]),
     `결말(${ending})이 화면에 실제로 보이는가`,
   ];
-  const at = [1.5, brief || twistSec == null ? null : r1(twistSec + 1), r1(Math.max(0, t - 2))].filter((x) => x != null);
+  const last = talk.at(-1);
+  const lastStart = starts.at(-1) ?? 0;
+  const lastSay = typeof last?.say === 'string' ? last.say : '';
+  const ctaIdx = typeof cta === 'string' && cta ? lastSay.lastIndexOf(cta) : -1;
+  const endSec = ctaIdx >= 0 && lastSay.length > 0   // 구독 권유 앞 본문 한가운데쯤
+    ? lastStart + (Number(last?.dur) || 0) * (ctaIdx / lastSay.length) * 0.6
+    : t - 2;
+  const at = [1.5, brief || twistSec == null ? null : r1(twistSec + 1), r1(Math.max(0, lastStart, endSec))].filter((x) => x != null);
   return { hook, ending, twistIdx, twistSec, line, expect, at };
 }
 

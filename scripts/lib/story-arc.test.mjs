@@ -73,5 +73,23 @@ const bad = (m) => { console.log(`  FAIL  ${m}`); fail++; };
     ? ok(`[8] 훅 돌리기 ${three.join('→')} · 대본 만들기에 연결`) : bad(`[8] ${three} / ${r.slice(-200)}`);
 }
 
+// [9] 구독 권유(cta)가 마지막 장면 끝에 붙으면 결말 프레임이 cta 앞 본문 한가운데에 떨어짐
+{
+  const CTA = '다음 소식도 짧게 정리합니다. 구독해 두세요.';
+  const lastSay = '다'.repeat(30) + ' ' + CTA;
+  const scenes = [
+    { hookType: '인지충돌', say: '가'.repeat(40), dur: 8 },
+    { twist: true, say: '나'.repeat(40), dur: 8 },
+    { endingType: '미러링', say: lastSay, dur: 10 },
+  ];
+  const withCta = storyArc(scenes, { cta: CTA });
+  const noCta = storyArc(scenes);
+  const want = Math.round((16 + 10 * (lastSay.indexOf(CTA) / lastSay.length) * 0.6) * 10) / 10;
+  const endWith = withCta.at.at(-1), endNo = noCta.at.at(-1);
+  (endWith === want && endWith >= 16 && endWith < 24 && endNo === 24)
+    ? ok(`[9] cta 결말 프레임 ${endWith}초 (미지정 ${endNo}초)`)
+    : bad(`[9] withCta=${endWith} (기대 ${want}), noCta=${endNo}`);
+}
+
 console.log(fail ? `\n❌ ${fail}건 실패` : '\n✅ 전부 통과');
 process.exit(fail ? 1 : 0);

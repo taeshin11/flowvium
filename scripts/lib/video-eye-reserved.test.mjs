@@ -41,6 +41,13 @@ check(
   pExpect.includes('이 화면에는 다음이 보여야 한다: 상단 훅 문구 · 하단 자막 두 줄.')
 );
 
+check(
+  '[5] 기본 프롬프트에 광고 카드 안내 포함, thumb·ad 에는 없음',
+  eyePrompt({}).includes('광고 카드')
+    && !eyePrompt({ kind: 'thumb' }).includes('광고 카드')
+    && !eyePrompt({ kind: 'ad' }).includes('광고 카드')
+);
+
 if (fail === 0) {
   console.log('✅ 전부 통과');
   process.exit(0);
