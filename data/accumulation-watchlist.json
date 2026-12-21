@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-21T07:20:37.073Z",
+  "generatedAt": "2026-12-21T22:20:39.044Z",
   "universe": "KOSDAQ",
   "scanned": 224,
   "count": 3,
@@ -27,20 +27,20 @@
       "official": null
     },
     {
-      "ticker": "026040.KQ",
-      "name": "제이에스티나",
+      "ticker": "219130.KQ",
+      "name": "타이거일렉",
       "tier": "watch",
       "score": 38,
       "coFire": 2,
       "lead": [
         "변동성 수축(coiling) — 돌파 압축",
         "종가 일중 상단 70%(강한 매수 흡수)",
-        "아래꼬리 매집 3개(저가 매수받침)",
+        "아래꼬리 매집 6개(저가 매수받침)",
         "세력 매집(기관·외인 순매수)"
       ],
-      "runup20dPct": 4.2,
-      "runup5dPct": -2.8,
-      "medDollarVolUsd": 73487,
+      "runup20dPct": -12.3,
+      "runup5dPct": 2.2,
+      "medDollarVolUsd": 3871773,
       "smartAccum": true,
       "official": null
     },
