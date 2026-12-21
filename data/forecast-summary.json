@@ -1,7 +1,7 @@
 {
- "at": "2026-12-21T07:20:00.198Z",
- "recorded": 184,
- "scored": 182,
+ "at": "2026-12-21T22:20:00.219Z",
+ "recorded": 186,
+ "scored": 184,
  "contaminated": {
   "n": 4,
   "ids": [
@@ -16,15 +16,15 @@
  },
  "coverage": {
   "kr": {
-   "sessions": 47,
-   "recorded": 46,
+   "sessions": 46,
+   "recorded": 45,
    "missing": [
     "2026-11-24"
    ]
   },
   "us": {
-   "sessions": 46,
-   "recorded": 45,
+   "sessions": 47,
+   "recorded": 46,
    "missing": [
     "2026-11-23"
    ]
@@ -32,33 +32,33 @@
  },
  "overall": {
   "us": {
-   "n": 88,
+   "n": 90,
    "report": {
-    "calls": 46,
-    "hits": 20,
+    "calls": 48,
+    "hits": 22,
     "abstain": 42,
-    "hitRate": 0.43478260869565216
+    "hitRate": 0.4583333333333333
    },
    "base": {
-    "brier": 0.253626853492044,
+    "brier": 0.2525172897369089,
     "calibration": [
      {
       "bin": "0.4-0.5",
-      "n": 88,
-      "meanP": 0.4511267627179251,
-      "observed": 0.5113636363636364
+      "n": 90,
+      "meanP": 0.4511308839285173,
+      "observed": 0.5
      }
     ],
     "skill": 0
    },
    "clim": {
-    "brier": 0.253626853492044,
+    "brier": 0.2525172897369089,
     "calibration": [
      {
       "bin": "0.4-0.5",
-      "n": 88,
-      "meanP": 0.4511267627179251,
-      "observed": 0.5113636363636364
+      "n": 90,
+      "meanP": 0.4511308839285173,
+      "observed": 0.5
      }
     ],
     "skill": 0
@@ -1029,6 +1029,39 @@
        "bin": "0.4-0.5",
        "n": 2,
        "meanP": 0.4532107458311538,
+       "observed": 0
+      }
+     ],
+     "skill": 0
+    }
+   },
+   "us": {
+    "n": 2,
+    "report": {
+     "calls": 2,
+     "hits": 2,
+     "abstain": 0,
+     "hitRate": 1
+    },
+    "base": {
+     "brier": 0.20369648451096414,
+     "calibration": [
+      {
+       "bin": "0.4-0.5",
+       "n": 2,
+       "meanP": 0.45131221719457015,
+       "observed": 0
+      }
+     ],
+     "skill": 0
+    },
+    "clim": {
+     "brier": 0.20369648451096414,
+     "calibration": [
+      {
+       "bin": "0.4-0.5",
+       "n": 2,
+       "meanP": 0.45131221719457015,
        "observed": 0
       }
      ],
