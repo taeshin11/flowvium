@@ -2029,25 +2029,17 @@ closeGoogleImages();
           headline: (BRIEF && Number.isInteger(r.x.story) ? headlines[r.x.story] : headlines[0]) ?? r.x.hook ?? '',
           say: r.x.say, title: (r.x.pick ?? scenes.find((y) => y.pick && y.media === r.x.media)?.pick)?.title,
         })), { timeoutMs: 180_000, strict: RIGHTS_ONLY });
-        // 권리 분명 모드(12/23): 자료 사진은 그 기사 것이 아니라 엉뚱하기 쉽다 — 맞다고 확인된 것만 남긴다.
+        // 12/23: 판정을 못 받은 사진도 뺀다(둘 다 못 봄·판정 빠짐) — 확인 안 된 사진을 내보내는 것보다 그 장면을 비우는 게 낫다.
+        let dropped = 0;
         cand.forEach((r, n) => {
           const v = res.verdicts?.[n]; const okStory = !!v && !DROP.has(v.verdict);
-          if (RIGHTS_ONLY && !okStory) { log(`[화면] ${r.k + 1} 뉴스와 맞는지 확인되지 않아 뺀다(${v ? `${v.verdict} — ${v.why}` : res.why})`); r.x.media = null; r.x.pick = null; r.x.credit = null; }
+          if (!okStory) { log(`[화면] ${r.k + 1} 사진·뉴스 대조에서 뺀다(${v ? `${v.verdict}) — ${v.why}` : `판정 없음) — ${res.why}`}`); r.x.media = null; r.x.pick = null; r.x.credit = null; dropped += 1; }
         });
-        if (!res.verdicts) log(`[화면] 사진·뉴스 대조 못 함 — ${res.why} (CLIP·얼굴 검사만 거쳤다)`);
-        else {
-          let dropped = 0;
-          res.verdicts.forEach((v, n) => {
-            if (!v || !DROP.has(v.verdict)) return;
-            const r = cand[n];
-            log(`[화면] ${r.k + 1} 사진·뉴스 대조에서 뺀다(${v.verdict}) — ${v.why}`);
-            r.x.media = null; r.x.pick = null; r.x.credit = null;
-            dropped += 1;
-          });
-          log(`[화면] 사진·뉴스 대조 ${cand.length}장 중 ${dropped}장 제외${res.why ? ` · ${res.why}` : ''}`);
-        }
+        log(`[화면] 사진·뉴스 대조 ${cand.length}장 중 ${dropped}장 제외${res.why ? ` · ${res.why}` : ''}`);
       }
-    } catch (e) { log(`[화면] 사진·뉴스 대조 못 함 — 오류 ${String(e?.message ?? e).slice(0, 60)}`); }
+    } catch (e) {   // 대조 자체가 깨지면 확인된 사진이 없다 — 회차를 거른다
+      console.error(`❌ 사진·뉴스 대조 못 함 — 오류 ${String(e?.message ?? e).slice(0, 80)}. 확인 안 된 사진은 내보내지 않는다.`); process.exit(3);
+    }
   }
 
   // ── 소재가 모자라면 Flow Omni Flash ×1 로 한 컷 (2026-09-26 사장님) ─────────────────────

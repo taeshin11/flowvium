@@ -9,6 +9,18 @@ import { createRequire } from 'module';
 
 const CONV_DIR = join(homedir(), '.gemini', 'antigravity-cli', 'conversations');
 
+/** s[i] 의 '{' 에서 시작하는 JSON 객체. 짝이 안 맞거나 못 읽으면 null. */
+function jsonAt(s, i) {
+  let depth = 0, inStr = false;
+  for (let k = i; k < s.length && k < i + 20_000; k++) {
+    const c = s[k];
+    if (inStr) { if (c === '\\') k++; else if (c === '"') inStr = false; continue; }
+    if (c === '"') inStr = true; else if (c === '{') depth++;
+    else if (c === '}' && --depth === 0) { try { return JSON.parse(s.slice(i, k + 1)); } catch { return null; } }
+  }
+  return null;
+}
+
 /**
  * @param {string} conversationId  agy --output-format json 의 conversation_id
  * @param {string[]} names         작업 폴더에 넣은 그림 파일 이름
@@ -29,7 +41,11 @@ export function viewedImages(conversationId, names, { dir = CONV_DIR } = {}) {
   const opened = new Set();
   for (const { step_payload: p } of rows) {
     const s = Buffer.isBuffer(p) ? p.toString('utf8') : String(p ?? '');
-    for (const m of s.matchAll(/(?:view_file|read_file)[^{]{1,4}\{"(?:AbsolutePath|Path)":"([^"]+)"/g)) opened.add(basename(m[1]));
+    // 1.6.2(12/22~)는 {"ImageOptions":{…},"Path":…} — 칸 순서에 기대지 않고 인자 JSON 을 통째로 읽는다.
+    for (const m of s.matchAll(/(?:view_file|read_file)[^{]{1,4}(?=\{)/g)) {
+      const a = jsonAt(s, m.index + m[0].length); const path = a?.AbsolutePath ?? a?.Path;
+      if (typeof path === 'string') opened.add(basename(path));
+    }
   }
   const want = names.map((n) => basename(n));
   return { viewed: want.filter((n) => opened.has(n)), missing: want.filter((n) => !opened.has(n)) };

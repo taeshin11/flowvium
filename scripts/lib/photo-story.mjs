@@ -40,6 +40,7 @@ ${rows}
 - "not_photo": 사진이 아니라 로고·표·문서·글자판·슬라이드다.
 ⚠ **얼굴로 누구인지 판단하지 마라.** 얼굴만 보고 "다른 사람" 이라고 하면 안 된다(실측: 기사 자기 사진을 얼굴 추측으로 wrong 이라 했다).
   사람만 있고 글자·장소 증거가 없으면, 장면과 어울리면 match, 판단이 안 서면 generic 이다.${titleRule}
+⚠ 열리지 않은 파일은 photos 에 넣지 마라 — 못 본 그림을 짐작으로 판정하지 않는다.
 
 JSON 만 답한다: {"photos":[{"name":"<파일 이름>","verdict":"match|generic|wrong|not_photo","why":"<짧은 이유>"}]}`;
 }
@@ -74,9 +75,8 @@ export async function checkPhotoStory(items, { model = PHOTO_STORY_MODEL, timeou
       for (const x of named) verdicts[x.k] = got.get(x.name) ?? null;
       return { verdicts, why: got.size < names.length ? `판정 빠짐 ${names.length - got.size}장` : null };
     };
-    // 엄격 모드만: agy 가 못 보면 Claude 가 본다(그림을 모두 열었을 때만 인정 — lib/video-eye claudeLook).
+    // agy 가 못 보면 Claude 가 본다(그림을 모두 열었을 때만 인정 — lib/video-eye claudeLook).
     const orClaude = async (why) => {
-      if (!strict) return { verdicts: null, why };
       const look = claude ?? ((n) => import('./video-eye.mjs').then((m) => m.claudeLook(dir, n, photoStoryPrompt(named, { strict }), timeoutMs)));
       const c = await look(names);
       return c.text ? settle(c.text) : { verdicts: null, why: `${why} · ${c.why}` };

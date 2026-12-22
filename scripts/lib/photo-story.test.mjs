@@ -31,10 +31,10 @@ const P = await import('./photo-story.mjs');
 // [3] agy 가 실패하면 verdicts=null + 이유 — 조용히 통과시키지 않는다
 {
   const dir = mkdtempSync(join(tmpdir(), 'ps-test-')); const img = join(dir, 'a.jpg'); writeFileSync(img, 'x');
-  const r = await P.checkPhotoStory([{ image: img, headline: 'A' }], { run: async () => { throw new Error('timeout 300000ms'); }, bin: () => 'agy' });
+  const r = await P.checkPhotoStory([{ image: img, headline: 'A' }], { run: async () => { throw new Error('timeout 300000ms'); }, bin: () => 'agy', claude: () => ({ why: '시험' }) });
   (r.verdicts === null && /agy 실패/.test(r.why)) ? ok('[3] agy 실패 → 모름 + 이유') : bad(`[3] ${JSON.stringify(r)}`);
   // [4] 그림을 안 열고 답하면(대화 기록 없음) 판정을 쓰지 않는다 — 사장님 10/15 "이미지를 첨부해 판정받을 것"
-  const r2 = await P.checkPhotoStory([{ image: img, headline: 'A' }], { run: async () => ({ stdout: JSON.stringify({ conversation_id: 'no-such-conv', response: '{"photos":[{"name":"photo1.jpg","verdict":"match"}]}' }) }), bin: () => 'agy' });
+  const r2 = await P.checkPhotoStory([{ image: img, headline: 'A' }], { run: async () => ({ stdout: JSON.stringify({ conversation_id: 'no-such-conv', response: '{"photos":[{"name":"photo1.jpg","verdict":"match"}]}' }) }), bin: () => 'agy', claude: () => ({ why: '시험' }) });
   (r2.verdicts === null && /열었는지 확인 불가|안 열고/.test(r2.why)) ? ok('[4] 그림을 열었는지 모르면 판정을 버린다') : bad(`[4] ${JSON.stringify(r2)}`);
 }
 // [6] 엄격 모드(12/23 권리 분명 모드 시험 렌더): 합참의장 취임 편에 다른 정치인, 국고채 편에 에어인디아 여객기가 붙었다.
@@ -52,9 +52,20 @@ const P = await import('./photo-story.mjs');
   const r2 = await P.checkPhotoStory(items, { strict: true, run: fail1, bin: () => 'agy', claude: () => ({ why: '한도' }) });
   (r2.verdicts === null && /agy 실패.*한도/.test(r2.why)) ? ok('[6d] 둘 다 못 보면 모름 + 두 이유') : bad(`[6d] ${JSON.stringify(r2)}`);
   let used = 0; await P.checkPhotoStory(items, { run: fail1, bin: () => 'agy', claude: () => { used++; return { why: 'x' }; } });
-  used === 0 ? ok('[6e] 보통 모드는 Claude 를 안 부른다(지금과 같음)') : bad('[6e]');
+  used === 1 ? ok('[6e] 12/23: 보통 모드도 agy 가 못 보면 Claude 가 본다') : bad('[6e] 보통 모드는 대신 볼 눈이 없다');
   const ms = readFileSync(new URL('../video/make-shorts.mjs', import.meta.url), 'utf8');
-  /RIGHTS_ONLY && !okStory/.test(ms) ? ok('[6f] 권리 분명 모드는 확인 못 한 사진을 뺀다') : bad('[6f] 확인 못 한 사진이 나간다');
+  /if \(!okStory\) \{ log/.test(ms) && !/CLIP·얼굴 검사만 거쳤다/.test(ms) ? ok('[6f] 판정 못 받은 사진은 내보내지 않는다(모든 모드)') : bad('[6f] 확인 못 한 사진이 나간다');
+}
+// [7] 12/23: 못 여는 파일에 '판단이 안 서면 generic' 을 적용해 통과시켰다 — 못 본 파일은 판정에서 빼게 하고, 열기 실패는 안 연 것으로 센다.
+{
+  /열리지 않은 파일은 photos 에 넣지 마라/.test(P.photoStoryPrompt([{ name: 'a.jpg', headline: 'H' }])) ? ok('[7] 못 연 파일은 판정하지 않는다') : bad('[7] 프롬프트에 없다');
+  const { parseClaudeEye } = await import('./video-eye.mjs');
+  const J = (x) => JSON.stringify(x);
+  const out = [J({ type: 'assistant', message: { content: [{ type: 'tool_use', id: 't1', name: 'Read', input: { file_path: '/x/a.jpg' } }] } }),
+    J({ type: 'user', message: { content: [{ type: 'tool_result', tool_use_id: 't1', is_error: true, content: 'not a valid image' }] } }),
+    J({ type: 'result', subtype: 'success', result: '{}' })].join('\n');
+  parseClaudeEye(out, ['a.jpg'], { text: true }).why ? ok('[7b] 열기에 실패한 파일은 안 연 것') : bad('[7b] 실패한 열기를 연 것으로 셌다');
+  parseClaudeEye(out.replace('"is_error":true', '"is_error":false'), ['a.jpg'], { text: true }).text === '{}' ? ok('[7c] 제대로 연 것은 그대로') : bad('[7c]');
 }
 // [5] make-shorts 연결 — CLIP·얼굴 검사 뒤, 렌더 전에 남은 사진을 대조하고 wrong·not_photo 를 뺀다. 못 받으면 이유를 남긴다.
 {

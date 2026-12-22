@@ -160,14 +160,17 @@ export const EYE_CLAUDE_ARGS = ['-p', '--model', 'sonnet', '--tools', 'Read', '-
  * @param {string[]} names 열어야 할 프레임 파일 이름
  */
 export function parseClaudeEye(stdout, names, { text = false } = {}) {
-  const opened = new Set();
+  const opened = new Set(); const byId = new Map();
   let fin = null;
   for (const line of String(stdout ?? '').split('\n')) {
     let j = null; try { j = JSON.parse(line); } catch { continue; }
     if (j?.type === 'assistant') {
       for (const c of j.message?.content ?? []) {
-        if (c?.type === 'tool_use' && c.name === 'Read' && c.input?.file_path) opened.add(String(c.input.file_path).split('/').pop());
+        if (c?.type === 'tool_use' && c.name === 'Read' && c.input?.file_path) { const f = String(c.input.file_path).split('/').pop(); opened.add(f); byId.set(c.id, f); }
       }
+    } else if (j?.type === 'user') {   // 열기에 실패한 파일은 안 연 것이다(다시 열어 성공하면 그 뒤에 더해진다)
+      const cs = Array.isArray(j.message?.content) ? j.message.content : [];
+      for (const c of cs) if (c?.type === 'tool_result' && c.is_error && byId.has(c.tool_use_id)) opened.delete(byId.get(c.tool_use_id));
     } else if (j?.type === 'result') fin = j;
   }
   if (!fin) return { why: '결과 줄 없음' };   // 한도 문구가 stderr 로만 올 때는 claudeInspect 가 본다

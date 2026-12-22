@@ -48,6 +48,17 @@ try {
   const v2 = viewedImages('c2', ['frame0_0s.jpg', 'frame1_2s.jpg', 'frame2_4s.jpg'], { dir });
   v2 && v2.viewed.join() === 'frame0_0s.jpg' && v2.missing.join() === 'frame1_2s.jpg,frame2_4s.jpg'
     ? ok('[7] agy 1.4.3 read_file{"Path"} 로 연 그림도 열린 것 — 다른 도구·다른 파일 옆 이름은 아니다') : bad(`[7] ${JSON.stringify(v2)}`);
+  // [9] 2026-12-22~ agy 1.6.2: 경로 앞에 다른 칸이 붙었다 — 'read_file … {"ImageOptions":{"MediaResolution":"high"},"Path":"…"}'(12/23 대화로 확인).
+  //   첫 칸만 보던 정규식이 '안 열고 답함' 으로 세어 사진·뉴스 대조 60번 중 48번이 버려졌다. 칸 순서에 기대지 않는다.
+  const db3 = new Database(join(dir, 'c3.db'));
+  db3.exec('CREATE TABLE steps (idx INTEGER, step_type INTEGER, step_payload BLOB)');
+  const ins3 = db3.prepare('INSERT INTO steps VALUES (?, ?, ?)');
+  ins3.run(2, 132, Buffer.from('\x0bcall_1\x12\x09read_file\x1a\x98\x01{"ImageOptions":{"MediaResolution":"high"},"Path":"/t/x/photo1.jpg"}:\xc2\x01'));
+  ins3.run(3, 132, Buffer.from('\x0bcall_2\x12\x09read_file\x1a`{"Note":"\\"Path\\":\\"/t/x/photo2.jpg\\"","Path":"/t/x/ask.md"}:'));   // 글 속의 Path 는 연 게 아니다
+  ins3.run(4, 132, Buffer.from('\x0bcall_3\x12\x08list_dir\x1a`{"Opt":{"a":1},"Path":"/t/x/photo3.jpg"}:'));
+  db3.close();
+  const v3 = viewedImages('c3', ['photo1.jpg', 'photo2.jpg', 'photo3.jpg'], { dir });
+  v3 && v3.viewed.join() === 'photo1.jpg' ? ok('[9] 경로가 첫 칸이 아니어도 연 것 — 글 속 Path·다른 도구는 아니다') : bad(`[9] ${JSON.stringify(v3)}`);
 } finally { rmSync(dir, { recursive: true, force: true }); }
 // [5][6] 눈검증 두 길이 이 검사를 실제로 쓴다 — 안 열었으면 '검사함' 이 아니다.
 {
