@@ -4759,6 +4759,13 @@
     "roePct": -25.3,
     "fy": "2025"
   },
+  "272210.KS": {
+    "revUsd": 2527000392,
+    "revYoYPct": 30.7,
+    "opMarginPct": 3.3,
+    "roePct": 4.2,
+    "fy": "2025"
+  },
   "042700.KS": {
     "revUsd": 397713531,
     "revYoYPct": 3.2,
@@ -6908,25 +6915,11 @@
     "roePct": 0.2,
     "fy": "2025"
   },
-  "121600.KQ": {
-    "revUsd": 77065772,
-    "revYoYPct": 27.3,
-    "opMarginPct": 4.2,
-    "roePct": 0.7,
-    "fy": "2025"
-  },
   "094170.KQ": {
     "revUsd": 88021067,
     "revYoYPct": -7.7,
     "opMarginPct": 1.9,
     "roePct": 1.5,
-    "fy": "2025"
-  },
-  "023160.KQ": {
-    "revUsd": 204803923,
-    "revYoYPct": 11.3,
-    "opMarginPct": 13,
-    "roePct": 9.8,
     "fy": "2025"
   },
   "171090.KQ": {
@@ -6950,13 +6943,6 @@
     "roePct": 6.3,
     "fy": "2025"
   },
-  "052400.KQ": {
-    "revUsd": 213216326,
-    "revYoYPct": 30.8,
-    "opMarginPct": 28.8,
-    "roePct": 28.9,
-    "fy": "2025"
-  },
   "376900.KQ": {
     "revUsd": 18101387,
     "revYoYPct": 100.2,
@@ -6971,53 +6957,11 @@
     "roePct": -52.3,
     "fy": "2025"
   },
-  "253450.KQ": {
-    "revUsd": 365989920,
-    "revYoYPct": -3.5,
-    "opMarginPct": 5.7,
-    "roePct": 1.3,
-    "fy": "2025"
-  },
-  "033640.KQ": {
-    "revUsd": 359613301,
-    "revYoYPct": 12.3,
-    "opMarginPct": 4.6,
-    "roePct": 8.2,
-    "fy": "2025"
-  },
-  "056080.KQ": {
-    "revUsd": 19440948,
-    "revYoYPct": 8.3,
-    "opMarginPct": -17.9,
-    "roePct": -24.3,
-    "fy": "2025"
-  },
   "032190.KQ": {
     "revUsd": 12449628521,
     "revYoYPct": 48.7,
     "opMarginPct": 8.9,
     "roePct": 15.6,
-    "fy": "2025"
-  },
-  "348370.KQ": {
-    "revUsd": 215720029,
-    "revYoYPct": -14.5,
-    "opMarginPct": -25.1,
-    "roePct": -14.7,
-    "fy": "2025"
-  },
-  "046890.KQ": {
-    "revUsd": 698981798,
-    "revYoYPct": -7.1,
-    "opMarginPct": -3.1,
-    "roePct": -9.6,
-    "fy": "2025"
-  },
-  "252990.KQ": {
-    "revUsd": 53782774,
-    "revYoYPct": 46.3,
-    "opMarginPct": 18.8,
-    "roePct": 9,
     "fy": "2025"
   },
   "336570.KQ": {
@@ -7046,13 +6990,6 @@
     "revYoYPct": 22.2,
     "opMarginPct": 13,
     "roePct": 17.2,
-    "fy": "2025"
-  },
-  "037460.KQ": {
-    "revUsd": 2959376936,
-    "revYoYPct": 27.7,
-    "opMarginPct": 3.8,
-    "roePct": 15.9,
     "fy": "2025"
   },
   "053610.KQ": {
