@@ -41,11 +41,11 @@ const server = createServer((req, res) => {
 await new Promise((r) => server.listen(0, '127.0.0.1', r));
 const base = `http://127.0.0.1:${server.address().port}`;
 
-function run(shared, work) {
+function run(shared, work, extra = {}) {
   const tf = join(work, 'texts.json'); writeFileSync(tf, JSON.stringify(['첫 문장이다.', '둘째 문장이다.']));
   return new Promise((r) => {
     const p = spawn(process.execPath, [FETCH, tf, join(work, 'o')], { env: { ...process.env, GEMINI_API_KEY: KEY, GEMINI_TTS_BASE: base, TTS_SHARED_DIR: shared,
-      TTS_GUARD_CALLS: join(work, 'calls.json'), TTS_GUARD_SESSION: 'mini1-test' } });
+      TTS_GUARD_CALLS: join(work, 'calls.json'), TTS_GUARD_SESSION: 'mini1-test', TTS_LOCAL_STOP: join(work, 'TTS_STOP.flag'), ...extra } });
     let out = ''; let err = '';
     p.stdout.on('data', (d) => { out += d; }); p.stderr.on('data', (d) => { err += d; });
     p.on('close', (code) => r({ code, out, err }));
@@ -90,6 +90,21 @@ check(alertLine({ now: new Date(2026, 11, 22, 9, 5), session: 'mini1', script: '
 // [6] 깃발 상태: 폴더 없으면 unknown(있다/없다로 단정하지 않음)
 check(stopFlagState('/nonexistent-dir-xyz/_shared') === 'unknown', '[6] 공유 폴더가 안 보이면 unknown');
 
+// [7] 이 맥 안의 멈춤 깃발(드라이브가 꺼져 있어도 멈출 수 있게) → 안 부름
+{
+  mode = 'ok'; hits = 0; const { w, s } = mk();
+  writeFileSync(join(w, 'TTS_STOP.flag'), '');
+  const r = await run(s, w);
+  check(r.code === 1 && hits === 0 && /TTS_STOP/.test(r.err), `[7] 이 맥 깃발 있으면 안 부름 — 종료 ${r.code}, 호출 ${hits}`);
+  rmSync(w, { recursive: true, force: true });
+}
+// [8] 공유 폴더가 안 보이면(unknown) 멈춤 깃발을 못 보니 Gemini 를 안 부른다 — 회차는 melo
+{
+  mode = 'ok'; hits = 0; const { w } = mk();
+  const r = await run(join(w, 'no-such-shared'), w);
+  check(r.code === 1 && hits === 0, `[8] 공유 폴더 안 보이면 안 부름 — 종료 ${r.code}, 호출 ${hits}`);
+  rmSync(w, { recursive: true, force: true });
+}
 server.close();
 console.log(fail ? `\n${fail} FAIL` : '\nall PASS');
 process.exit(fail ? 1 : 0);

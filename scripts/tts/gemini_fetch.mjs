@@ -5,7 +5,7 @@
  *   한 문장이라도 소리를 못 받으면 종료코드 1 + 이유 한 줄 — 부르는 쪽이 회차 전체를 다른 엔진으로 돌린다.
  *   node scripts/tts/gemini_fetch.mjs <texts.json> <out-prefix>
  */
-import { readFileSync, writeFileSync } from 'fs';
+import { readFileSync, writeFileSync, existsSync } from 'fs';
 import { geminiTtsBody, parseGeminiAudio, geminiError, takeSlot, GEMINI_TTS_MODEL, GEMINI_TTS_VOICE } from '../lib/gemini-tts.mjs';
 import { isQuotaError, alertLine, appendAlert, stopFlagState, sharedDir } from '../lib/tts-guard.mjs';
 import { resolve, dirname } from 'path';
@@ -22,11 +22,15 @@ const NOTES = process.env.GEMINI_TTS_NOTES !== '0';
 const url = `${process.env.GEMINI_TTS_BASE || 'https://generativelanguage.googleapis.com'}/v1beta/models/${GEMINI_TTS_MODEL}:generateContent`;
 // 12/22 한도 경보·멈춤 깃발(lib/tts-guard). 깃발이 있으면 Gemini 를 안 부르고 실패 — 부르는 쪽이 회차 전체를 melo 로 읽는다.
 const SHARED = sharedDir();
-let flagUnknownSaid = false;
+// 드라이브가 꺼져 있으면 공유 깃발이 안 닿으므로 이 맥 안의 깃발(logs/TTS_STOP.flag)도 본다. 공유 폴더가 아예 안 보이면(unknown)
+//   멈춤 지시를 확인할 수 없으니 부르지 않는다(12/22 desktop1 제안). 드라이브 앱이 꺼진 동안 보이는 폴더는 마지막 동기 상태라
+//   그 뒤에 생긴 깃발은 못 볼 수 있다 — 그럴 땐 이 맥 깃발로 멈춘다.
+const LOCAL_STOP = process.env.TTS_LOCAL_STOP || resolve(dirname(fileURLToPath(import.meta.url)), '../../logs/TTS_STOP.flag');
 function guardBeforeCall() {
+  if (existsSync(LOCAL_STOP)) throw new Error('이 맥 TTS_STOP.flag 있음 — Gemini 건너뜀');
   const st = stopFlagState(SHARED);
-  if (st === 'present') throw new Error('TTS_STOP.flag 있음 — Gemini 건너뜀');
-  if (st === 'unknown' && !flagUnknownSaid) { flagUnknownSaid = true; console.error('  [gemini-tts] 공유 폴더가 안 보여 TTS_STOP 깃발을 확인 못 함 — 그대로 부른다'); }
+  if (st === 'present') throw new Error('공유 TTS_STOP.flag 있음 — Gemini 건너뜀');
+  if (st === 'unknown') throw new Error('공유 폴더가 안 보여 TTS_STOP 깃발을 확인 못 함 — Gemini 건너뜀');
 }
 /** 한도 오류: 경보 한 줄 남기고 이 회차를 바로 끝낸다(다른 문장도 더 부르지 않는다, 기다렸다 다시 부르지 않는다). */
 function stopOnQuota(status, j) {
