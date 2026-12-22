@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-12-21T22:32:19.082Z",
+  "generatedAt": "2026-12-22T07:30:04.495Z",
   "scanned": 465,
-  "withFilings": 409,
+  "withFilings": 410,
   "recentDays": 60,
   "count": 60,
-  "totalRecent": 969,
+  "totalRecent": 974,
   "feed": [
     {
       "ticker": "007340.KS",
@@ -347,6 +347,24 @@
       "direction": "sell",
       "reason": null,
       "filingUrl": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261218000274"
+    },
+    {
+      "ticker": "005930.KS",
+      "name": "삼성전자",
+      "rceptNo": "20261218000460",
+      "filedAt": "2026-12-18",
+      "kind": "major",
+      "reporter": "삼성물산",
+      "role": "일반",
+      "title": null,
+      "relation": null,
+      "sharesAfter": 1151226885,
+      "sharesDelta": 69457,
+      "ratioAfter": 19.69,
+      "ratioDelta": 0,
+      "direction": "buy",
+      "reason": "- 보유주식수 변동 · - 보유주식등에 관한 계약의 변경",
+      "filingUrl": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261218000460"
     },
     {
       "ticker": "003230.KS",
@@ -1067,24 +1085,6 @@
       "direction": "buy",
       "reason": null,
       "filingUrl": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261217000584"
-    },
-    {
-      "ticker": "032350.KS",
-      "name": "롯데관광개발",
-      "rceptNo": "20261216000470",
-      "filedAt": "2026-12-17",
-      "kind": "major",
-      "reporter": "김기병",
-      "role": "일반",
-      "title": null,
-      "relation": null,
-      "sharesAfter": 40501587,
-      "sharesDelta": 0,
-      "ratioAfter": 50.8,
-      "ratioDelta": 0,
-      "direction": "flat",
-      "reason": "- 보고자와 특별관계자간 주식대차계약 · - 특별관계자 담보주식수 변경",
-      "filingUrl": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261216000470"
     }
   ]
 }
