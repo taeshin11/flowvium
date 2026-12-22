@@ -193,6 +193,7 @@ export function tightenNumbers(text) {
  */
 export const SERIES_LABEL = process.env.SHORTS_SERIES === '0' ? '' : '플로비움 경제 브리핑';
 
+/** o.oneLine: 숫자 편(12/23) — 훅·자막을 한 줄로 줄여 그래프 자리를 키운다(SHORTS_HOOK_H·SHORTS_MEDIA_H 와 같이). */
 export function shortsOverlayHtml(o = {}) {
   const [l1, l2] = hookLines(o.hook);
   const g = SHORTS;
@@ -227,8 +228,8 @@ body{font-family:-apple-system,'Apple SD Gothic Neo',Helvetica,sans-serif;positi
   font-size:28px;font-weight:900;letter-spacing:.22em;color:rgba(255,255,255,.85);
   background:rgba(0,0,0,.45);padding:8px 14px}
 </style>
-<div class="top">${o.series ? `<div class="series fit">${esc(o.series)}</div>` : ''}<div class="h1 fit">${esc(l1)}</div><div class="h2 fit">${esc(l2)}</div></div>
-<div class="bot"><div class="cap fit wrap" data-lines="2">${capHtml(capText(o.caption), o.active)}</div></div>
+<div class="top">${o.series ? `<div class="series fit">${esc(o.series)}</div>` : ''}${o.oneLine ? `<div class="h1 fit" style="font-size:92px">${esc(l1)}${l2 ? ` <span style="color:#ffd400">${esc(l2)}</span>` : ''}</div>` : `<div class="h1 fit">${esc(l1)}</div><div class="h2 fit">${esc(l2)}</div>`}</div>
+<div class="bot"><div class="cap fit wrap" data-lines="${o.oneLine ? 1 : 2}">${capHtml(capText(o.caption), o.active)}</div></div>
 ${o.credit ? `<div class="credit fit">${esc(o.credit)}</div>` : ''}
 ${o.brand ? `<div class="brand">${esc(o.brand)}</div>` : ''}${FIT_JS}`;
 }

@@ -6,6 +6,7 @@
  *               'krclose' = 퇴근길(18:00 공개) 한국 증시 마감 요약 — 마감 숫자 + 마감 기사
  */
 import { adVersionFor } from './ad-line.mjs';
+import { brandCardOnly } from './live-switch.mjs';
 import { ungroundedNumbers } from './weekly-explainer.mjs';
 
 const KST = 9 * 3600e3;
@@ -230,6 +231,8 @@ export function pickCalendar(econ, earn) {
 export const AISVI_BRIEF_ADS = ['assets/outro/brief-ad-aisvi-kakao-v45.mp4', 'assets/outro/brief-ad-aisvi-kakao-v16.mp4'];
 export const AISVI_BRIEF_AD = AISVI_BRIEF_ADS[0];
 export const BRIEF_ADS = { aisvi: 'assets/outro/brief-ad-aisvi.mp4', flowvium: 'assets/outro/brief-ad-flowvium.mp4' };
+export const BRAND_BRIEF_AD = 'assets/outro/brief-ad-flowvium-brand.mp4';   // 12/23 수치 없는 판(BRAND_CARD_ONLY=1)
+export const flowviumBriefAd = () => (brandCardOnly() ? BRAND_BRIEF_AD : BRIEF_ADS.flowvium);
 export function briefPromo(history, { exists }) {
   const n = (history ?? []).filter((h) => h?.id).length;
   const want = n % 2 === 0 ? 'aisvi' : 'flowvium';
@@ -241,7 +244,7 @@ export function briefPromo(history, { exists }) {
     const card = `assets/outro/brief-card-aisvi-${version}.mp4`;
     if (exists(card)) return { name: 'aisvi', path: card, fallback: false, version };
   }
-  for (const name of [want, want === 'aisvi' ? 'flowvium' : 'aisvi']) if (exists(BRIEF_ADS[name])) return { name, path: BRIEF_ADS[name], fallback: name !== want };
+  for (const name of [want, want === 'aisvi' ? 'flowvium' : 'aisvi']) { const p = name === 'flowvium' ? flowviumBriefAd() : BRIEF_ADS[name]; if (exists(p)) return { name, path: p, fallback: name !== want }; }
   return { name: null, path: null, fallback: false };
 }
 

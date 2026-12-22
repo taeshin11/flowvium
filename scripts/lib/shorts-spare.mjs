@@ -12,6 +12,7 @@ import { join, resolve } from 'path';
 import { createHash } from 'crypto';
 import { tmpdir } from 'os';
 import { SAFE_VER } from './shorts-layout.mjs';
+import { brandCardOnly } from './live-switch.mjs';
 
 /**
  * 예비 폴더. 2026-09-28: 드라이브(MEDIA_ROOT/spares) → **로컬 임시폴더**. 드라이브 파일은 온라인 전용으로 내려가거나
@@ -24,6 +25,11 @@ export function spareDir(env = process.env) {
 
 // thumbBg(10/28): 썸네일 관문이 같은 사진에 고친 글로 다시 굽는 배경(lib/shorts-thumb).
 export const SPARE_FILES = { video: 'shorts-ko.mp4', thumb: 'shorts-ko-thumb.jpg', meta: 'shorts-ko-meta.json', credits: 'shorts-ko-credits.txt', thumbBg: 'shorts-ko-thumb-bg.jpg' };
+
+/** 12/23 브랜드 카드만 쓸 때: 옛 카드가 붙은 편은 바꿔 구운 사본(swap-brand-card)이 있을 때만 쓴다. */
+export const BRAND_VIDEO = 'shorts-ko-brand.mp4';
+const oldCard = (s) => s.meta.promo === 'flowvium' && s.meta.card !== 'brand';
+const cardOk = (s) => !brandCardOnly() || !oldCard(s) || existsSync(join(s.dir, BRAND_VIDEO));
 
 /** 영상·메타가 다 있는 예비들(새것 먼저). */
 export function listSpares(dir) {
@@ -61,7 +67,7 @@ export function safeFirst(list, prev) {
 
 /** 쓸 수 있는 예비 하나(앞 편과 다른 구성 중 가장 새것, 없으면 가장 새것) 또는 null. */
 export function pickSpare({ dir, maxAgeH = 6, isPublished = () => false, now = Date.now(), prev = null, ok = () => true }) {
-  return safeFirst(listSpares(dir).filter((s) => now - s.createdAt <= maxAgeH * 3600e3 && !isPublished(s.meta.keyword) && ok(s)), prev)[0] ?? null;
+  return safeFirst(listSpares(dir).filter((s) => now - s.createdAt <= maxAgeH * 3600e3 && !isPublished(s.meta.keyword) && ok(s) && cardOk(s)), prev)[0] ?? null;
 }
 
 /** 예비 목표(시간). 2026-12-05 사장님(Mac mini2 경유): 모든 채널 120시간(전에는 36시간).
@@ -116,7 +122,7 @@ export function reuseScoredJudges(c, videoSha, base) {
 
 /** 풀에서 하나 — 이미 나간 주제 빼고, 먼저 만든 것부터. 만드는 중(<id>.part)은 집지 않는다. ok 로 더 거른다(표지 통과 등). */
 export function pickEvergreen({ dir, isPublished = () => false, ok = () => true, prev = null }) {
-  return safeFirst(listSpares(dir).filter((s) => !s.dir.endsWith('.part') && !isPublished(s.meta.keyword) && ok(s))
+  return safeFirst(listSpares(dir).filter((s) => !s.dir.endsWith('.part') && !isPublished(s.meta.keyword) && ok(s) && cardOk(s))
     .sort((a, b) => a.createdAt - b.createdAt), prev)[0] ?? null;
 }
 
@@ -134,7 +140,7 @@ export function promoteSpare(spare, mediaRoot, locale = 'ko') {
   if (!spare) return null;
   const to = (f) => join(mediaRoot, f.replace('shorts-ko', `shorts-${locale}`));
   for (const f of Object.values(SPARE_FILES)) {
-    const src = join(spare.dir, f);
+    const src = join(spare.dir, f === SPARE_FILES.video && brandCardOnly() && oldCard(spare) ? BRAND_VIDEO : f);
     if (existsSync(src)) copyFileSync(src, to(f));
     else if ((f === SPARE_FILES.credits || f === SPARE_FILES.thumbBg) && existsSync(to(f))) rmSync(to(f));   // 지난 회차 크레딧·배경이 섞이지 않게
   }

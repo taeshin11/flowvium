@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { brandCardOnly } from './live-switch.mjs';
 /**
  * best-hit.mjs — 추천 기록에서 광고에 써도 되는 "실제 최고 적중" 하나. 근거는 best-hit.test.mjs 머리말.
  * @param rows recommendation_outcomes ⋈ recommendations (ticker, name, generated_at, evaluated_at, outcome, pnl_pct,
@@ -56,6 +57,7 @@ export function hitsFromScorecard(sc, { min = 20, now = Date.now(), maxAgeH = 48
 
 /** 오늘의 적중(쇼츠 카드·롱폼 광고 공용). 첫 인자는 예전 호출 모양(db)을 지키려고 남겨 둔다 — 쓰지 않는다. */
 export function todaysHit(_db, { min = Number(process.env.FLOWVIUM_HIT_MIN || 20), nowMs = Date.now(), scorecardPath } = {}) {
+  if (brandCardOnly()) return null;   // 12/23 브랜드 카드만 — 광고에 수익 숫자를 넣지 않는다
   let sc = null;
   try { sc = JSON.parse(readFileSync(scorecardPath ?? new URL('../../data/scorecard.json', import.meta.url), 'utf8')); } catch { /* 없음 → 적중 없음 */ }
   const { hits, evaluated } = hitsFromScorecard(sc, { min, now: nowMs });

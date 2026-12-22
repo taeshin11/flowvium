@@ -2471,6 +2471,7 @@ for (let i = 0; i < scenes.length; i++) {
   log(`[합성] ${i + 1}/${scenes.length}`);
 }
 
+let PROMO_CARD = null;   // 'brand' = 수치 없는 카드(12/23)
 let PROMO_USED = null;   // 실제로 붙인 광고 카드(aisvi|flowvium) — 메타에 남긴다
 let PROMO_SEC = 0;       // 끝 카드 길이 — 그 구간엔 채널 배경음을 깔지 않는다(2026-12-17 IR 조건: 끝 광고는 자기 BGM 만)
 let AD_VERSION_USED = null;   // 2026-10-28 aisvi 끝 카드 판(a|b|c) — 메타에 남긴다
@@ -2490,7 +2491,7 @@ let AD_VERSION_USED = null;   // 2026-10-28 aisvi 끝 카드 판(a|b|c) — 메�
   const AD_VERSION = process.env.SHORTS_AD_VERSION || (await import('../lib/ad-line.mjs')).adVersionFor(shortsPublishedCount());
   const pick = (await import('../lib/promo-card.mjs')).promoPath(process.env.SHORTS_PROMO || 'aisvi', ROOT, { version: AD_VERSION });
   AD_VERSION_USED = pick.version ?? null;
-  PROMO_USED = pick.name;
+  PROMO_USED = pick.name; PROMO_CARD = pick.card ?? null;
   const promo = pick.path ?? (process.env.SHORTS_PROMO === 'none' ? null : resolve(ROOT, 'assets/outro/aisvi-card.mp4'));
   // 2026-09-17: 광고만 따로 재면 -17.3 LUFS 라 본편(-22)보다 크게 튈 줄 알았다. 실제 쇼츠를 재 보니
   //   안에 든 광고는 -23.0 · 본편 -22.5 로 차이 0.5dB — 뒤의 배경음 단계(amix)가 둘을 같이 낮춘다.
@@ -2648,7 +2649,7 @@ writeFileSync(join(OUT_DIR, 'shorts-ko-meta.json'), JSON.stringify({
   topic: LEAD_TOPIC,   // 2026-09-24: 다음 편성의 조회수 성적을 이 주제로 잰다(2026-10-19: 첫 화면 뉴스의 주제)
   synthetic: scenes.some((x) => x.generated),   // 2026-09-26: Omni 생성 영상 포함 → 업로드 때 합성 콘텐츠 신고
   subCta: SUB_CTA,   // 2026-09-27: 구독 권유 A/B — 실제로 붙었는가
-  promo: PROMO_USED,   // 2026-09-30: 끝 광고 카드 aisvi|flowvium — 실제로 붙은 것
+  card: PROMO_CARD, promo: PROMO_USED,   // 2026-09-30: 끝 광고 카드 aisvi|flowvium — 실제로 붙은 것
   adVersion: AD_VERSION_USED,   // 2026-10-28: aisvi 카드 판(lib/ad-line) — 실제로 붙은 것
   explore: EXPLORE,    // 2026-09-30: 실험 칸 편인가(lib/explore-slot) — 따로 잰다
   pictures: pictureRows(scenes), rightsClear: pictureRows(scenes).every((p) => p.clear),   // 2026-12-23 그림별 출처·라이선스·주소(lib/rights-mode)

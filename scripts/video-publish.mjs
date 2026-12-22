@@ -293,6 +293,7 @@ if (USE_EXISTING) {
   // 2026-10-28 상시 쇼츠 풀(Mac mini2, 사장님 위임 "테크이슈와 같은 규칙, 36시간치") — 뉴스 예비도 없을 때 날짜·가격 없는
   //   주식 상식 한 편(scripts/video/make-evergreen-short.mjs). **렌더가 실패·지연·부하로 못 돌 때만** 쓴다 —
   //   '새 뉴스가 없어 거른' 회차(exit 3 만 세 번)는 정상 건너뜀이라 { evergreen: false } 로 부른다.
+  let QUEUED = false;
   const useSpare = async (why, { evergreen = true } = {}) => {
     if (!isShorts || process.env.SHORTS_SPARE === '0') return false;
     try {
@@ -303,7 +304,7 @@ if (USE_EXISTING) {
       const { lastShortsCombo } = await import('./lib/db.mjs');
       const prev = lastShortsCombo();   // 2026-11-24 예비·상시 편도 앞 편과 다른 구성부터(lib/shorts-spare preferOtherCombo)
       // 썸네일 관문 미달로 다시 불린 회차는 뉴스 예비를 쓰지 않는다 — 그건 올리기 직전에 매겨야 하고, 떨어지면 또 돌아온다.
-      const sp = RESERVE_ONLY ? null : pickSpare({ dir: spareDir(), maxAgeH: Number(process.env.SHORTS_SPARE_MAX_AGE_H || 6),
+      const sp = RESERVE_ONLY || QUEUED ? null : pickSpare({ dir: spareDir(), maxAgeH: Number(process.env.SHORTS_SPARE_MAX_AGE_H || 6),
         isPublished: (k) => pub.has(normalizeIssueKey(k)), prev, ok: rightsClearOnly() ? (s) => s.meta.rightsClear === true : undefined });
       if (!sp && evergreen) {
         const ever = recentShortsIssues(24 * 3650);   // 상식 편은 한 번만 — 기한 없이 본다
@@ -322,6 +323,11 @@ if (USE_EXISTING) {
       return true;
     } catch (e) { log(`예비를 못 썼다: ${String(e?.message ?? e).slice(0, 80)}`); return false; }
   };
+  // 2026-12-23 골라 둔 편(lib/queued-short)이 있으면 이 칸은 그 편이 대신 나간다 — 편수는 그대로.
+  if (isShorts && !RESERVE_ONLY && !DRY) {
+    const dir = (await import('./lib/queued-short.mjs')).takeQueued();
+    if (dir) { QUEUED = true; process.env.SHORTS_EVERGREEN_DIR = dir; LOAD_SPARE_ONLY = '골라 둔 편이 이 칸을 대신한다'; }
+  }
   if (LOAD_SPARE_ONLY) {
     if (await useSpare(LOAD_SPARE_ONLY)) rendered = true;
     else if (RESERVE_ONLY) {

@@ -35,7 +35,8 @@ const { AD_VERSIONS, AD_CTA, AD_SPOKEN_BY, AD_WHERE } = await import('../lib/ad-
 if (CARD && (BRAND !== 'aisvi' || !AD_VERSIONS[CARD])) { console.error('--card 는 --brand aisvi 와 a|b|c'); process.exit(2); }
 const AUDIO_IN = argv.includes('--audio') ? argv[argv.indexOf('--audio') + 1] : null;
 const CARD_SEC = 2.5;
-const OUT = resolve(ROOT, CARD ? `assets/outro/brief-card-aisvi-${CARD}.mp4` : `assets/outro/brief-ad-${BRAND}.mp4`);
+const BRAND_ONLY = BRAND === 'flowvium' && (await import('../lib/live-switch.mjs')).brandCardOnly();   // 12/23 수치 없는 판
+const OUT = resolve(ROOT, CARD ? `assets/outro/brief-card-aisvi-${CARD}.mp4` : `assets/outro/brief-ad-${BRAND}${BRAND_ONLY ? '-brand' : ''}.mp4`);
 const TMP = resolve(ROOT, CARD ? `assets/outro/.brief-card-aisvi-${CARD}.tmp.mp4` : `assets/outro/.brief-ad-${BRAND}.tmp.mp4`);
 const WORK = join(tmpdir(), `flowvium-brief-ad-${BRAND}`);
 rmSync(WORK, { recursive: true, force: true }); mkdirSync(WORK, { recursive: true });
@@ -67,7 +68,7 @@ if (CARD) {
 <div class="hd">${md(hit.best.from)} 추천 → ${md(hit.best.to)} ${hit.best.outcome === 'hit_target' ? '목표가 도달' : '매도'}</div>
 <div class="hs">추천 ${hit.evaluated.toLocaleString('ko-KR')}건 중 ${hit.of > 1 ? `수익 20% 이상 ${hit.of}건 중 하나` : '최고 기록'}<br>과거 수익이 미래 수익을 보장하지 않습니다</div>` : '';
   log(hit?.best ? `적중 ${hit.best.ticker} +${hit.best.pnl}% (${hit.rank}/${hit.of})` : '적중 기록 없음 — 브랜드만');
-  panel = `<div class="k" style="color:#c4b5fd">AI 투자 종목 추천</div><div class="w">FLOWVIUM</div><div class="bar" style="background:#7c3aed"></div>
+  panel = `<div class="k" style="color:#c4b5fd">${BRAND_ONLY ? 'AI 시장 리포트' : 'AI 투자 종목 추천'}</div><div class="w">FLOWVIUM</div><div class="bar" style="background:#7c3aed"></div>
 <div class="u">flowvium.net</div><div class="pill">하루 5번 AI 시장 리포트 · 무료</div><div class="n">종목별 분석은 설명란 링크에서</div>`;
   video = null; panel = { left: hitHtml, right: panel };
 }

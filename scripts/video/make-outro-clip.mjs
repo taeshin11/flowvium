@@ -140,7 +140,7 @@ const BRANDS = {
 const B = BRANDS[BRAND];
 if (!B) { console.error(`❌ 모르는 브랜드: ${BRAND} (가능: ${Object.keys(BRANDS).join(', ')})`); process.exit(2); }
 const FLOWVIUM_COPY = {
-  ko: { spoken: '플로비움', siteSpoken: '플로비움 닷넷', tagline: 'AI 투자 종목 추천', cta: '',
+  ko: { spoken: '플로비움', siteSpoken: '플로비움 닷넷', tagline: process.env.BRAND_CARD_ONLY === '1' ? 'AI 시장 리포트' : 'AI 투자 종목 추천', cta: '',
     freeCta: '하루 5번 AI 시장 리포트 · 무료', subCta: COPY.ko.subCta },
 };
 if (BRAND === 'flowvium' && !process.argv.includes('--card')) { console.error('❌ flowvium 브랜드는 --card(2초 카드)만 만든다'); process.exit(2); }

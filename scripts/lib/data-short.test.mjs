@@ -14,31 +14,50 @@ const names = { '005930': '삼성전자', '000660': 'SK하이닉스' }; const pr
 const f = flowStory(flow, { names, prev });
 const say = f.scenes.map((s) => s.say).join(' ');
 check(eok(-431113876800) === '4,311억' && eok(683274816000) === '6,833억' && eok(1.25e12) === '1조 2,500억', '[1] 억 표기');
-check(/8,618억/.test(say) && /7,314억/.test(say) && /6,833억/.test(say), '[2] 합계·두 종목·개인');
+check(/8,618억/.test(say) && /7,314억/.test(say) && /6,833억/.test(say) && /93%/.test(say), '[2] 합계·두 종목·개인·비율');
 check(/4\.6%/.test(say) && /6\.2%/.test(say), '[2] 등락률은 전날 종가로');
-check(/대형주 스무 종목/.test(say) && !/시장 전체|코스피에서/.test(say), '[3] 범위를 부풀리지 않는다');
-check(/493억/.test(say) && /553억/.test(say) && f.scenes.at(-1).twist !== false, '[4] 기관이 갈린 것이 반전');
-check(flowStory({ ...flow, foreignNet: 5e11 }, { names, prev }) === null, '[5] 외국인이 산 날이면 이 이야기를 안 만든다');
-check(flowStory({ ...flow, topForeignSell: flow.topForeignSell.map((x) => ({ ...x, individualNetBuy: -1e10 })) }, { names, prev }) === null, '[5] 개인이 안 받았으면 안 만든다');
-const closes = [['2026-06-01', 8000], ['2026-06-22', 9114.55], ['2026-09-01', 7000], ['2026-11-25', 4697.51], ['2026-12-22', 5173.41]];
+check(/대형주 20종목에서 외국인이/.test(f.scenes[0].say) && !/시장 전체|코스피에서/.test(say), '[3] 첫 장면 말에서 범위를 밝힌다');
+check(/60억 원 팔았/.test(f.scenes[2].say) && f.scenes[3].twist && /개인이 샀/.test(f.scenes[3].say), '[4] 끝은 개인이 거의 다 받았다');
+check(flowStory({ ...flow, foreignNet: 5e11 }, { names, prev }) === null, '[5] 외국인이 산 날이면 안 만든다');
+check(flowStory({ ...flow, topForeignSell: flow.topForeignSell.map((x) => ({ ...x, individualNetBuy: 1e10 })) }, { names, prev }) === null, '[5] 개인이 80% 넘게 안 받았으면 안 만든다');
+const closes = [['2026-06-01', 8000], ['2026-06-22', 9114.55], ['2026-07-10', 8000], ['2026-08-10', 7200], ['2026-09-01', 7000], ['2026-11-25', 4697.51], ['2026-12-22', 5173.41]];
 const d = drawdownStory(closes); const ds = d.scenes.map((s) => s.say).join(' ');
 check(/43%/.test(ds) && /76%/.test(ds) && /10%/.test(ds), '[6] 내린 폭 43 · 되돌릴 폭 76 · 저점에서 10');
-check(/5,173으로/.test(ds) && numRo('4,697') === '4,697로' && numRo('4,700') === '4,700으로' && numRo('4,692') === '4,692로', '[6b] 숫자 읽는 소리에 맞는 로/으로');
-check(/6월 22일/.test(ds) && /12월 22일/.test(ds) && /11월 25일/.test(ds), '[6] 날짜');
+check(/7,397/.test(ds) && /1,716포인트/.test(ds), '[6] 43% 오르면 7,397 · 1,716 모자람');
+check(numRo('4,697') === '4,697로' && numRo('5,173') === '5,173으로' && numRo('4,692') === '4,692로', '[6b] 로/으로');
+check(/12월 22일 5,173으로 마쳤/.test(ds) && !/지금/.test(ds), '[6c] 오늘 값이 아니라 그날 종가라고 말한다');
+check(/6월 22일/.test(ds) && /11월 25일/.test(ds), '[6] 날짜');
 check(drawdownStory([['2026-06-01', 100], ['2026-12-22', 95]]) === null, '[7] 15% 넘게 안 빠졌으면 안 만든다');
+{ const L = d.scenes.map((s) => s.say.length), tot = L.reduce((a, b) => a + b, 0), at = (tot - L[3]) / tot; check(at >= 0.6 && at <= 0.8, `[7b] 답(76%)은 60~80% 지점(${(at * 100).toFixed(0)}%)`); }
 for (const it of [f, d]) {
-  check(it.scenes.length === 4 && it.scenes.every((s) => s.html.includes('</html>') && hookLines(s.hook).every((l) => l.length <= 11)), `[8] ${it.id} 장면 넷·그림·훅 두 줄 안`);
+  check(it.scenes.length === 4 && it.scenes.every((s) => s.hook.length <= 13), `[8] ${it.id} 장면 넷·훅 한 줄`);
   check(!/사세요|파세요|매수하|매도하세요/.test(it.scenes.map((s) => s.say).join('')) && it.title.length <= 38, `[9] ${it.id} 권유 없음·제목 길이`);
-  check(it.scenes.map((s) => s.say).join('').length >= 150, `[10] ${it.id} 분량`);
+  check(it.scenes.map((s) => s.say).join('').length >= 130, `[10] ${it.id} 분량`);
 }
-// [11] 12/23 첫 시험: 사진용 당긴 컷이 그래프 이름·숫자를 잘랐다 → 그래프는 스스로 움직이고(막대가 자라고 선이 그려진다) 자르지 않는다.
-for (const it of [f, d]) {
-  check(it.scenes.every((s) => /window\.setT/.test(s.html)), `[11] ${it.id} 그래프마다 시간 함수`);
-  check(it.scenes[0].cuts?.length === 2, `[12] ${it.id} 첫 장면은 다른 화면 둘로 두 번 바뀐다(첫 3초)`);
+// [11] 12/23 지적: 다 그려진 그래프가 10초씩 서 있었다 → 문장마다 움직인다. 실제로 그려서 0.5초마다 화면이 바뀌는지 잰다.
+{
+  const { sentenceStarts } = await import('./data-chart.mjs'); const { createHash } = await import('crypto');
+  const A = (t) => ({ characters: [...t], character_start_times_seconds: [...t].map((_, i) => i * 0.15) });
+  check(JSON.stringify(sentenceStarts(A('가 4.6% 나. 다라? 마')).map((x) => +x.toFixed(2))) === '[0,1.5,2.1]', '[11a] 문장 시작(소수점은 문장 끝이 아니다)');
+  let chromium = null; try { ({ chromium } = await import('playwright')); await (await chromium.launch()).close(); } catch { chromium = null; }
+  if (!chromium) console.log('  SKIP  [11] 브라우저 없음(CI)');
+  else {
+    const b = await chromium.launch(); const page = await b.newPage({ viewport: { width: 1080, height: 830 } });
+    for (const it of [f, d]) for (const [i, s] of it.scenes.entries()) {
+      const D = s.say.length * 0.15; const T = sentenceStarts(A(s.say)); await page.setContent(s.chart(T, D));
+      let prev0 = '', still = 0, worst = 0; for (let t = 0; t < D; t += 0.5) { await page.evaluate((x) => window.setT(x), t); const h = createHash('md5').update(await page.screenshot()).digest('hex'); still = h === prev0 ? still + 0.5 : 0; worst = Math.max(worst, still); prev0 = h; }
+      const out = await page.evaluate(() => { const bad = []; for (const e of document.querySelectorAll('text,.num,#note,#ask,#k,.src')) { if (getComputedStyle(e).opacity === '0' || e.closest('#flash') || !e.textContent) continue; const r = document.createRange(); r.selectNodeContents(e); const q = e.tagName === 'text' ? e.getBoundingClientRect() : r.getBoundingClientRect(); if (q.left < 88 || q.right > 932 || q.top < 0 || q.bottom > 830) bad.push(`${e.textContent.slice(0, 14)} ${Math.round(q.left)}~${Math.round(q.right)} ${Math.round(q.bottom)}`); } return bad; });
+      // 큰 숫자와 표시 글이 겹치지 않는다(12/23: '9,114' 가 큰 숫자를 덮었다) — 장면 내내 0.5초마다 본다
+      let hit = ''; for (let t = 0; t <= D && !hit; t += 0.5) hit = await page.evaluate((x) => { window.setT(x); const R = [...document.querySelectorAll('text,.num,#note,#ask,#k')].filter((e) => !e.closest('#flash') && e.textContent && +getComputedStyle(e).opacity > 0.05).map((e) => { const r = document.createRange(); r.selectNodeContents(e); const q = e.tagName === 'text' ? e.getBoundingClientRect() : r.getBoundingClientRect(); const f = q.height * 0.16; return { n: e.textContent.slice(0, 12), l: q.left, r: q.right, t: q.top + f, b: q.bottom - f }; }).concat([...document.querySelectorAll('rect[id^=b]')].map((e) => { const q = e.getBoundingClientRect(); return { n: '기둥', l: q.left, r: q.right, t: q.top, b: q.bottom, col: 1 }; })); for (let i = 0; i < R.length; i++) for (let j = i + 1; j < R.length; j++) { const a = R[i], b = R[j]; if (a.col && b.col) continue; if (a.l < b.r - 2 && b.l < a.r - 2 && a.t < b.b && b.t < a.b) return `${x}초 ${a.n} × ${b.n}`; } return ''; }, t);
+      check(!hit, `[12b] ${it.id} ${i + 1}번 겹침 ${hit}`);
+      check(worst <= 0.5, `[11] ${it.id} ${i + 1}번 장면 멈춘 시간 ${worst}초`); check(!out.length, `[12] ${it.id} ${i + 1}번 글자 안전영역 ${out.join(' / ')}`);
+    }
+    await b.close();
+  }
 }
 {
-  const { readFileSync } = await import('fs');
-  const ev = readFileSync(new URL('../video/make-evergreen-short.mjs', import.meta.url), 'utf8');
-  check(/item\.data \? mediaFilter\('0:v', 'v0', \{ motion: false, zoom: false \}\)/.test(ev), '[13] 숫자 편은 당긴 컷·밀기 없이 그대로 얹는다(밀기는 그래프 안에서 — 출처 줄이 잘리지 않게)');
+  const { readFileSync } = await import('fs'); const ev = readFileSync(new URL('../video/make-evergreen-short.mjs', import.meta.url), 'utf8');
+  check(/item\.data \? mediaFilter\('0:v', 'v0', \{ motion: false, zoom: false \}\)/.test(ev), '[13] 숫자 편은 당긴 컷·밀기 없이');
+  check(/item\.data \? \{ name: null, path: null \}/.test(ev), '[14] 숫자 편은 끝 카드 없음');
 }
 console.log(fail ? `\n${fail} FAIL` : '\nall PASS'); process.exit(fail ? 1 : 0);

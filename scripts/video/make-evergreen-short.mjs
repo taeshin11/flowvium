@@ -64,7 +64,7 @@ function publishedIds({ recentShortsIssues, normalizeIssueKey }) {
   return new Set(DATA.items.map((x) => x.id).filter((id) => pub.has(normalizeIssueKey(`${KEY_PREFIX}${id}`))));
 }
 
-async function render(item) {
+export async function render(item, { drawCharts = null } = {}) {
   // 2026-12-23 숫자 편(item.data — make-data-short 가 --item-file 로 준다): 날짜·수치가 있는 게 당연하고 그림도 이미 그려 왔다.
   const chk = item.data ? { ok: true, why: [] } : checkEvergreen(item, { requireStory: storyRequired(DATA, item) });   // 12/20 storyFrom 번째 편부터 훅·결말·반전 칸(lib/evergreen-check)
   if (!chk.ok) { log(`❌ ${item.id} 대본 규칙: ${chk.why.join(' · ')}`); return false; }
@@ -77,7 +77,7 @@ async function render(item) {
   const imgDir = join(IMG_CACHE, item.id);
   mkdirSync(imgDir, { recursive: true });
   for (let i = 0; i < scenes.length; i++) {
-    if (item.data) { scenes[i].media = scenes[i].mediaFile; continue; }
+    if (item.data) continue;   // 그래프는 음성 길이를 안 뒤에 그린다(아래)
     const f = join(imgDir, `s${i}.jpg`);
     if (!existsSync(f)) {
       let r = null;
@@ -121,13 +121,15 @@ async function render(item) {
   if (STORY) log(`[구성] ${STORY.line}`);
   log(`  음성 ${totalSec.toFixed(1)}초 (${scenes.map((s) => s.dur.toFixed(1)).join('·')})`);
 
+  if (item.data) await drawCharts(scenes);   // 문장 시각에 맞춘 그래프 영상 → scenes[i].media·stillFile(make-data-short)
+
   // ── 캡션 오버레이 ── make-shorts 5절과 같은 값(12자·2줄·4초)
   let thumbMeta = null;
   const browser = await chromium.launch();
   try {
     const page = await browser.newPage({ viewport: { width: G.W, height: G.H } });
     for (let i = 0; i < scenes.length; i++) {
-      const cues = fillGaps(cuesFromAlignment(scenes[i].alignment, { maxChars: 12, maxLines: 2, maxDur: 4.0 }), 1.2);
+      const cues = fillGaps(cuesFromAlignment(scenes[i].alignment, { maxChars: item.data ? 13 : 12, maxLines: item.data ? 1 : 2, maxDur: 4.0 }), 1.2);
       scenes[i].cues = cues.length ? cues : [{ start: 0, end: scenes[i].dur, text: scenes[i].say.slice(0, 24) }];
       // 12/19 단어 단위 자막(lib/word-caption.test): 큐 안 낱말마다 한 장 — 지금 말하는 낱말만 연두. 구간은 ovWin(마지막 큐는 장면 끝까지).
       scenes[i].ov = []; scenes[i].ovWin = [];
@@ -135,7 +137,7 @@ async function render(item) {
         const c = scenes[i].cues[k];
         const states = wordStates(c, { end: k === scenes[i].cues.length - 1 ? scenes[i].dur : c.end });
         for (let j = 0; j < states.length; j++) {
-          await page.setContent(shortsOverlayHtml({ hook: scenes[i].hook, caption: c.text, active: states[j].active, series: SERIES_LABEL }));
+          await page.setContent(shortsOverlayHtml({ hook: scenes[i].hook, caption: c.text, active: states[j].active, series: SERIES_LABEL, oneLine: !!item.data }));
           const f = `${WORK}/ov${i}_${k}_${j}.png`;
           await page.screenshot({ path: f, omitBackground: true });
           scenes[i].ov.push(f); scenes[i].ovWin.push([states[j].from, states[j].to]);
@@ -178,7 +180,7 @@ async function render(item) {
     parts.push(part);
   }
   // 끝 카드 — 이 풀은 사이트(flowvium.net) 카드로 고정. 설명 영상 다음에 '전체 분석' 으로 이어진다.
-  const pick = (await import('../lib/promo-card.mjs')).promoPath('flowvium', ROOT);
+  const pick = item.data ? { name: null, path: null } : (await import('../lib/promo-card.mjs')).promoPath('flowvium', ROOT);
   let cardSec = 0;   // 끝 카드 구간엔 채널 배경음을 깔지 않는다(make-shorts 와 같은 규칙)
   if (pick.path && existsSync(pick.path)) { parts.push(pick.path); const ct = cardTailSec(pick.path); cardSec = ct.sec; if (ct.reason) log(`  ⚠ ${ct.reason}`); }
   const OUT = `${WORK}/shorts-ko.mp4`;
@@ -228,7 +230,7 @@ async function render(item) {
     headlines: [item.title], hooks: scenes.map((s) => s.hook), hookLines: scenes.map((s) => hookLines(s.hook)), bodies: [scenes.map((s) => s.say).join(' ')],
     keyword: `${item.data ? '숫자:' : KEY_PREFIX}${item.id}`, topic: item.data ? '증시·금리·환율' : '주식 상식', ...(item.data ? { dataShort: true, dataCheck: item.dataCheck, rightsClear: true, pictures: item.scenes.map((_, i) => ({ scene: i + 1, card: true, source: 'Flowvium 그래프', clear: true })) } : {}), brief: false, synthetic: false, subCta: false,
     thumb: thumbMeta,   // 썸네일 글·원문 — 썸네일 관문(video-publish)
-    promo: pick.path ? 'flowvium' : null, explore: false, layout: LAYOUT, opener: null, motion: MOTION, trend: false,
+    promo: pick.path ? 'flowvium' : null, card: pick.card ?? null, explore: false, layout: LAYOUT, opener: null, motion: MOTION, trend: false,
     story: STORY,
     seconds: Number(totalSec.toFixed(1)), createdAt: new Date().toISOString(),
     opening3s,   // 12/05 첫 3초 관문 잰 값
@@ -333,7 +335,9 @@ const onQuota = (e) => {
   log(`그림 할당량 소진 — 여기서 멈춘다(${e.message}). ${at.slice(11, 16)}Z 뒤 첫 실행이 이어서 채운다`);
 };
 const ID = arg('--id', null);
-if (arg('--item-file', null)) process.exit((await render(JSON.parse(readFileSync(arg('--item-file'), 'utf8')))) ? 0 : 1);   // 숫자 편(make-data-short)
+if (arg('--item-file', null)) {   // 숫자 편(make-data-short): 이야기를 만든 모듈이 그래프도 그린다
+  const m = await import(arg('--draw')); process.exit((await render(JSON.parse(readFileSync(arg('--item-file'), 'utf8')), { drawCharts: m.drawCharts })) ? 0 : 1);
+}
 // 2026-12-05 사장님(Mac mini2 경유) 예비 목표 120h: --fill-hours H 면 목표 편수를 하루 공개 편수(최근 7일)로 계산한다
 //   (report-first-line 과 같은 식 — lib/shorts-spare evergreenTarget). --fill N 은 그대로 고정 편수.
 let FILL = Number(arg('--fill', 0));

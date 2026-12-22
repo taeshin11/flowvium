@@ -3,7 +3,9 @@
  */
 import { existsSync } from 'fs';
 import { join } from 'path';
+import { brandCardOnly } from './live-switch.mjs';
 
+export const BRAND_CARD = 'assets/outro/flowvium-card-brand.mp4';   // 12/23 수치 없는 카드(BRAND_CARD_ONLY=1)
 export const PROMO_FILES = { aisvi: 'assets/outro/aisvi-card.mp4', flowvium: 'assets/outro/flowvium-card.mp4' };
 /** 2026-10-31 사장님(Mac mini2 경유): 한국어 AISVI 광고 교체 — 카톡 무료체험 v16 짧은 판(2.5초, ots-9e 가 자른 공용 파일)에
  *  무음 소리 길을 붙여 본편 규격으로 다시 감싼 것. 있으면 aisvi 자리는 판(a/b/c)과 상관없이 이것(판 기호는 설명란 utm_content 용으로 유지). */
@@ -31,9 +33,11 @@ export function promoPath(want, root, { version = null } = {}) {
     if (existsSync(p)) return { name: 'aisvi', path: p, fallback: false, version };
   }
   const order = [want, ...Object.keys(PROMO_FILES).filter((k) => k !== want)].filter((k) => PROMO_FILES[k]);
+  const brand = brandCardOnly();
   for (const k of order) {
-    const p = join(root, PROMO_FILES[k]);
-    if (existsSync(p)) return { name: k, path: p, fallback: k !== want };
+    const own = brand && k === 'flowvium';
+    const p = join(root, own ? BRAND_CARD : PROMO_FILES[k]);
+    if (existsSync(p)) return { name: k, path: p, fallback: k !== want, ...(own ? { card: 'brand' } : {}) };
   }
   return { name: null, path: null, fallback: false };
 }

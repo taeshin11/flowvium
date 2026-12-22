@@ -150,8 +150,8 @@ for (const [ci, c] of S.chapters.entries()) {
     '-map', '[v]', '-map', '1:a', '-t', d.toFixed(3), ...venc, out], `장면 ${ci}`);
   parts.push(out); t += probe(out).dur;
 }
-const AD = join(ROOT, 'assets/outro/brief-ad-flowvium.mp4');
-if (!existsSync(AD)) die('끝 광고(brief-ad-flowvium.mp4)가 없다 — node scripts/video/make-brief-ads.mjs --brand flowvium');
+const AD = join(ROOT, (await import('../lib/market-brief.mjs')).flowviumBriefAd());
+if (!existsSync(AD)) die('끝 광고가 없다 — node scripts/video/make-brief-ads.mjs --brand flowvium');
 ff(['-i', AD, '-vf', 'scale=1920:1080,fps=30,format=yuv420p', '-af', 'aresample=44100,aformat=channel_layouts=mono', ...venc, join(OUT, 'p_ad.mp4')], '끝 광고');
 const bodyLen = t;
 parts.push(join(OUT, 'p_ad.mp4'));
