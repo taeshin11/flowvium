@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-12-22T13:01:04.970Z",
+  "generatedAt": "2026-12-22T22:43:53.949Z",
   "universe": "US",
   "scanned": 336,
-  "count": 21,
-  "strongCount": 1,
+  "count": 22,
+  "strongCount": 2,
   "watchCount": 20,
   "officialFewAccount": 0,
   "watchlist": [
@@ -11,16 +11,34 @@
       "ticker": "MHF",
       "name": "Western Asset Municipal High In",
       "tier": "strong",
-      "score": 37,
-      "coFire": 3,
+      "score": 47,
+      "coFire": 4,
       "lead": [
-        "거래량 추세 2.1× 상승(지속 매집)",
-        "거래량 2.5× 급증(가격 평탄)",
+        "거래량 추세 2.3× 상승(지속 매집)",
+        "거래량 2.6× 급증(가격 평탄)",
+        "변동성 수축(coiling) — 돌파 압축",
         "흡수 매집봉 4개(대량거래·가격억제 — 세력 물량흡수)"
       ],
-      "runup20dPct": -3.3,
-      "runup5dPct": -2.5,
-      "medDollarVolUsd": 861210,
+      "runup20dPct": -5.2,
+      "runup5dPct": -0.8,
+      "medDollarVolUsd": 866916,
+      "smartAccum": false,
+      "official": null
+    },
+    {
+      "ticker": "GLP",
+      "name": "Global Partners LP",
+      "tier": "strong",
+      "score": 34,
+      "coFire": 3,
+      "lead": [
+        "거래량 추세 2.7× 상승(지속 매집)",
+        "거래량 4.9× 급증(가격 평탄)",
+        "종가 일중 상단 60%"
+      ],
+      "runup20dPct": 6.6,
+      "runup5dPct": 4.4,
+      "medDollarVolUsd": 3208988,
       "smartAccum": false,
       "official": null
     },
@@ -31,13 +49,13 @@
       "score": 31,
       "coFire": 2,
       "lead": [
-        "거래량 추세 2.2× 상승(지속 매집)",
+        "거래량 추세 2.1× 상승(지속 매집)",
         "거래량 2.6× 급증(가격 평탄)",
-        "아래꼬리 매집 3개(저가 매수받침)"
+        "아래꼬리 매집 4개(저가 매수받침)"
       ],
-      "runup20dPct": -0.7,
-      "runup5dPct": -0.5,
-      "medDollarVolUsd": 2740800,
+      "runup20dPct": -1.9,
+      "runup5dPct": 3,
+      "medDollarVolUsd": 2750756,
       "smartAccum": false,
       "official": null
     },
@@ -48,12 +66,12 @@
       "score": 31,
       "coFire": 2,
       "lead": [
-        "거래량 추세 3.7× 상승(지속 매집)",
-        "거래량 2.7× 급증(가격 평탄)",
+        "거래량 추세 3.9× 상승(지속 매집)",
+        "거래량 2.9× 급증(가격 평탄)",
         "아래꼬리 매집 3개(저가 매수받침)"
       ],
-      "runup20dPct": -2.1,
-      "runup5dPct": -17.4,
+      "runup20dPct": -11.6,
+      "runup5dPct": -24.4,
       "medDollarVolUsd": 16293319,
       "smartAccum": false,
       "official": null
@@ -65,13 +83,13 @@
       "score": 31,
       "coFire": 2,
       "lead": [
-        "거래량 추세 2.2× 상승(지속 매집)",
-        "거래량 3.1× 급증(가격 평탄)",
+        "거래량 추세 2.1× 상승(지속 매집)",
+        "거래량 2.9× 급증(가격 평탄)",
         "아래꼬리 매집 3개(저가 매수받침)"
       ],
-      "runup20dPct": 6.4,
-      "runup5dPct": -1.4,
-      "medDollarVolUsd": 2571114,
+      "runup20dPct": -1.7,
+      "runup5dPct": 6.7,
+      "medDollarVolUsd": 2585472,
       "smartAccum": false,
       "official": null
     },
@@ -83,45 +101,12 @@
       "coFire": 3,
       "lead": [
         "거래량 추세 2.3× 상승(지속 매집)",
-        "거래량 3.3× 급증(가격 평탄)",
+        "거래량 2.9× 급증(가격 평탄)",
         "종가 일중 상단 60%"
       ],
-      "runup20dPct": -11.6,
-      "runup5dPct": -0.7,
+      "runup20dPct": -10.4,
+      "runup5dPct": 2.6,
       "medDollarVolUsd": 1068626,
-      "smartAccum": false,
-      "official": null
-    },
-    {
-      "ticker": "GLP",
-      "name": "Global Partners LP",
-      "tier": "watch",
-      "score": 28,
-      "coFire": 2,
-      "lead": [
-        "거래량 추세 2.8× 상승(지속 매집)",
-        "거래량 5.1× 급증(가격 평탄)"
-      ],
-      "runup20dPct": 3.1,
-      "runup5dPct": 5.6,
-      "medDollarVolUsd": 3208988,
-      "smartAccum": false,
-      "official": null
-    },
-    {
-      "ticker": "ABX",
-      "name": "Abacus Global Management, Inc.",
-      "tier": "watch",
-      "score": 28,
-      "coFire": 2,
-      "lead": [
-        "변동성 수축(coiling) — 돌파 압축",
-        "종가 일중 상단 70%(강한 매수 흡수)",
-        "아래꼬리 매집 5개(저가 매수받침)"
-      ],
-      "runup20dPct": 7.2,
-      "runup5dPct": 6.8,
-      "medDollarVolUsd": 5470322,
       "smartAccum": false,
       "official": null
     },
@@ -133,29 +118,12 @@
       "coFire": 2,
       "lead": [
         "변동성 수축(coiling) — 돌파 압축",
-        "종가 일중 상단 70%(강한 매수 흡수)",
-        "아래꼬리 매집 4개(저가 매수받침)"
+        "종가 일중 상단 80%(강한 매수 흡수)",
+        "아래꼬리 매집 5개(저가 매수받침)"
       ],
-      "runup20dPct": 1.2,
-      "runup5dPct": 6.1,
+      "runup20dPct": -2.4,
+      "runup5dPct": 11.5,
       "medDollarVolUsd": 5632466,
-      "smartAccum": false,
-      "official": null
-    },
-    {
-      "ticker": "ACP",
-      "name": "Aberdeen Income Credit Strategi",
-      "tier": "watch",
-      "score": 27,
-      "coFire": 2,
-      "lead": [
-        "거래량 추세 1.6× 상승",
-        "종가 일중 상단 70%(강한 매수 흡수)",
-        "아래꼬리 매집 7개(저가 매수받침)"
-      ],
-      "runup20dPct": -0.4,
-      "runup5dPct": -0.7,
-      "medDollarVolUsd": 3872544,
       "smartAccum": false,
       "official": null
     },
@@ -170,26 +138,25 @@
         "종가 일중 상단 70%(강한 매수 흡수)",
         "아래꼬리 매집 4개(저가 매수받침)"
       ],
-      "runup20dPct": 2,
-      "runup5dPct": 1.3,
+      "runup20dPct": -1.7,
+      "runup5dPct": 0.4,
       "medDollarVolUsd": 3218952,
       "smartAccum": false,
       "official": null
     },
     {
-      "ticker": "MMD",
-      "name": "MainStay MacKay DefinedTerm Mun",
+      "ticker": "MFM",
+      "name": "MFS Municipal Income Trust",
       "tier": "watch",
-      "score": 26,
+      "score": 25,
       "coFire": 2,
       "lead": [
-        "거래량 추세 1.8× 상승",
-        "흡수 매집봉 2개(대량거래·변동폭 억제)",
-        "아래꼬리 매집 3개(저가 매수받침)"
+        "거래량 추세 2.1× 상승(지속 매집)",
+        "흡수 매집봉 2개(대량거래·변동폭 억제)"
       ],
-      "runup20dPct": 1,
-      "runup5dPct": -0.4,
-      "medDollarVolUsd": 1791960,
+      "runup20dPct": -3.8,
+      "runup5dPct": -2.8,
+      "medDollarVolUsd": 3065474,
       "smartAccum": false,
       "official": null
     },
@@ -203,9 +170,26 @@
         "거래량 추세 2.5× 상승(지속 매집)",
         "흡수 매집봉 2개(대량거래·변동폭 억제)"
       ],
-      "runup20dPct": -8.9,
-      "runup5dPct": -2.3,
-      "medDollarVolUsd": 637735,
+      "runup20dPct": -8.5,
+      "runup5dPct": -0.2,
+      "medDollarVolUsd": 647946,
+      "smartAccum": false,
+      "official": null
+    },
+    {
+      "ticker": "ABX",
+      "name": "Abacus Global Management, Inc.",
+      "tier": "watch",
+      "score": 24,
+      "coFire": 2,
+      "lead": [
+        "변동성 수축(coiling) — 돌파 압축",
+        "종가 일중 상단 60%",
+        "아래꼬리 매집 4개(저가 매수받침)"
+      ],
+      "runup20dPct": 0.6,
+      "runup5dPct": 4.7,
+      "medDollarVolUsd": 5470322,
       "smartAccum": false,
       "official": null
     },
@@ -221,8 +205,41 @@
         "아래꼬리 매집 6개(저가 매수받침)"
       ],
       "runup20dPct": 1,
-      "runup5dPct": 0.5,
+      "runup5dPct": 0.7,
       "medDollarVolUsd": 14105026,
+      "smartAccum": false,
+      "official": null
+    },
+    {
+      "ticker": "ACP",
+      "name": "Aberdeen Income Credit Strategi",
+      "tier": "watch",
+      "score": 23,
+      "coFire": 2,
+      "lead": [
+        "거래량 추세 1.5× 상승",
+        "종가 일중 상단 60%",
+        "아래꼬리 매집 6개(저가 매수받침)"
+      ],
+      "runup20dPct": -1.7,
+      "runup5dPct": -1.4,
+      "medDollarVolUsd": 3850659,
+      "smartAccum": false,
+      "official": null
+    },
+    {
+      "ticker": "AFB",
+      "name": "AllianceBernstein National Muni",
+      "tier": "watch",
+      "score": 23,
+      "coFire": 2,
+      "lead": [
+        "거래량 추세 2.9× 상승(지속 매집)",
+        "거래량 2.6× 급증(가격 평탄)"
+      ],
+      "runup20dPct": -4,
+      "runup5dPct": 1.1,
+      "medDollarVolUsd": 1897014,
       "smartAccum": false,
       "official": null
     },
@@ -233,11 +250,11 @@
       "score": 23,
       "coFire": 2,
       "lead": [
-        "거래량 추세 2.0× 상승(지속 매집)",
-        "거래량 2.8× 급증(가격 평탄)"
+        "거래량 추세 2.1× 상승(지속 매집)",
+        "거래량 2.7× 급증(가격 평탄)"
       ],
-      "runup20dPct": -12.7,
-      "runup5dPct": -2.4,
+      "runup20dPct": -13.8,
+      "runup5dPct": -0.9,
       "medDollarVolUsd": 6888636,
       "smartAccum": false,
       "official": null
@@ -249,12 +266,12 @@
       "score": 23,
       "coFire": 2,
       "lead": [
-        "거래량 추세 3.5× 상승(지속 매집)",
-        "거래량 2.8× 급증(가격 평탄)"
+        "거래량 추세 3.4× 상승(지속 매집)",
+        "거래량 2.9× 급증(가격 평탄)"
       ],
-      "runup20dPct": -8.5,
-      "runup5dPct": -2.2,
-      "medDollarVolUsd": 2713891,
+      "runup20dPct": -8.6,
+      "runup5dPct": 1.4,
+      "medDollarVolUsd": 2740743,
       "smartAccum": false,
       "official": null
     },
@@ -266,28 +283,11 @@
       "coFire": 2,
       "lead": [
         "거래량 추세 2.0× 상승(지속 매집)",
-        "거래량 3.5× 급증(가격 평탄)"
+        "거래량 3.1× 급증(가격 평탄)"
       ],
-      "runup20dPct": -3.3,
-      "runup5dPct": 2.7,
+      "runup20dPct": -1.6,
+      "runup5dPct": 4.9,
       "medDollarVolUsd": 2805264,
-      "smartAccum": false,
-      "official": null
-    },
-    {
-      "ticker": "CAC",
-      "name": "Camden National Corporation",
-      "tier": "watch",
-      "score": 23,
-      "coFire": 2,
-      "lead": [
-        "거래량 추세 1.8× 상승",
-        "종가 일중 상단 60%",
-        "아래꼬리 매집 4개(저가 매수받침)"
-      ],
-      "runup20dPct": -5.7,
-      "runup5dPct": 1.2,
-      "medDollarVolUsd": 5021008,
       "smartAccum": false,
       "official": null
     },
@@ -298,12 +298,29 @@
       "score": 23,
       "coFire": 2,
       "lead": [
-        "거래량 추세 2.0× 상승",
+        "거래량 추세 1.9× 상승",
         "흡수 매집봉 3개(대량거래·가격억제 — 세력 물량흡수)"
       ],
-      "runup20dPct": 0.2,
-      "runup5dPct": -0.4,
-      "medDollarVolUsd": 969534,
+      "runup20dPct": -3.9,
+      "runup5dPct": 0.7,
+      "medDollarVolUsd": 1012770,
+      "smartAccum": false,
+      "official": null
+    },
+    {
+      "ticker": "AMSF",
+      "name": "AMERISAFE, Inc.",
+      "tier": "watch",
+      "score": 23,
+      "coFire": 2,
+      "lead": [
+        "거래량 추세 1.5× 상승",
+        "종가 일중 상단 60%",
+        "아래꼬리 매집 4개(저가 매수받침)"
+      ],
+      "runup20dPct": -6.6,
+      "runup5dPct": 10.3,
+      "medDollarVolUsd": 8636964,
       "smartAccum": false,
       "official": null
     },
@@ -314,28 +331,28 @@
       "score": 23,
       "coFire": 2,
       "lead": [
-        "거래량 추세 2.6× 상승(지속 매집)",
-        "거래량 2.7× 급증(가격 평탄)"
+        "거래량 추세 2.7× 상승(지속 매집)",
+        "거래량 3.0× 급증(가격 평탄)"
       ],
-      "runup20dPct": 7,
-      "runup5dPct": 10.7,
+      "runup20dPct": 1.8,
+      "runup5dPct": 3,
       "medDollarVolUsd": 2029008,
       "smartAccum": false,
       "official": null
     },
     {
-      "ticker": "MFM",
-      "name": "MFS Municipal Income Trust",
+      "ticker": "PERI",
+      "name": "Perion Network Ltd",
       "tier": "watch",
-      "score": 18,
+      "score": 19,
       "coFire": 2,
       "lead": [
-        "거래량 추세 1.8× 상승",
-        "흡수 매집봉 2개(대량거래·변동폭 억제)"
+        "거래량 추세 1.6× 상승",
+        "변동성 수축(coiling) — 돌파 압축"
       ],
-      "runup20dPct": -2.6,
-      "runup5dPct": -3,
-      "medDollarVolUsd": 2750091,
+      "runup20dPct": 0,
+      "runup5dPct": -4.5,
+      "medDollarVolUsd": 3761770,
       "smartAccum": false,
       "official": null
     },
@@ -346,11 +363,11 @@
       "score": 16,
       "coFire": 2,
       "lead": [
-        "거래량 추세 1.6× 상승",
-        "거래량 2.6× 급증(가격 평탄)"
+        "거래량 추세 1.7× 상승",
+        "거래량 2.9× 급증(가격 평탄)"
       ],
-      "runup20dPct": 0.1,
-      "runup5dPct": 4.3,
+      "runup20dPct": -7.5,
+      "runup5dPct": -1.1,
       "medDollarVolUsd": 24069144,
       "smartAccum": false,
       "official": null
