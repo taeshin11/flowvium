@@ -14,6 +14,7 @@ import { chromium } from 'playwright';
 import { writeFileSync, mkdirSync } from 'fs';
 import { join } from 'path';
 import { ROOT } from './lib/project-root.mjs';
+import { loginState } from './lib/naver-login-state.mjs';
 
 const PROFILE = join(ROOT, 'secrets/naver-profile');
 const OUT = join(ROOT, 'secrets/naver-blog.json');
@@ -25,13 +26,20 @@ mkdirSync(PROFILE, { recursive: true });
 const ctx = await chromium.launchPersistentContext(PROFILE, { headless: false, viewport: { width: 1200, height: 860 }, locale: 'ko-KR', channel: 'chrome' })
   .catch(() => chromium.launchPersistentContext(PROFILE, { headless: false, viewport: { width: 1200, height: 860 }, locale: 'ko-KR' }));
 const page = ctx.pages()[0] ?? await ctx.newPage();
-const loggedIn = async () => (await ctx.cookies('https://naver.com')).some((c) => c.name === 'NID_AUT');
-if (!(await loggedIn())) {
+// 12/22: '로그인 상태 유지' 를 안 켜면 로그인 쿠키가 세션 쿠키라 창을 닫는 순간 풀린다(10:53 로그인 → 10:54 게시 실패).
+//   창을 닫아도 남는 로그인(persistent)일 때만 성공으로 친다. 세션 로그인이면 창을 열어 둔 채 다시 로그인을 기다린다.
+const state = async () => loginState(await ctx.cookies('https://naver.com'));
+if ((await state()) !== 'persistent') {
   await page.goto('https://nid.naver.com/nidlogin.login?url=https%3A%2F%2Fblog.naver.com%2FMyBlog.naver');
   log('로그인 창을 띄웠다 — 사람이 로그인할 때까지 기다린다');
-  const t0 = Date.now();
-  while (!(await loggedIn())) {
-    if (Date.now() - t0 > WAIT_MS) { log('❌ 시간 안에 로그인되지 않았다'); await ctx.close(); process.exit(1); }
+  const t0 = Date.now(); let saidSession = false;
+  for (let st; (st = await state()) !== 'persistent';) {
+    if (st === 'session' && !saidSession) {
+      saidSession = true;
+      log("⚠ 로그인은 됐지만 '로그인 상태 유지' 가 꺼져 있어 창을 닫으면 풀린다 — 로그아웃 뒤 '로그인 상태 유지' 를 켜고 다시 로그인해야 한다. 창은 열어 둔다");
+      await page.goto('https://nid.naver.com/nidlogin.logout?returl=https%3A%2F%2Fnid.naver.com%2Fnidlogin.login%3Furl%3Dhttps%253A%252F%252Fblog.naver.com%252FMyBlog.naver').catch(() => {});
+    }
+    if (Date.now() - t0 > WAIT_MS) { log(st === 'session' ? "❌ 시간 안에 '로그인 상태 유지' 로그인이 안 됐다" : '❌ 시간 안에 로그인되지 않았다'); await ctx.close(); process.exit(1); }
     await new Promise((r) => setTimeout(r, 3000));
   }
 }
