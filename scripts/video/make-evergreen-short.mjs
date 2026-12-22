@@ -33,7 +33,7 @@ import { mixBgm, cardTailSec } from '../lib/bgm-mix.mjs';
 import { licensedBeds } from '../lib/bgm-beds.mjs';
 import { cuesFromAlignment, fillGaps, wordStates } from '../lib/subtitle.mjs';
 import { synthesizeKoreanAuto } from '../lib/tts-korean.mjs';
-import { SHORTS as G, shortsOverlayHtml, audioArgs, LAYOUT, hookLines, SERIES_LABEL, SAFE_VER } from '../lib/shorts-layout.mjs';
+import { SHORTS as G, mediaFilter, shortsOverlayHtml, audioArgs, LAYOUT, hookLines, SERIES_LABEL, SAFE_VER } from '../lib/shorts-layout.mjs';
 import { checkEvergreen, storyRequired } from '../lib/evergreen-check.mjs';
 import { storyArc } from '../lib/story-arc.mjs';
 import { evergreenDir, listSpares } from '../lib/shorts-spare.mjs';
@@ -65,7 +65,8 @@ function publishedIds({ recentShortsIssues, normalizeIssueKey }) {
 }
 
 async function render(item) {
-  const chk = checkEvergreen(item, { requireStory: storyRequired(DATA, item) });   // 12/20 storyFrom 번째 편부터 훅·결말·반전 칸(lib/evergreen-check)
+  // 2026-12-23 숫자 편(item.data — make-data-short 가 --item-file 로 준다): 날짜·수치가 있는 게 당연하고 그림도 이미 그려 왔다.
+  const chk = item.data ? { ok: true, why: [] } : checkEvergreen(item, { requireStory: storyRequired(DATA, item) });   // 12/20 storyFrom 번째 편부터 훅·결말·반전 칸(lib/evergreen-check)
   if (!chk.ok) { log(`❌ ${item.id} 대본 규칙: ${chk.why.join(' · ')}`); return false; }
   const WORK = join(tmpdir(), 'flowvium-evergreen', item.id);
   rmSync(WORK, { recursive: true, force: true });
@@ -76,6 +77,7 @@ async function render(item) {
   const imgDir = join(IMG_CACHE, item.id);
   mkdirSync(imgDir, { recursive: true });
   for (let i = 0; i < scenes.length; i++) {
+    if (item.data) { scenes[i].media = scenes[i].mediaFile; continue; }
     const f = join(imgDir, `s${i}.jpg`);
     if (!existsSync(f)) {
       let r = null;
@@ -115,7 +117,7 @@ async function render(item) {
     if (r.cut) { scenes[0].alignment = r.alignment; if (r.durationSec) scenes[0].dur = r.durationSec; }
   }
   const totalSec = scenes.reduce((n, s) => n + s.dur, 0);
-  const STORY = storyRequired(DATA, item) ? storyArc(scenes) : null;   // 12/20 구성 원칙(새로 쓴 편만) — 눈검증이 그 시각을 본다
+  const STORY = item.data || storyRequired(DATA, item) ? storyArc(scenes) : null;   // 12/20 구성 원칙(새로 쓴 편만) — 눈검증이 그 시각을 본다
   if (STORY) log(`[구성] ${STORY.line}`);
   log(`  음성 ${totalSec.toFixed(1)}초 (${scenes.map((s) => s.dur.toFixed(1)).join('·')})`);
 
@@ -144,9 +146,10 @@ async function render(item) {
     //   배경을 남긴다 — 썸네일 관문(video-publish)이 같은 그림에 고친 글로 다시 굽는다.
     const head = cutHead(item.title);
     thumbMeta = { head, source: item.title };
-    copyFileSync(scenes[0].media, `${WORK}/${THUMB_BG}`);
+    const thumbStill = scenes[0].stillFile ?? scenes[0].media;
+    copyFileSync(thumbStill, `${WORK}/${THUMB_BG}`);
     await page.setViewportSize({ width: 1080, height: 1920 });
-    await page.setContent(shortsThumbHtml({ dataUrl: dataUrlOf(scenes[0].media), head }));
+    await page.setContent(shortsThumbHtml({ dataUrl: dataUrlOf(thumbStill), head }));
     await page.screenshot({ path: `${WORK}/thumb.png` });
   } finally { await browser.close(); }
 
@@ -158,14 +161,15 @@ async function render(item) {
     //   상식 편엔 기사 숫자가 없어(날짜·가격 금지) 숫자 카드는 없다.
     //   12/19: 정지 그림은 2초 이하 마디로 구도를 바꾸며 민다(lib/shorts-beats.test) — 첫 장면은 2.7초 컷 뒤부터.
     const { sceneMediaFilter } = await import('../lib/shorts-opening.mjs');
-    let chain = sceneMediaFilter('0:v', 'v0', { opening: i === 0, still: true, dur, hasCard: false, motion: MOTION === 'push' });
+    // 숫자 편(12/23): 그래프가 스스로 움직인다 — 당긴 컷·밀기는 이름·숫자·출처를 자른다.
+    let chain = item.data ? mediaFilter('0:v', 'v0', { motion: false, zoom: false }) : sceneMediaFilter('0:v', 'v0', { opening: i === 0, still: true, dur, hasCard: false, motion: MOTION === 'push' });
     scenes[i].ovWin.forEach(([a, b], k) => {
       const from = Math.max(0, a).toFixed(2);
       const to = Math.min(dur, b).toFixed(2);
       chain += `;[v${k}][${k + 1}:v]overlay=0:0:enable='between(t,${from},${to})'[v${k + 1}]`;
     });
     const part = `${WORK}/p${i}.mp4`;
-    const r = spawnSync(ffmpegPath, ['-v', 'error', '-loop', '1', '-t', String(dur), '-i', scenes[i].media,
+    const r = spawnSync(ffmpegPath, ['-v', 'error', ...(item.data ? [] : ['-loop', '1']), '-t', String(dur), '-i', scenes[i].media,
       ...scenes[i].ov.flatMap((f) => ['-i', f]), '-i', scenes[i].audio,
       '-filter_complex', chain, '-map', `[v${scenes[i].ovWin.length}]`, '-map', `${1 + scenes[i].ov.length}:a`,
       '-c:v', 'libx264', '-preset', 'medium', '-crf', '20', '-pix_fmt', 'yuv420p', ...audioArgs(), '-r', String(G.FPS), '-t', String(dur), '-y', part],
@@ -215,14 +219,14 @@ async function render(item) {
   const desc = [
     item.title, '',
     ...item.scenes.map((s) => s.say), '',
-    '그림은 AI로 만든 일러스트입니다. 특정 종목의 매수·매도를 권하는 내용이 아닙니다.', '',
+    item.note ?? '그림은 AI로 만든 일러스트입니다. 특정 종목의 매수·매도를 권하는 내용이 아닙니다.', '',
     '#주식공부 #주식상식 #경제상식 #재테크 #Flowvium',
   ].join('\n');
   const meta = {
     evergreen: true, id: item.id, title: item.title, description: desc,
     tags: ['주식공부', '주식상식', '경제상식', '재테크', '주식 기초', 'Flowvium', ...item.title.split(/[\s,?]+/).filter((w) => w.length >= 2).slice(0, 4)],
     headlines: [item.title], hooks: scenes.map((s) => s.hook), hookLines: scenes.map((s) => hookLines(s.hook)), bodies: [scenes.map((s) => s.say).join(' ')],
-    keyword: `${KEY_PREFIX}${item.id}`, topic: '주식 상식', brief: false, synthetic: false, subCta: false,
+    keyword: `${item.data ? '숫자:' : KEY_PREFIX}${item.id}`, topic: item.data ? '증시·금리·환율' : '주식 상식', ...(item.data ? { dataShort: true, dataCheck: item.dataCheck, rightsClear: true, pictures: item.scenes.map((_, i) => ({ scene: i + 1, card: true, source: 'Flowvium 그래프', clear: true })) } : {}), brief: false, synthetic: false, subCta: false,
     thumb: thumbMeta,   // 썸네일 글·원문 — 썸네일 관문(video-publish)
     promo: pick.path ? 'flowvium' : null, explore: false, layout: LAYOUT, opener: null, motion: MOTION, trend: false,
     story: STORY,
@@ -329,6 +333,7 @@ const onQuota = (e) => {
   log(`그림 할당량 소진 — 여기서 멈춘다(${e.message}). ${at.slice(11, 16)}Z 뒤 첫 실행이 이어서 채운다`);
 };
 const ID = arg('--id', null);
+if (arg('--item-file', null)) process.exit((await render(JSON.parse(readFileSync(arg('--item-file'), 'utf8')))) ? 0 : 1);   // 숫자 편(make-data-short)
 // 2026-12-05 사장님(Mac mini2 경유) 예비 목표 120h: --fill-hours H 면 목표 편수를 하루 공개 편수(최근 7일)로 계산한다
 //   (report-first-line 과 같은 식 — lib/shorts-spare evergreenTarget). --fill N 은 그대로 고정 편수.
 let FILL = Number(arg('--fill', 0));
