@@ -1,10 +1,17 @@
 name: CI
 
+# 2026-12-23: 최근 9일 커밋 247개 중 약 210개가 자동으로 쌓이는 데이터·글뿐이었다 — 코드가 없는 푸시는 돌리지 않는다.
+#   코드 푸시가 이어지면 앞 실행은 멈추고 마지막 것만 끝낸다. 로컬 pre-push 검증은 그대로다.
 on:
   push:
     branches: [master]
+    paths-ignore: ['data/**', 'reports/**', 'logs/**', 'research_history/**', '**.md']
   pull_request:
     branches: [master]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   quality:
