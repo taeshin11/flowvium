@@ -70,7 +70,10 @@ export const motionFor = (seed) => (((mix(Number(seed) + 104729) >>> 7) & 1) ? '
 // ── 기업·증시 칸(2026-11-02 벤치마크) — 45% 칸에서 기업·증시 후보를 맨 앞으로. 근거는 shorts-market-slot.test.mjs 머리말.
 export const MARKET_TOPICS = ['기업·산업', '증시·금리·환율'];
 export const marketFor = (seed) => ((mix(Number(seed) + 104729) >>> 7) % 20 < 9 ? '1' : '0');
+// 2026-12-22 시험: 지수 등락·금리·실적 집계 같은 '수치 보고' 기사는 당기지 않는다. 근거·판정 기준은 shorts-market-slot.test.mjs.
+const FIGURES = /급락|급등|상승|하락|마감|코스피|코스닥|뉴욕증시|국제유가|환율|특징주|순이익|영업이익|전년比|전분기|예금금리|기준금리|%/;
+export const isFiguresReport = (headline) => FIGURES.test(String(headline ?? ''));
 export function marketFirst(head, { unsafe = () => false } = {}) {
-  const i = head.findIndex((c) => MARKET_TOPICS.includes(c.__topic) && !unsafe(c));
+  const i = head.findIndex((c) => MARKET_TOPICS.includes(c.__topic) && !unsafe(c) && !isFiguresReport((c.headlines ?? [])[0] ?? c.keyword));
   return i <= 0 ? head : [head[i], ...head.slice(0, i), ...head.slice(i + 1)];
 }

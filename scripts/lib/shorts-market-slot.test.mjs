@@ -15,6 +15,17 @@ const head = [c('a', '국내정치'), c('b', '사회·사건사고'), c('c', '�
 assert.deepEqual(marketFirst(head).map((x) => x.keyword), ['c', 'a', 'b', 'd'], '첫 기업·증시 하나만 맨 앞으로, 나머지 순서는 그대로');
 assert.deepEqual(marketFirst([c('a', '국내정치'), c('b', '국제·외교·전쟁')]).map((x) => x.keyword), ['a', 'b'], '없으면 그대로');
 assert.deepEqual(marketFirst([c('a', '국내정치'), c('c', '기업·산업', true)], { unsafe: (x) => x.unsafe }).map((x) => x.keyword), ['a', 'c'], '위험 썸네일은 앞에 안 둔다');
+// 12/22 조회 천장 분석(사흘 지난 편): 12월 기업·증시 33편 중 '수치 보고'(지수 등락·유가·금리·순이익 집계) 11편은 8편이 400회 미만(73%), 나머지 22편은 2편(9%).
+//   같은 잣대로 본 9~11월 155편은 25% 대 16%(같은 날 대비 차이 -0.05, p 0.12) — 방향은 같지만 약하다. 그래서 '시험'이다.
+//   → 기업·증시 칸은 수치 보고가 아닌 첫 기업·증시 이슈를 당긴다. 수치 보고뿐이면 당기지 않는다(후보에서 지우지는 않는다).
+//   판정: 12/23 부터 기업·증시 20편이 사흘 지났을 때 400회 미만이 10% 이하(2편)면 유지, 20%(4편) 이상이면 되돌린다. 그 사이면 20편 더.
+const { isFiguresReport } = await import('./explore-slot.mjs');
+const h = (k, t, line) => ({ keyword: k, __topic: t, headlines: [line] });
+for (const x of ['3Q 증권사 순이익 2조619억원, 전분기比 60% 급감', '국제유가, 호르무즈 유조선 추가피격에 이틀째 상승', '또 검은 금요일…코스피, 매도 사이드카']) assert.ok(isFiguresReport(x), x);
+for (const x of ['무신사, 올리브영에 재반박…"브랜드 불이익 우려 되풀이"', '젠슨황, 美하원 청문회서 "모른다" 260회', '', undefined]) assert.ok(!isFiguresReport(x), String(x));
+const mix2 = [h('a', '국내정치', '여야 공방'), h('b', '증시·금리·환율', '코스피 5% 급락 마감'), h('c', '기업·산업', '무신사, 올리브영에 재반박')];
+assert.deepEqual(marketFirst(mix2).map((x) => x.keyword), ['c', 'a', 'b'], '수치 보고 말고 다음 기업·증시 이슈를 당긴다');
+assert.deepEqual(marketFirst(mix2.slice(0, 2)).map((x) => x.keyword), ['a', 'b'], '수치 보고뿐이면 당기지 않는다');
 const src = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 assert.ok(/SHORTS_MARKET: MARKET_ENV/.test(src('video-publish.mjs')), '발행이 칸을 정한다');
 assert.ok(/MARKET && !EXPLORE[\s\S]{0,300}marketFirst\(/.test(src('video/make-shorts.mjs')), '렌더가 기업·증시 칸이면 앞으로 당긴다');
