@@ -150,3 +150,5 @@ data/scorecard-shadow.jsonl
 
 # 2026-11-19 블로그 카드 그림(scripts/lib/blog-cards.mjs) — 매일 생기는 그림이라 git 에 넣지 않는다
 reports/blog-img/
+.env.*
+!.env.example
