@@ -1,46 +1,61 @@
 {
-  "generatedAt": "2026-12-21T22:20:39.044Z",
+  "generatedAt": "2026-12-22T07:20:35.019Z",
   "universe": "KOSDAQ",
   "scanned": 224,
-  "count": 3,
+  "count": 5,
   "strongCount": 0,
-  "watchCount": 3,
+  "watchCount": 5,
   "officialFewAccount": 0,
   "watchlist": [
     {
-      "ticker": "199480.KQ",
-      "name": "뱅크웨어글로벌",
-      "tier": "watch",
-      "score": 40,
-      "coFire": 3,
-      "lead": [
-        "거래량 추세 1.9× 상승",
-        "거래량 3.5× 급증(가격 평탄)",
-        "종가 일중 상단 60%",
-        "아래꼬리 매집 5개(저가 매수받침)",
-        "세력 매집(기관·외인 순매수)"
-      ],
-      "runup20dPct": 6,
-      "runup5dPct": 2.9,
-      "medDollarVolUsd": 29170,
-      "smartAccum": true,
-      "official": null
-    },
-    {
-      "ticker": "219130.KQ",
-      "name": "타이거일렉",
+      "ticker": "021040.KQ",
+      "name": "대호특수강",
       "tier": "watch",
       "score": 38,
       "coFire": 2,
       "lead": [
-        "변동성 수축(coiling) — 돌파 압축",
-        "종가 일중 상단 70%(강한 매수 흡수)",
-        "아래꼬리 매집 6개(저가 매수받침)",
+        "거래량 추세 41.9× 상승(지속 매집)",
+        "거래량 73.1× 급증(가격 평탄)",
         "세력 매집(기관·외인 순매수)"
       ],
-      "runup20dPct": -12.3,
-      "runup5dPct": 2.2,
-      "medDollarVolUsd": 3871773,
+      "runup20dPct": 5.7,
+      "runup5dPct": 5.7,
+      "medDollarVolUsd": 12100,
+      "smartAccum": true,
+      "official": null
+    },
+    {
+      "ticker": "065500.KQ",
+      "name": "오리엔트정공",
+      "tier": "watch",
+      "score": 33,
+      "coFire": 2,
+      "lead": [
+        "거래량 추세 20.8× 상승(지속 매집)",
+        "거래량 3.0× 급증(가격 평탄)",
+        "세력 매집(기관·외인 순매수)"
+      ],
+      "runup20dPct": 11.7,
+      "runup5dPct": -22.4,
+      "medDollarVolUsd": 43314,
+      "smartAccum": true,
+      "official": null
+    },
+    {
+      "ticker": "140410.KQ",
+      "name": "메지온",
+      "tier": "watch",
+      "score": 33,
+      "coFire": 2,
+      "lead": [
+        "거래량 추세 1.7× 상승",
+        "종가 일중 상단 60%",
+        "아래꼬리 매집 4개(저가 매수받침)",
+        "세력 매집(기관·외인 순매수)"
+      ],
+      "runup20dPct": 10.1,
+      "runup5dPct": 2,
+      "medDollarVolUsd": 5232050,
       "smartAccum": true,
       "official": null
     },
@@ -51,13 +66,30 @@
       "score": 26,
       "coFire": 2,
       "lead": [
-        "거래량 추세 1.8× 상승",
+        "거래량 추세 2.0× 상승",
         "거래량 2.7× 급증(가격 평탄)",
         "세력 매집(기관·외인 순매수)"
       ],
-      "runup20dPct": 9.1,
-      "runup5dPct": -3.9,
-      "medDollarVolUsd": 2823764,
+      "runup20dPct": 9.4,
+      "runup5dPct": -1,
+      "medDollarVolUsd": 2828327,
+      "smartAccum": true,
+      "official": null
+    },
+    {
+      "ticker": "094170.KQ",
+      "name": "동운아나텍",
+      "tier": "watch",
+      "score": 26,
+      "coFire": 2,
+      "lead": [
+        "변동성 수축(coiling) — 돌파 압축",
+        "종가 일중 상단 60%",
+        "세력 매집(기관·외인 순매수)"
+      ],
+      "runup20dPct": 10.9,
+      "runup5dPct": 1.4,
+      "medDollarVolUsd": 1193346,
       "smartAccum": true,
       "official": null
     }
