@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-21T22:44:32.334Z",
+  "generatedAt": "2026-12-22T13:01:04.970Z",
   "universe": "US",
   "scanned": 336,
   "count": 21,
@@ -21,23 +21,6 @@
       "runup20dPct": -3.3,
       "runup5dPct": -2.5,
       "medDollarVolUsd": 861210,
-      "smartAccum": false,
-      "official": null
-    },
-    {
-      "ticker": "GLP",
-      "name": "Global Partners LP",
-      "tier": "watch",
-      "score": 36,
-      "coFire": 2,
-      "lead": [
-        "거래량 추세 2.8× 상승(지속 매집)",
-        "거래량 5.1× 급증(가격 평탄)",
-        "아래꼬리 매집 3개(저가 매수받침)"
-      ],
-      "runup20dPct": 3.1,
-      "runup5dPct": 5.6,
-      "medDollarVolUsd": 3208988,
       "smartAccum": false,
       "official": null
     },
@@ -106,6 +89,22 @@
       "runup20dPct": -11.6,
       "runup5dPct": -0.7,
       "medDollarVolUsd": 1068626,
+      "smartAccum": false,
+      "official": null
+    },
+    {
+      "ticker": "GLP",
+      "name": "Global Partners LP",
+      "tier": "watch",
+      "score": 28,
+      "coFire": 2,
+      "lead": [
+        "거래량 추세 2.8× 상승(지속 매집)",
+        "거래량 5.1× 급증(가격 평탄)"
+      ],
+      "runup20dPct": 3.1,
+      "runup5dPct": 5.6,
+      "medDollarVolUsd": 3208988,
       "smartAccum": false,
       "official": null
     },
