@@ -16,6 +16,7 @@
  *   그때마다 알렸다. 그 판단 위에서 만든다.
  *   대신 **통신사 도메인은 따로 표시**해 어떤 것이 위험한지 눈에 보이게 한다.
  */
+import { rightsClearOnly } from './rights-mode.mjs';
 import { chromium } from 'playwright';
 import { createServer } from 'http';
 import { resolve } from 'path';
@@ -96,6 +97,7 @@ export function closeGoogleImages() {
 export async function searchGoogleImages(terms, { limit = 6, cx = process.env.GOOGLE_CSE_CX, timeoutMs = 20000, countOnly = false } = {}) {
   const q = (terms ?? []).join(' ').trim();
   if (!q || !cx) return [];
+  if (rightsClearOnly()) return [];   // 권리 분명 모드(lib/rights-mode): 검색 사진은 대개 언론사 것이다
   if (Date.now() < _blockedUntil) {
     console.error(`[구글] 봇 확인 쿨다운 중 — ${Math.ceil((_blockedUntil - Date.now()) / 60000)}분 남음, 건너뛴다`);
     return [];

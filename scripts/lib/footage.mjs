@@ -81,12 +81,12 @@ export function rightsClear(pick) {
  * 장면들에서 권리가 분명하지 않은 그림을 뺀다(제자리 수정). 뺀 장면 번호를 돌려준다.
  * 재사용 장면은 pick 이 없다 — 같은 media 를 낸 원래 장면의 pick 으로 판정한다. 원래 장면을 모르면(출처 모름) 뺀다.
  */
-export function keepRightsClear(scenes) {
-  const clear = new Set(scenes.filter((x) => x.media && x.pick && rightsClear(x.pick)).map((x) => x.media));
+export function keepRightsClear(scenes, isClear = rightsClear) {
+  const clear = new Set(scenes.filter((x) => x.media && x.pick && isClear(x.pick)).map((x) => x.media));
   const dropped = [];
   scenes.forEach((x, k) => {
     if (x.isOutro || !x.media) return;
-    if (x.pick ? rightsClear(x.pick) : clear.has(x.media)) return;
+    if (x.pick ? isClear(x.pick) : clear.has(x.media)) return;
     x.media = null; x.pick = null; x.credit = null;
     dropped.push(k);
   });

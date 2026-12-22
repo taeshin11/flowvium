@@ -17,6 +17,7 @@
 import { readFileSync, writeFileSync } from 'fs';
 import { resolve } from 'path';
 import { ROOT } from './project-root.mjs';
+import { rightsClearOnly } from './rights-mode.mjs';
 
 const UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126 Safari/537.36';
 
@@ -33,6 +34,7 @@ const isDoc = (u) => /\.(pdf|hwp|docx?)(\?|$)/i.test(u);
  * @returns {Promise<{url:string,title:string,source:string,pageUrl:string,publishedAt:string|null}|null>}
  */
 export async function articleImage(url, { timeoutMs = 9000 } = {}) {
+  if (rightsClearOnly()) return null;   // 권리 분명 모드(lib/rights-mode): 기사 사진은 안 쓴다
   try {
     const res = await fetch(url, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(timeoutMs) });
     if (!res.ok) return null;

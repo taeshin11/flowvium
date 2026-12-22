@@ -289,7 +289,7 @@ for (let i = 0; i < cited.length; i += 4) {
     try { const res = await fetch(g.img.url, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(15_000) });
       if (!res.ok) continue; writeFileSync(f, Buffer.from(await res.arrayBuffer()));
       const p = probe(f); if (p.w < 640 || p.h < 360) continue;
-      imgs.push({ url: g.img.url, file: f, source: g.img.source, doc: g.doc });
+      imgs.push({ url: g.img.url, file: f, source: g.img.source, pageUrl: g.img.pageUrl, doc: g.doc });
     } catch { /* 다음 */ }
   }
 }
@@ -312,7 +312,7 @@ for (const [ci, c] of chapters.entries()) {
     try { const res = await fetch(im.url, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(15_000) });
       if (!res.ok) continue; writeFileSync(f, Buffer.from(await res.arrayBuffer()));
       const p = probe(f); if (p.w < 640 || p.h < 360) continue;
-      imgs.push({ url: im.url, file: f, source: im.source, doc: -1, forCi: ci }); got += 1;
+      imgs.push({ url: im.url, file: f, source: im.source, pageUrl: im.pageUrl, doc: -1, forCi: ci }); got += 1;
     } catch { /* 다음 */ }
   }
   if (got) log(`[사진] "${c.heading}" 관련 기사 사진 ${got}장 추가 후보`);
@@ -461,6 +461,7 @@ if (!(LEN >= 80 && LEN <= 300)) die(`길이 ${LEN?.toFixed(0)}초 — 80~300초 
 
 // ── 10. 썸네일(레퍼런스 꼴) · 설명 ───────────────────────────────────────────────
 const THUMB = join(OUT, 'thumb.jpg');
+let THUMB_PIC = null;
 let THUMB_PHOTO = null;   // 이번 편 썸네일 사진(주소·지문) — 다음 편이 같은 사진을 피하게 기록
 let drawThumb = null;
 {
@@ -469,6 +470,7 @@ let drawThumb = null;
   const shaOf = (f) => { try { return createHash('sha1').update(readFileSync(f)).digest('hex').slice(0, 16); } catch { return null; } };
   const cands = [...(allowed.get(chapters.indexOf(story)) ?? []), ...[...allowed.values()].flat()].map((m) => ({ ...m, sha: shaOf(m.file) }));
   const pic = thumbPhoto(ED, cands, docs, { avoid: recentThumbPhotos(history, 3) });   // 11/07: 최근 3편 사진은 건너뛴다
+  THUMB_PIC = pic ?? null;
   THUMB_PHOTO = pic ? { url: pic.url ?? null, sha: pic.sha ?? null } : null;
   if (!pic && allowed.size) log('[썸네일] 장 끝난 뒤 기사 사진이 없다 — 사진 없이');
   // 10/23 사장님 "너무 오선을 따라한 형태다" → 데이터 우선 꼴(agy·Claude 검토 종합): 왼쪽 짙은 판에 그날 가장 크게 움직인 지수
@@ -557,6 +559,8 @@ if (UPLOAD) {
   if (gate) { const { appendGateLog } = await import('../lib/thumb-gate.mjs'); appendGateLog({ event: 'uploaded', kind: 'long', edition: ED, id: u.id, title, ...gate }, resolve(ROOT, 'logs/thumb-gate.jsonl')); }
   history.push({ edition: ED, date: DATE, promo: PROMO.name, id: u.id, privacy: UPLOAD, publishAt, title, seconds: Math.round(LEN), thumbPhoto: THUMB_PHOTO, thumbArm: THUMB_ARM, thumbArmWanted: THUMB_ARM_WANT, at: new Date().toISOString() });
   writeFileSync(HIST, JSON.stringify(history, null, 2));
+  { const { logPictures, pictureRows } = await import('../lib/rights-mode.mjs');   // 그림별 출처·주소(logs/picture-rights.jsonl)
+    logPictures({ videoId: u.id, kind: `brief-${ED}`, pictures: pictureRows([...new Set([...segs.map((s) => s.img), THUMB_PIC].filter(Boolean))].map((m) => ({ media: m.file, pick: m }))) }); }
   // 예약 공개 편은 여기서 달지 않는다 — 공개 전(비공개)엔 댓글 칸이 없어 실패만 센다(10/23 h_nRYqiJDEg 실패 2회 → 고정 댓글 없이 공개).
   //   공개되면 pin-watch(cron-runner, 10분마다 yt-pin-comment --due)가 채널 업로드 목록에서 잡아 달고 +10분·+24시간 재확인한다.
   if (UPLOAD === 'public' && !publishAt) {

@@ -16,6 +16,7 @@ import { buildTitle, buildDescription, buildTags, orderForTitle } from './lib/vi
 // 2026-09-03: .env.local 을 읽지 않고 있었다. 후원 계좌(DONATION_ACCOUNT)가 거기 있는데
 //   안 읽으면 설명란에서 그 줄이 **조용히 빠진 채** 발행된다. 조용한 누락이 제일 나쁘다.
 import { loadEnvLocal } from './lib/llm-config.mjs';
+import { rightsClearOnly, logPictures } from './lib/rights-mode.mjs';
 loadEnvLocal();
 import { existsSync, statSync, readFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { recentFolded, recordFolded, FOLD_TTL_H } from './lib/folded-issues.mjs';
@@ -303,7 +304,7 @@ if (USE_EXISTING) {
       const prev = lastShortsCombo();   // 2026-11-24 예비·상시 편도 앞 편과 다른 구성부터(lib/shorts-spare preferOtherCombo)
       // 썸네일 관문 미달로 다시 불린 회차는 뉴스 예비를 쓰지 않는다 — 그건 올리기 직전에 매겨야 하고, 떨어지면 또 돌아온다.
       const sp = RESERVE_ONLY ? null : pickSpare({ dir: spareDir(), maxAgeH: Number(process.env.SHORTS_SPARE_MAX_AGE_H || 6),
-        isPublished: (k) => pub.has(normalizeIssueKey(k)), prev });
+        isPublished: (k) => pub.has(normalizeIssueKey(k)), prev, ok: rightsClearOnly() ? (s) => s.meta.rightsClear === true : undefined });
       if (!sp && evergreen) {
         const ever = recentShortsIssues(24 * 3650);   // 상식 편은 한 번만 — 기한 없이 본다
         // 10/28 저녁 사장님: 점수를 못 받은 썸네일은 안 올린다 → 상식 편은 표지가 미리 통과한 것만(evergreen-fill 표지 점검).
@@ -380,7 +381,7 @@ if (USE_EXISTING) {
       log(`렌더 ${a}회차가 "${last || '?'}" 로 낼 것을 못 만들었다 — 다른 이슈로 다시 시도한다 (${a + 1}/${TRIES})`);
     }
   }
-  if (!rendered && await useSpare(`${TRIES}번 시도했지만 낼 것이 없다(시도: ${tried.join(', ') || '없음'})`, { evergreen: false })) rendered = true;
+  if (!rendered && await useSpare(`${TRIES}번 시도했지만 낼 것이 없다(시도: ${tried.join(', ') || '없음'})`, { evergreen: rightsClearOnly() })) rendered = true;   // 권리 분명 모드면 뉴스가 비는 날이 많다 — 상식 편으로 채운다
   if (!rendered) {
     log(`건너뜀 — ${TRIES}번 시도했지만 낼 것이 없다(고장 아님). 시도한 이슈: ${tried.join(', ') || '없음'}`);
     process.exit(NOTHING_TO_PUBLISH);
@@ -596,6 +597,8 @@ if (isShorts && eyeHold) await holdAndRunReserve(eyeHold);
 //   ChatGPT·agy(argon-medium)·Claude 가 따로 10점 만점, 셋 다 8 이상이면 통과. 7 이하면 지적한 글로 다시 굽고 다시 매긴다(3번·10분).
 //   그래도 안 되면 가장 나은 판을 올리고 22:00 보고에 표시(logs/thumb-gate.jsonl). 막지 않는다 — 당일 뉴스는 못 기다린다.
 //   제목이 여기서 정해지므로 여기서 한다(lib/shorts-thumb gateShortsThumb). 끄려면 THUMB_GATE=0.
+// 2026-12-23 권리 분명 모드 마지막 막이(lib/rights-mode) — 앞 단계가 새도 기사 사진 든 편은 올리지 않는다.
+if (rightsClearOnly() && isShorts && !last.evergreen && last.rightsClear !== true) { console.error('❌ 권리 분명 모드인데 그림 출처가 다 확인되지 않았다 — 올리지 않는다'); process.exit(1); }
 let THUMB_GATE = null;
 const GATE_LOG = resolve(ROOT, 'logs/thumb-gate.jsonl');
 if (isShorts && (await import('./lib/thumb-gate.mjs')).gateOn()) {
@@ -673,6 +676,7 @@ if (isShorts && last.keyword) {
     } catch (e) { log(`⚠ 길이를 못 쟀다 — 대조 검사에서 이 편은 건너뛴다: ${String(e.message).slice(0, 50)}`); }
     markShortsPublished({ issueKey: last.keyword, headline: heads[0], videoId, headlines: heads, durationSec, hooks: last.hooks ?? [], bodies: last.bodies ?? [], topic: last.topic ?? null, titleStyle, subCta: last.subCta ?? null, promo: last.promo ?? null, explore: last.explore ?? null, trend: last.trend ?? null, layout: last.layout ?? null, opener: last.opener ?? null, motion: last.motion ?? null, skeleton: last.skeleton ?? null, arm: last.arm ?? null });
     log(`편성 기록: "${last.keyword}"${videoId ? ` · ${videoId}` : ' (id 못 읽음)'} — 24시간 안에는 다시 안 고른다`);
+    if (videoId && Array.isArray(last.pictures)) logPictures({ videoId, kind: 'shorts', pictures: last.pictures });   // logs/picture-rights.jsonl
     if (TRIAL && videoId) {
       try { recordTrialVideo(resolve(ROOT, 'logs/slot-trial.json'), { trial: TRIAL_ARG, videoId }); log(`시험 칸 원장: ${videoId} → logs/slot-trial.json`); }
       catch (e) { log(`⚠ 시험 칸 원장에 못 적었다(발행은 됨) — 판정에서 이 편이 빠진다: ${String(e?.message ?? e).slice(0, 80)}`); }

@@ -159,7 +159,7 @@ export const EYE_CLAUDE_ARGS = ['-p', '--model', 'sonnet', '--tools', 'Read', '-
  * @param {string} stdout  한 줄에 JSON 하나
  * @param {string[]} names 열어야 할 프레임 파일 이름
  */
-export function parseClaudeEye(stdout, names) {
+export function parseClaudeEye(stdout, names, { text = false } = {}) {
   const opened = new Set();
   let fin = null;
   for (const line of String(stdout ?? '').split('\n')) {
@@ -178,9 +178,22 @@ export function parseClaudeEye(stdout, names) {
   }
   const missing = names.filter((n) => !opened.has(n));
   if (missing.length) return { why: `그림을 안 열고 답함(${missing.length}/${names.length}장)` };
+  if (text) return { text: String(fin.result ?? '') };   // 사진·뉴스 대조(lib/photo-story)는 답 글을 직접 읽는다
   const v = fin.structured_output;
   if (!v || typeof v !== 'object' || typeof v.ok !== 'boolean') return { why: '판정 JSON 없음' };
   return { v };
+}
+
+/** 폴더 안 그림을 모두 열어 보고 답한 글 → { text } 또는 { why }. 한 장이라도 안 열었으면 버린다. */
+export function claudeLook(dir, names, prompt, timeoutMs = 300_000) {
+  const exe = claudeBin(); if (!exe) return { why: 'claude 실행파일 없음' };
+  const env = { ...process.env }; delete env.CLAUDECODE; delete env.CLAUDE_CODE_ENTRYPOINT;
+  const args = EYE_CLAUDE_ARGS.slice(0, EYE_CLAUDE_ARGS.indexOf('--json-schema'));
+  const r = spawnSync(exe, args, { cwd: dir, env, encoding: 'utf8', timeout: timeoutMs, killSignal: 'SIGKILL', maxBuffer: 16 * 1024 * 1024,
+    input: `${prompt}\n\n볼 파일(**모두 Read 로 열어라**): ${names.join(', ')}` });
+  if (r.error) return { why: `claude 실행 실패(${r.error.code ?? r.error.message})` };
+  const p = parseClaudeEye(r.stdout, names, { text: true });
+  return p.why ? { why: `claude: ${p.why}` } : p;
 }
 
 function claudeInspect(frames, prompt, timeoutMs) {

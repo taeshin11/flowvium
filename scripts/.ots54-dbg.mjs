@@ -1,0 +1,13 @@
+import { ensureBrowser, PORT } from './lib/chatgpt.mjs';
+import { writeFileSync } from 'node:fs';
+const BASE='http://127.0.0.1:'+PORT; const sleep=(ms)=>new Promise(r=>setTimeout(r,ms));
+await ensureBrowser();
+const t = await (await fetch(BASE+'/json/new?https://chatgpt.com/', { method: 'PUT' })).json();
+const ws = new WebSocket(t.webSocketDebuggerUrl); let id=0; const pend=new Map();
+ws.onmessage=(m)=>{const j=JSON.parse(m.data); if(pend.has(j.id)){pend.get(j.id)(j);pend.delete(j.id);}};
+await new Promise(r=>ws.onopen=r);
+const send=(method,params={})=>new Promise(r=>{const i=++id;pend.set(i,r);ws.send(JSON.stringify({id:i,method,params}))});
+const ev=async(e)=>(await send('Runtime.evaluate',{expression:e,awaitPromise:true,returnByValue:true})).result?.result?.value;
+await sleep(6000);
+console.log(await ev(`JSON.stringify([...document.querySelectorAll('nav a[href*="/c/"]')].slice(0,10).map(a=>[a.innerText.trim(),a.getAttribute('href')]))`));
+ws.close(); await fetch(BASE+'/json/close/'+t.id);

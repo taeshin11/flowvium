@@ -60,8 +60,8 @@ export function safeFirst(list, prev) {
 }
 
 /** 쓸 수 있는 예비 하나(앞 편과 다른 구성 중 가장 새것, 없으면 가장 새것) 또는 null. */
-export function pickSpare({ dir, maxAgeH = 6, isPublished = () => false, now = Date.now(), prev = null }) {
-  return safeFirst(listSpares(dir).filter((s) => now - s.createdAt <= maxAgeH * 3600e3 && !isPublished(s.meta.keyword)), prev)[0] ?? null;
+export function pickSpare({ dir, maxAgeH = 6, isPublished = () => false, now = Date.now(), prev = null, ok = () => true }) {
+  return safeFirst(listSpares(dir).filter((s) => now - s.createdAt <= maxAgeH * 3600e3 && !isPublished(s.meta.keyword) && ok(s)), prev)[0] ?? null;
 }
 
 /** 예비 목표(시간). 2026-12-05 사장님(Mac mini2 경유): 모든 채널 120시간(전에는 36시간).

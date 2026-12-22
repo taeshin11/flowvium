@@ -227,7 +227,7 @@ for (let i = 0; i < imgLinks.length; i += 4) {
       writeFileSync(f, Buffer.from(await res.arrayBuffer()));
       const p = probe(f);
       if (p.w < 640 || p.h < 360) continue;   // 작은 사진은 1920 으로 키우면 뭉개진다
-      imgs.push({ url: g.img.url, file: f, source: g.img.source, doc: g.doc });
+      imgs.push({ url: g.img.url, file: f, source: g.img.source, pageUrl: g.img.pageUrl, doc: g.doc });
     } catch { /* 다음 사진 */ }
   }
 }
@@ -375,6 +375,8 @@ if (UPLOAD) {
   log(`✅ 올림 ${u.url} (${UPLOAD}) · 썸네일 ${th.ok ? '적용' : `실패 ${th.reason}`}`);
   history.push({ date: DATE, id: u.id, privacy: UPLOAD, title, name: issue.name, keywords: issue.keywords, shortIds: issue.shortIds, seconds: Math.round(LEN), at: new Date().toISOString() });
   writeFileSync(HIST, JSON.stringify(history, null, 2));
+  { const { logPictures, pictureRows } = await import('../lib/rights-mode.mjs');   // 그림별 출처·주소(logs/picture-rights.jsonl)
+    logPictures({ videoId: u.id, kind: 'explainer', pictures: pictureRows(imgs.map((m) => ({ media: m.file, pick: m }))) }); }
   if (UPLOAD === 'public') {
     const out = openSync(join(ROOT, 'logs/pin-comment.log'), 'a');
     spawn(process.execPath, [join(ROOT, 'scripts/yt-pin-comment.mjs'), '--ids', u.id, '--kind', 'long', '--then-verify', '600'], { detached: true, stdio: ['ignore', out, out] }).unref();

@@ -1298,7 +1298,10 @@ let SUB_CTA_TEXT = null;
 // 2026-10-17 IG 릴스(desktop1 사양 "통신사 사진 금지 · 권리 분명한 그림만"): SHORTS_LICENSED_ONLY=1 이면
 //   라이선스가 기록된 그림(공공누리 1유형·CC BY/BY-SA·PD)만 남긴다 — 기사 사진·유튜브 영상은 소재 단계 끝에서 뺀다(lib/footage keepRightsClear).
 //   빠진 자리는 카드가 되고, 아래 '절반은 채워야 낸다' 관문이 그 주제를 쓸 수 있는지 정한다.
-const LICENSED_ONLY = process.env.SHORTS_LICENSED_ONLY === '1';
+// 2026-12-23 RIGHTS_CLEAR_ONLY=1(lib/rights-mode): 같은 길을 쓰되 Commons·공공누리만, 저자·원본 주소가 있는 것만.
+const { rightsClearOnly, strictRights, pictureRows } = await import('../lib/rights-mode.mjs');
+const RIGHTS_ONLY = rightsClearOnly();
+const LICENSED_ONLY = process.env.SHORTS_LICENSED_ONLY === '1' || RIGHTS_ONLY;
 if (SUB_CTA) {
   const { withSubCta } = await import('../lib/sub-cta.mjs');
   // 2026-11-18: 고정 문장 대신 그 사안 이름이 든 문장을 편마다 돌린다(lib/shorts-skeleton subCtaLine — 3-AI C·같은 문장 반복 금지).
@@ -1587,7 +1590,7 @@ for (let i = 0; i < scenes.length; i++) {
   // 공공누리(정부·지자체가 직접 찍어 푼 사진)를 **먼저** 본다 — 현직 인물·실제 행사이고
   //   상업 이용이 허용된다(출처 표시 조건). 없으면 아카이브로 내려간다.
   for (const fn of [searchKoglCommons, searchArchiveVideo, searchCommons, searchOpenverse]) {
-    try { cands = cands.concat(await fn(terms, { limit: 10 })); } catch { /* 한 소스가 죽어도 나머지로 */ }
+    try { const found = await fn(terms, { limit: 10 }); cands = cands.concat(RIGHTS_ONLY ? found.filter(strictRights) : found); } catch { /* 한 소스가 죽어도 나머지로 */ }
     // pickFootage 는 관련 결과가 없으면 **무관한 것으로 되돌린다**("틀린 사진이라도 회색 카드보다 낫다").
     //   가로 편에서는 57컷 중 한 장이라 그 판단이 맞다. 쇼츠는 컷이 4개뿐이고 한 장이 화면을
     //   통째로 6초간 차지한다 — 실측: "반도체 초호황" 장면에 미국 아울렛 매장이 깔렸다.
@@ -2024,8 +2027,13 @@ closeGoogleImages();
         const res = await checkPhotoStory(cand.map((r) => ({
           image: r.still,
           headline: (BRIEF && Number.isInteger(r.x.story) ? headlines[r.x.story] : headlines[0]) ?? r.x.hook ?? '',
-          say: r.x.say,
-        })), { timeoutMs: 180_000 });
+          say: r.x.say, title: (r.x.pick ?? scenes.find((y) => y.pick && y.media === r.x.media)?.pick)?.title,
+        })), { timeoutMs: 180_000, strict: RIGHTS_ONLY });
+        // 권리 분명 모드(12/23): 자료 사진은 그 기사 것이 아니라 엉뚱하기 쉽다 — 맞다고 확인된 것만 남긴다.
+        cand.forEach((r, n) => {
+          const v = res.verdicts?.[n]; const okStory = !!v && !DROP.has(v.verdict);
+          if (RIGHTS_ONLY && !okStory) { log(`[화면] ${r.k + 1} 뉴스와 맞는지 확인되지 않아 뺀다(${v ? `${v.verdict} — ${v.why}` : res.why})`); r.x.media = null; r.x.pick = null; r.x.credit = null; }
+        });
         if (!res.verdicts) log(`[화면] 사진·뉴스 대조 못 함 — ${res.why} (CLIP·얼굴 검사만 거쳤다)`);
         else {
           let dropped = 0;
@@ -2099,7 +2107,7 @@ closeGoogleImages();
 
   if (LICENSED_ONLY) {
     const { keepRightsClear } = await import('../lib/footage.mjs');
-    const dropped = keepRightsClear(scenes);
+    const dropped = keepRightsClear(scenes, RIGHTS_ONLY ? strictRights : undefined);
     log(`[화면] 권리 분명한 그림만(SHORTS_LICENSED_ONLY) — ${dropped.length ? `${dropped.map((k) => k + 1).join('·')}번 장면 그림을 뺀다(라이선스 없음)` : '뺄 것 없음'}`);
   }
 
@@ -2185,7 +2193,7 @@ try {
       hook: x.hook ?? null,
       picked: x.pick ? {
         title: String(x.pick.title ?? '').slice(0, 80),
-        source: x.pick.source ?? null,
+        source: x.pick.source ?? null, license: x.pick.license ?? null, author: x.pick.author ?? null, pageUrl: x.pick.pageUrl ?? null, url: x.pick.url ?? null,
         risky: x.pick.riskyDomain ?? false,
       } : null,
       reused: !x.pick && !!x.media,
@@ -2651,6 +2659,7 @@ writeFileSync(join(OUT_DIR, 'shorts-ko-meta.json'), JSON.stringify({
   promo: PROMO_USED,   // 2026-09-30: 끝 광고 카드 aisvi|flowvium — 실제로 붙은 것
   adVersion: AD_VERSION_USED,   // 2026-10-28: aisvi 카드 판(lib/ad-line) — 실제로 붙은 것
   explore: EXPLORE,    // 2026-09-30: 실험 칸 편인가(lib/explore-slot) — 따로 잰다
+  pictures: pictureRows(scenes), rightsClear: pictureRows(scenes).every((p) => p.clear),   // 2026-12-23 그림별 출처·라이선스·주소(lib/rights-mode)
   opening3s: OPENING3S,   // 2026-12-05 첫 3초 관문 잰 값(lib/opening-check)
   safeArea: SAFE_VER,     // 2026-12-10 폰 안전영역 배치(lib/shorts-layout SAFE)
   layout: LAYOUT,      // 2026-10-03: 화면 배분 A/B(classic|zoom) — lib/shorts-layout

@@ -37,6 +37,25 @@ const P = await import('./photo-story.mjs');
   const r2 = await P.checkPhotoStory([{ image: img, headline: 'A' }], { run: async () => ({ stdout: JSON.stringify({ conversation_id: 'no-such-conv', response: '{"photos":[{"name":"photo1.jpg","verdict":"match"}]}' }) }), bin: () => 'agy' });
   (r2.verdicts === null && /열었는지 확인 불가|안 열고/.test(r2.why)) ? ok('[4] 그림을 열었는지 모르면 판정을 버린다') : bad(`[4] ${JSON.stringify(r2)}`);
 }
+// [6] 엄격 모드(12/23 권리 분명 모드 시험 렌더): 합참의장 취임 편에 다른 정치인, 국고채 편에 에어인디아 여객기가 붙었다.
+//   Commons 는 파일 제목에 누구·무엇인지 적혀 있다 — 그걸 검수자에게 주고, 헤드라인의 대상이 아니면 wrong.
+//   최근 60번 중 48번이 'agy 가 그림을 안 열고 답함' 으로 대조 없이 지나갔다 → 엄격 모드는 Claude 가 대신 본다(눈검증과 같은 규율).
+{
+  const dir = mkdtempSync(join(tmpdir(), 'ps-test-')); const img = join(dir, 'a.jpg'); writeFileSync(img, 'x');
+  const items = [{ image: img, headline: '김규하 합참의장 취임', title: '이재명 경기도지사.jpg' }];
+  const t = P.photoStoryPrompt([{ name: 'p.jpg', headline: 'H', title: 'T.jpg' }], { strict: true });
+  (/원본 제목 「T\.jpg」/.test(t) && /다른 사람/.test(t)) ? ok('[6] 엄격: 원본 제목과 그 규칙을 준다') : bad('[6] 원본 제목이 없다');
+  !/원본 제목/.test(P.photoStoryPrompt([{ name: 'p.jpg', headline: 'H', title: 'T.jpg' }])) ? ok('[6b] 보통 모드 프롬프트는 그대로') : bad('[6b]');
+  const fail1 = async () => { throw new Error('x'); };
+  const r = await P.checkPhotoStory(items, { strict: true, run: fail1, bin: () => 'agy', claude: (names) => ({ text: JSON.stringify({ photos: [{ name: names[0], verdict: 'wrong', why: '다른 사람' }] }) }) });
+  r.verdicts?.[0]?.verdict === 'wrong' ? ok('[6c] 엄격: agy 가 못 보면 Claude 판정') : bad(`[6c] ${JSON.stringify(r)}`);
+  const r2 = await P.checkPhotoStory(items, { strict: true, run: fail1, bin: () => 'agy', claude: () => ({ why: '한도' }) });
+  (r2.verdicts === null && /agy 실패.*한도/.test(r2.why)) ? ok('[6d] 둘 다 못 보면 모름 + 두 이유') : bad(`[6d] ${JSON.stringify(r2)}`);
+  let used = 0; await P.checkPhotoStory(items, { run: fail1, bin: () => 'agy', claude: () => { used++; return { why: 'x' }; } });
+  used === 0 ? ok('[6e] 보통 모드는 Claude 를 안 부른다(지금과 같음)') : bad('[6e]');
+  const ms = readFileSync(new URL('../video/make-shorts.mjs', import.meta.url), 'utf8');
+  /RIGHTS_ONLY && !okStory/.test(ms) ? ok('[6f] 권리 분명 모드는 확인 못 한 사진을 뺀다') : bad('[6f] 확인 못 한 사진이 나간다');
+}
 // [5] make-shorts 연결 — CLIP·얼굴 검사 뒤, 렌더 전에 남은 사진을 대조하고 wrong·not_photo 를 뺀다. 못 받으면 이유를 남긴다.
 {
   const ms = readFileSync(new URL('../video/make-shorts.mjs', import.meta.url), 'utf8');

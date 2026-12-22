@@ -21,6 +21,7 @@ import { ROOT } from './lib/project-root.mjs';
 import { pickSpare, pruneSpares, spareDir } from './lib/shorts-spare.mjs';
 import { acquireRunLock } from './lib/run-lock.mjs';
 import { isReportPipelineRunning } from './lib/report-running.mjs';
+import { rightsClearOnly } from './lib/rights-mode.mjs';
 
 const log = (...a) => console.log(new Date().toLocaleString('sv-SE', { timeZone: 'Asia/Seoul' }).slice(0, 19), '[spare]', ...a);
 if (process.env.SHORTS_SPARE === '0') { log('SHORTS_SPARE=0 — 끔'); process.exit(0); }
@@ -33,7 +34,7 @@ const isPublished = (k) => pub.has(normalizeIssueKey(k));
 
 const pruned = pruneSpares({ dir: DIR, maxAgeH: MAX_AGE_H, isPublished });
 if (pruned) log(`낡았거나 이미 나간 예비 ${pruned}편 지움`);
-const have = pickSpare({ dir: DIR, maxAgeH: MAX_AGE_H, isPublished });
+const have = pickSpare({ dir: DIR, maxAgeH: MAX_AGE_H, isPublished, ok: rightsClearOnly() ? (s) => s.meta.rightsClear === true : undefined });
 if (have) { log(`쓸 수 있는 예비가 있다 — "${have.meta.keyword}" (${Math.round((Date.now() - have.createdAt) / 60000)}분 전). 쉰다`); process.exit(0); }
 if (await isReportPipelineRunning(ROOT)) { log('보고서 생성 중 — 다음 차례에 만든다'); process.exit(0); }
 const lock = await acquireRunLock(resolve(ROOT, 'logs/video-publish.lock'), { waitMs: 0, label: 'spare' });
