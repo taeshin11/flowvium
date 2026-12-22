@@ -56,9 +56,13 @@ const bad = (m) => { console.log(`  FAIL  ${m}`); fail++; };
   //   v21 파일이 있으면 그것, 없으면 v45(되돌림). 실제 저장소에서도 v21 을 고른다.
   writeFileSync(join(r2, 'assets/outro/aisvi-ad-v21.mp4'), 'x');
   const n3 = promoPath('aisvi', r2, { version: 'a' });
-  const live = promoPath('aisvi', new URL('../../', import.meta.url).pathname);
-  (AISVI_SHORT_AD.endsWith('aisvi-ad-v21.mp4') && n3.path.endsWith('aisvi-ad-v21.mp4') && n2.path.endsWith('aisvi-ad-kakao-v45.mp4') && live.path?.endsWith('aisvi-ad-v21.mp4'))
-    ? ok('[2g] v21 3초판이 있으면 그것(저장소 실물도), 없으면 v45') : bad(`[2g] ${JSON.stringify([n3, live, AISVI_SHORT_AD])}`);
+  (n3.path.endsWith('aisvi-ad-v21.mp4') && n2.path.endsWith('aisvi-ad-kakao-v45.mp4'))
+    ? ok('[2g] v21 3초판이 있으면 그것, 없으면 v45') : bad(`[2g] ${JSON.stringify([n3])}`);
+  // [2h] 2026-12-23(Mac mini2 경유): 카톡 검색 3초판(1223)이 맨 앞, v21 은 되돌림용으로 바로 뒤.
+  writeFileSync(join(r2, 'assets/outro/aisvi-ad-kakao-1223.mp4'), 'x');
+  const n4 = promoPath('aisvi', r2, { version: 'a' }); const live = promoPath('aisvi', new URL('../../', import.meta.url).pathname);
+  (AISVI_SHORT_AD.endsWith('aisvi-ad-kakao-1223.mp4') && AISVI_SHORT_ADS[1].endsWith('aisvi-ad-v21.mp4') && n4.path.endsWith('aisvi-ad-kakao-1223.mp4') && live.path?.endsWith('aisvi-ad-kakao-1223.mp4'))
+    ? ok('[2h] 1223 판이 있으면 그것(저장소 실물도), 없으면 v21') : bad(`[2h] ${JSON.stringify([n4, live, AISVI_SHORT_ADS])}`);
   const d = promoPath('nope', mkdtempSync(join(tmpdir(), 'promo-empty-')));
   (d.path === null) ? ok('[2c] 둘 다 없으면 광고 없이') : bad(`[2c] ${JSON.stringify(d)}`);
 }

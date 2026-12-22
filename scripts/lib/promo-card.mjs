@@ -14,7 +14,9 @@ export const PROMO_FILES = { aisvi: 'assets/outro/aisvi-card.mp4', flowvium: 'as
 /** 2026-12-17 사장님(Mac mini2 경유): IR 의 v21 3초 첫 화면 판(AISVI_v21_첫화면_3초, 원본 md5 8a65a8a3…)으로 교체 — 원본은 버튼 y≈1600·제목 x>930 이라
  *  크기·위치만 0.6배(646×1150, x142·y250, 바탕은 원본 노랑 fee601)로 맞췄다. 내용·문구·색 그대로, 원본은 aisvi-ad-v21-orig.mp4.
  *  이 구간엔 채널 배경음을 깔지 않는다(IR 조건 — lib/bgm-mix tailSec). v45·v16 은 되돌림용으로 뒤에 남긴다. */
-export const AISVI_SHORT_ADS = ['assets/outro/aisvi-ad-v21.mp4', 'assets/outro/aisvi-ad-kakao-v45.mp4', 'assets/outro/aisvi-ad-kakao-v16.mp4'];
+/** 2026-12-23(Mac mini2 경유): 카톡 검색 3초판(md5 d2ae34a2…)으로 교체. v21 은 되돌림용으로 바로 뒤.
+ *  재 보니 최종 음량 뒤 앞말보다 약 2dB 크다(v21 은 약 6dB 작았다). */
+export const AISVI_SHORT_ADS = ['assets/outro/aisvi-ad-kakao-1223.mp4', 'assets/outro/aisvi-ad-v21.mp4', 'assets/outro/aisvi-ad-kakao-v45.mp4', 'assets/outro/aisvi-ad-kakao-v16.mp4'];
 export const AISVI_SHORT_AD = AISVI_SHORT_ADS[0];
 export const promoFor = (seed) => (Math.floor(Math.abs(Math.trunc(Number(seed) || 0)) / 4) % 2 === 0 ? 'aisvi' : 'flowvium');
 
