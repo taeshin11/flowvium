@@ -14,7 +14,7 @@ const names = { '005930': '삼성전자', '000660': 'SK하이닉스' }; const pr
 const f = flowStory(flow, { names, prev });
 const say = f.scenes.map((s) => s.say).join(' ');
 check(eok(-431113876800) === '4,311억' && eok(683274816000) === '6,833억' && eok(1.25e12) === '1조 2,500억', '[1] 억 표기');
-check(/8,618억/.test(say) && /7,314억/.test(say) && /6,833억/.test(say) && /93%/.test(say), '[2] 합계·두 종목·개인·비율');
+check(/8,618억/.test(say) && /7,313억/.test(say) && /6,833억/.test(say) && /93%/.test(say), '[2] 합계·두 종목·개인·비율');
 check(/4\.6%/.test(say) && /6\.2%/.test(say), '[2] 등락률은 전날 종가로');
 check(/대형주 20종목에서 외국인이/.test(f.scenes[0].say) && !/시장 전체|코스피에서/.test(say), '[3] 첫 장면 말에서 범위를 밝힌다');
 check(/60억 원 팔았/.test(f.scenes[2].say) && f.scenes[3].twist && /개인이 샀/.test(f.scenes[3].say), '[4] 끝은 개인이 거의 다 받았다');
@@ -23,7 +23,7 @@ check(flowStory({ ...flow, topForeignSell: flow.topForeignSell.map((x) => ({ ...
 const closes = [['2026-06-01', 8000], ['2026-06-22', 9114.55], ['2026-07-10', 8000], ['2026-08-10', 7200], ['2026-09-01', 7000], ['2026-11-25', 4697.51], ['2026-12-22', 5173.41]];
 const d = drawdownStory(closes); const ds = d.scenes.map((s) => s.say).join(' ');
 check(/43%/.test(ds) && /76%/.test(ds) && /10%/.test(ds), '[6] 내린 폭 43 · 되돌릴 폭 76 · 저점에서 10');
-check(/7,397/.test(ds) && /1,716포인트/.test(ds), '[6] 43% 오르면 7,397 · 1,716 모자람');
+check(/7,397/.test(ds) && /1,717포인트/.test(ds), '[6] 43% 오르면 7,397 · 1,717 모자람(9,114−7,397)');
 check(numRo('4,697') === '4,697로' && numRo('5,173') === '5,173으로' && numRo('4,692') === '4,692로', '[6b] 로/으로');
 check(/12월 22일 5,173으로 마쳤/.test(ds) && !/지금/.test(ds), '[6c] 오늘 값이 아니라 그날 종가라고 말한다');
 check(/6월 22일/.test(ds) && /11월 25일/.test(ds), '[6] 날짜');
@@ -33,6 +33,16 @@ for (const it of [f, d]) {
   check(it.scenes.length === 4 && it.scenes.every((s) => s.hook.length <= 13), `[8] ${it.id} 장면 넷·훅 한 줄`);
   check(!/사세요|파세요|매수하|매도하세요/.test(it.scenes.map((s) => s.say).join('')) && it.title.length <= 38, `[9] ${it.id} 권유 없음·제목 길이`);
   check(it.scenes.map((s) => s.say).join('').length >= 130, `[10] ${it.id} 분량`);
+}
+// [15] 12/23 지적: 화면의 9,114−7,397 은 1,717 인데 1,716 이라고 했다(반올림 전 값으로 뺐다) → 시청자가 보는 숫자끼리 맞아야 한다.
+{
+  const { assertSums } = await import('./data-short.mjs');
+  for (const it of [f, d]) { check(it.sums?.length >= 4, `[15] ${it.id} 셈 ${it.sums?.length}개를 적어 둔다`); let e = ''; try { assertSums(it); } catch (x) { e = x.message; } check(!e, `[15] ${it.id} 보이는 숫자끼리 맞는다 ${e}`); }
+  const broke = (it, from, to) => { try { assertSums({ ...it, scenes: it.scenes.map((s) => ({ ...s, say: s.say.replace(from, to) })) }); return false; } catch { return true; } };
+  check(broke(d, '1,717', '1,716') && broke(f, '7,313억', '7,314억'), '[15] 틀린 셈이면 만들지 않는다');
+  // 여러 값으로: 어떤 종가에서도 맞아야 한다
+  let bad = 0; for (let k = 0; k < 400; k++) { const hi = 3000 + ((k * 7919) % 700000) / 100, last = hi * (0.45 + ((k * 104729) % 380) / 1000), lo = last * (0.8 + ((k * 31) % 150) / 1000); const st = drawdownStory([['2026-06-01', hi * 0.9], ['2026-06-22', hi], ['2026-07-01', hi * 0.95], ['2026-08-01', hi * 0.94], ['2026-09-01', hi * 0.93], ['2026-11-25', lo], ['2026-12-22', last]]); if (!st) continue; try { assertSums(st); } catch { bad++; } }
+  check(bad === 0, `[15] 임의의 종가 400가지 중 어긋남 ${bad}`);
 }
 // [11] 12/23 지적: 다 그려진 그래프가 10초씩 서 있었다 → 문장마다 움직인다. 실제로 그려서 0.5초마다 화면이 바뀌는지 잰다.
 {
@@ -50,6 +60,8 @@ for (const it of [f, d]) {
       // 큰 숫자와 표시 글이 겹치지 않는다(12/23: '9,114' 가 큰 숫자를 덮었다) — 장면 내내 0.5초마다 본다
       let hit = ''; for (let t = 0; t <= D && !hit; t += 0.5) hit = await page.evaluate((x) => { window.setT(x); const R = [...document.querySelectorAll('text,.num,#note,#ask,#k')].filter((e) => !e.closest('#flash') && e.textContent && +getComputedStyle(e).opacity > 0.05).map((e) => { const r = document.createRange(); r.selectNodeContents(e); const q = e.tagName === 'text' ? e.getBoundingClientRect() : r.getBoundingClientRect(); const f = q.height * 0.16; return { n: e.textContent.slice(0, 12), l: q.left, r: q.right, t: q.top + f, b: q.bottom - f }; }).concat([...document.querySelectorAll('rect[id^=b]')].map((e) => { const q = e.getBoundingClientRect(); return { n: '기둥', l: q.left, r: q.right, t: q.top, b: q.bottom, col: 1 }; })); for (let i = 0; i < R.length; i++) for (let j = i + 1; j < R.length; j++) { const a = R[i], b = R[j]; if (a.col && b.col) continue; if (a.l < b.r - 2 && b.l < a.r - 2 && a.t < b.b && b.t < a.b) return `${x}초 ${a.n} × ${b.n}`; } return ''; }, t);
       check(!hit, `[12b] ${it.id} ${i + 1}번 겹침 ${hit}`);
+      const seen = await page.evaluate((x) => { window.setT(x); return document.body.innerText.replace(/\s+/g, ' ') + ' ' + [...document.querySelectorAll('text')].map((e) => e.textContent).join(' '); }, D);
+      for (const c of it.sums.filter((c) => c.screen === i)) check(seen.includes(c.shown), `[15b] ${it.id} 화면에 ${c.what} ${c.shown}`);
       check(worst <= 0.5, `[11] ${it.id} ${i + 1}번 장면 멈춘 시간 ${worst}초`); check(!out.length, `[12] ${it.id} ${i + 1}번 글자 안전영역 ${out.join(' / ')}`);
     }
     await b.close();
