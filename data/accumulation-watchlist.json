@@ -1,26 +1,27 @@
 {
-  "generatedAt": "2026-12-22T07:20:35.019Z",
+  "generatedAt": "2026-12-22T22:20:40.993Z",
   "universe": "KOSDAQ",
   "scanned": 224,
-  "count": 5,
+  "count": 3,
   "strongCount": 0,
-  "watchCount": 5,
+  "watchCount": 3,
   "officialFewAccount": 0,
   "watchlist": [
     {
-      "ticker": "021040.KQ",
-      "name": "대호특수강",
+      "ticker": "026040.KQ",
+      "name": "제이에스티나",
       "tier": "watch",
       "score": 38,
       "coFire": 2,
       "lead": [
-        "거래량 추세 41.9× 상승(지속 매집)",
-        "거래량 73.1× 급증(가격 평탄)",
+        "변동성 수축(coiling) — 돌파 압축",
+        "종가 일중 상단 70%(강한 매수 흡수)",
+        "아래꼬리 매집 3개(저가 매수받침)",
         "세력 매집(기관·외인 순매수)"
       ],
-      "runup20dPct": 5.7,
-      "runup5dPct": 5.7,
-      "medDollarVolUsd": 12100,
+      "runup20dPct": 1.3,
+      "runup5dPct": 1.4,
+      "medDollarVolUsd": 72718,
       "smartAccum": true,
       "official": null
     },
@@ -42,24 +43,6 @@
       "official": null
     },
     {
-      "ticker": "140410.KQ",
-      "name": "메지온",
-      "tier": "watch",
-      "score": 33,
-      "coFire": 2,
-      "lead": [
-        "거래량 추세 1.7× 상승",
-        "종가 일중 상단 60%",
-        "아래꼬리 매집 4개(저가 매수받침)",
-        "세력 매집(기관·외인 순매수)"
-      ],
-      "runup20dPct": 10.1,
-      "runup5dPct": 2,
-      "medDollarVolUsd": 5232050,
-      "smartAccum": true,
-      "official": null
-    },
-    {
       "ticker": "195940.KQ",
       "name": "HK이노엔",
       "tier": "watch",
@@ -73,23 +56,6 @@
       "runup20dPct": 9.4,
       "runup5dPct": -1,
       "medDollarVolUsd": 2828327,
-      "smartAccum": true,
-      "official": null
-    },
-    {
-      "ticker": "094170.KQ",
-      "name": "동운아나텍",
-      "tier": "watch",
-      "score": 26,
-      "coFire": 2,
-      "lead": [
-        "변동성 수축(coiling) — 돌파 압축",
-        "종가 일중 상단 60%",
-        "세력 매집(기관·외인 순매수)"
-      ],
-      "runup20dPct": 10.9,
-      "runup5dPct": 1.4,
-      "medDollarVolUsd": 1193346,
       "smartAccum": true,
       "official": null
     }
