@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-23T07:20:41.340Z",
+  "generatedAt": "2026-12-23T22:20:34.115Z",
   "universe": "KOSDAQ",
   "scanned": 224,
   "count": 4,
@@ -30,6 +30,23 @@
       }
     },
     {
+      "ticker": "025900.KQ",
+      "name": "동화기업",
+      "tier": "watch",
+      "score": 38,
+      "coFire": 2,
+      "lead": [
+        "거래량 추세 10.4× 상승(지속 매집)",
+        "거래량 12.6× 급증(가격 평탄)",
+        "세력 매집(기관·외인 순매수)"
+      ],
+      "runup20dPct": -6.8,
+      "runup5dPct": 0.9,
+      "medDollarVolUsd": 271433,
+      "smartAccum": true,
+      "official": null
+    },
+    {
       "ticker": "026040.KQ",
       "name": "제이에스티나",
       "tier": "watch",
@@ -48,24 +65,6 @@
       "official": null
     },
     {
-      "ticker": "053350.KQ",
-      "name": "이니텍",
-      "tier": "watch",
-      "score": 34,
-      "coFire": 2,
-      "lead": [
-        "변동성 수축(coiling) — 돌파 압축",
-        "종가 일중 상단 60%",
-        "아래꼬리 매집 4개(저가 매수받침)",
-        "세력 매집(기관·외인 순매수)"
-      ],
-      "runup20dPct": 2.2,
-      "runup5dPct": -4.4,
-      "medDollarVolUsd": 379706,
-      "smartAccum": true,
-      "official": null
-    },
-    {
       "ticker": "195940.KQ",
       "name": "HK이노엔",
       "tier": "watch",
@@ -78,7 +77,7 @@
       ],
       "runup20dPct": 9.1,
       "runup5dPct": 1.3,
-      "medDollarVolUsd": 2828327,
+      "medDollarVolUsd": 2843471,
       "smartAccum": true,
       "official": null
     }
