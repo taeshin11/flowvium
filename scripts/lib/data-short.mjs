@@ -110,7 +110,7 @@ export function inflationStory({ cpi }) {
       { hook: '물가 둔화의 함정', hookType: '인지충돌', say: `${Number(peak[0].slice(0, 4))}년 ${ym(peak[0])} ${was.toFixed(1)}%였던 미국 물가 상승률이 ${now.toFixed(1)}%로 내렸습니다. 그럼 물건값도 싸졌을까요?`,
         chart: (T, D) => barsHtml({ rows: [{ label: `${peak[0].replace('-', '.')}`, value: was, dp: 1, text: ['', '%'], color: BLUE, at: [0, 0.6] }, { label: `${last[0].replace('-', '.')}`, value: now, dp: 1, text: ['', '%'], color: BLUE, at: [0.5, 1.1] }], flash: { from: 1.25, to: 2.3, big: `${now.toFixed(1)}%`, sub: '물가 상승률이 내렸다' }, note: { at: T[1] ?? D * 0.6, text: '그럼 싸졌을까?' }, src }) },
       { hook: '100달러 장바구니', say: `2020년 1월에 100달러였던 장바구니를, ${y}년 ${ym(last[0])}에 담으면 ${P}달러입니다.`,
-        chart: (T, D) => walkHtml({ vals: basket, counter: 'round', unit: '달러', stops: [{ i: 0, at: 0, label: '100달러', color: YEL }, { i: basket.length - 1, at: D - 0.8, label: '', color: RED }], src }) },
+        chart: (T, D) => walkHtml({ vals: basket, counter: 'round', unit: '달러', stops: [{ i: 0, at: 0, label: '100달러', color: YEL, up: 110 }, { i: basket.length - 1, at: D - 0.8, label: '', color: RED }], src }) },
       { hook: '2%가 돼도 오른다', say: `상승률이 2%까지 내려가도 1년 뒤엔 ${P2}달러. 0%가 돼야 겨우 ${P}달러 그대로입니다.`,
         chart: (T, D) => barsHtml({ rows: [{ label: '지금', value: P, text: ['', '달러'], color: BLUE, at: [0, 0.8] }, { label: '1년 뒤 (2%)', value: P2, text: ['', '달러'], color: RED, at: [0.8, Math.max(1.8, (T[1] ?? D * 0.6))] }], note: { at: T[1] ?? D * 0.6, text: `0%여도 ${P}달러` }, src }) },
       { hook: `답은 -${back}%`, twist: true, endingType: '카타르시스', say: `상승률이 내린 건 덜 빠르게 오른다는 뜻입니다. ${dip ? '지난달 조금 내렸지만, ' : ''}2020년 값으로 돌아가려면 ${back}%가 떨어져야 합니다.`,
