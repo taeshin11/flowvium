@@ -32,4 +32,16 @@ for (const chart of [null, { name: '유니온머티리얼', nation: 'KOR', pts: 
   const bad = await p.evaluate(() => { const o = []; const t = document.querySelector('.s p').getBoundingClientRect(), s = document.querySelector('.s').getBoundingClientRect(); if (t.top < s.top - 1 || t.bottom > s.bottom + 1 || t.right > s.right + 1) o.push(`문장 ${Math.round(t.height)}px`); const c = document.querySelector('.c')?.getBoundingClientRect(); if (c) for (const e of document.querySelectorAll('.cn,.cv,.cd')) { const r = document.createRange(); r.selectNodeContents(e); if (r.getBoundingClientRect().right > c.right - 20) o.push(e.textContent); } return o; });
   check(!bad.length, `[9] ${chart?.name ?? '그래프 없음'} 칸 안에 든다 ${bad.join(' ')}`);
 }
-await b.close(); console.log(fail ? `\n${fail} FAIL` : '\nall PASS'); process.exit(fail ? 1 : 0);
+await b.close(); // [종가] 12/23 실측: 네이버 일별 '종가' 는 저녁 거래(넥스트레이드) 값으로 계속 바뀐다 — 문장은 180,800원인데 그래프는 181,100원 종가라고 나갔다.
+{
+  const V = await import('./brief-visuals.mjs'); const T = (c, x) => { console.log(`  ${c ? 'PASS' : 'FAIL'}  ${x}`); if (!c) process.exitCode = 1; return c; };
+  const st = V.exactStock('안랩', { items: [{ code: '053800', name: '안랩', typeCode: 'KOSDAQ', reutersCode: '053800', nationCode: 'KOR', category: 'stock' }] });
+  T(V.yahooSymbol?.(st) === '053800.KQ' && V.yahooSymbol?.({ ...st, market: 'KOSPI', code: '005930' }) === '005930.KS' && V.yahooSymbol?.({ code: 'NVDA.O', nation: 'USA' }) === null, '[종가1] 한국 종목은 정규장 종가를 주는 곳(야후) 기호로');
+  const day = (d) => Date.parse(`${d}T09:00:00+09:00`) / 1000; const rows = V.yahooDaily?.({ chart: { result: [{ meta: { gmtoffset: 32400 }, timestamp: ['2026-12-21', '2026-12-22', '2026-12-23'].map(day), indicators: { quote: [{ close: [185600, null, 180800] }] } }] } });
+  T(JSON.stringify(rows) === JSON.stringify([{ localDate: '20261221', closePrice: 185600 }, { localDate: '20261223', closePrice: 180800 }]), '[종가2] 날짜는 현지, 빈 날은 건너뛴다');
+  const real = globalThis.fetch, asked = []; const ts = Array.from({ length: 8 }, (_, i) => day(`2026-12-${16 + i}`));
+  globalThis.fetch = async (u) => { asked.push(String(u)); return { ok: true, json: async () => (/yahoo/.test(u) ? { chart: { result: [{ meta: { gmtoffset: 32400 }, timestamp: ts, indicators: { quote: [{ close: [1, 2, 3, 4, 5, 6, 7, 180800] }] } }] } } : ts.map((_, i) => ({ localDate: `202612${16 + i}`, closePrice: 181100 }))) }; };
+  const src = V.naverSource({ ua: 'x', lastDay: '2026-12-23', nowMs: Date.parse('2026-12-23T08:20:00Z') }); const p = await src.series({ code: '005930', nation: 'KOR', foreign: false, market: 'KOSPI' }); globalThis.fetch = real;
+  T(p?.at(-1)?.v === 180800 && !asked.some((u) => /stock\.naver/.test(u)), '[종가3] 한국 종목 그래프는 정규장 종가로 끝난다');
+}
+console.log(fail ? `\n${fail} FAIL` : '\nall PASS'); process.exit(fail ? 1 : 0);

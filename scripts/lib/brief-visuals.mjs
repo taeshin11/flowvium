@@ -20,7 +20,14 @@ export function nameCandidates(text) {
 /** 자동완성 응답에서 이름이 똑같은 주식 하나. */
 export function exactStock(name, json) {
   const hit = (json?.items ?? []).find((i) => i.category === 'stock' && norm(i.name) === norm(name)); if (!hit) return null;
-  return { name: hit.name, code: hit.reutersCode ?? hit.code, foreign: hit.nationCode !== 'KOR', nation: hit.nationCode };
+  return { name: hit.name, code: hit.reutersCode ?? hit.code, foreign: hit.nationCode !== 'KOR', nation: hit.nationCode, ...(hit.nationCode === 'KOR' ? { market: hit.typeCode } : {}) };
+}
+/** 한국 종목의 야후 기호. 네이버 일별 '종가' 는 저녁 거래 값으로 바뀌어 기사(정규장 종가)와 어긋난다(12/23 삼성전자 180,800 vs 181,100). */
+export const yahooSymbol = (s) => (s.nation === 'KOR' && /^\d{6}$/.test(s.code) && /^KOS(PI|DAQ)$/.test(s.market) ? `${s.code}.${s.market === 'KOSPI' ? 'KS' : 'KQ'}` : null);
+/** 야후 일별 → 네이버 일별과 같은 꼴(현지 날짜). 빈 날은 건너뛴다. */
+export function yahooDaily(j) {
+  const r = j?.chart?.result?.[0], off = Number(r?.meta?.gmtoffset ?? 0), c = r?.indicators?.quote?.[0]?.close ?? [];
+  return (r?.timestamp ?? []).map((t, i) => ({ localDate: new Date((t + off) * 1000).toISOString().slice(0, 10).replace(/-/g, ''), closePrice: c[i] })).filter((x) => Number(x.closePrice) > 0);
 }
 /** 이 이름으로 그래프를 붙여도 되나. */
 export function nameOk(name, heading) {
@@ -98,7 +105,11 @@ export function naverSource({ ua, lastDay, nowMs = Date.now(), log = () => {} })
   const once = (map, key, fn) => { if (!map.has(key)) map.set(key, fn().catch((e) => { log(`[그래프] ${key} 못 받음 — ${String(e.message).slice(0, 80)}`); return null; })); return map.get(key); };
   return {
     lookup: (n) => once(names, n, async () => exactStock(n, await get(`https://ac.stock.naver.com/ac?q=${encodeURIComponent(n)}&target=stock`))),
-    series: (s) => once(ser, s.code, async () => parseSeries(await get(chartUrl('item', s.code, s.foreign, nowMs)), lastDay)),
+    series: (s) => once(ser, s.code, async () => {
+      if (s.nation !== 'KOR') return parseSeries(await get(chartUrl('item', s.code, s.foreign, nowMs)), lastDay);
+      const y = yahooSymbol(s); if (!y) return null;
+      return parseSeries(yahooDaily(await get(`https://query1.finance.yahoo.com/v8/finance/chart/${y}?interval=1d&range=1mo`, 'Mozilla/5.0')), lastDay);
+    }),
     intraday: async (q, day) => { const d = String(day).replace(/-/g, ''); try { if (YH[q.code]) return parseIntraday(yahooRows(await get(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(YH[q.code])}?interval=5m&range=5d`, 'Mozilla/5.0')), day, q.close, q.pct); return parseIntraday(await get(`https://api.stock.naver.com/chart/${q.code.startsWith('.') ? 'foreign' : 'domestic'}/index/${q.code}/minute?startDateTime=${d}0000&endDateTime=${d}2359`), day, q.close, q.pct); } catch (e) { log(`[그래프] ${q.name} 하루 흐름 못 받음 — ${String(e.message).slice(0, 80)}`); return null; } },
     index: (code, name) => once(ser, code, async () => { const pts = parseSeries(await get(chartUrl('index', code, code.startsWith('.'), nowMs)), lastDay); return pts ? { name, code, index: true, pts } : null; }),
   };
