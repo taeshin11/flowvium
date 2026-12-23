@@ -1,5 +1,6 @@
 import { logger, loggedRedisSet} from '@/lib/logger';
 import { YAHOO_HEADERS } from '@/lib/yahoo-finance';
+import { enoughAssets } from '@/lib/capital-save.mjs';
 import { logRotationSignals, getEffectiveThresholds } from '@/lib/signal-accuracy';
 import { calendarReturn, staleTickers, lastBarDate, parseNasdaqClose, appendClose, detectLastBarDistribution, applyDistributions, distributionFactorsFromEvents, unixToExchangeDate, yahooTail, type YahooQuoteMeta } from '@/lib/period-return.mjs';
 /**
@@ -977,6 +978,13 @@ export async function GET(req: Request) {
     };
   }).filter(s => s.ret4w != null || s.ret13w != null);
 
+  // 2026-12-23: 시세가 절반도 안 온 회차는 저장하지 않고 지난 자료를 낸다. 강제 갱신은 위에서 지난 자료를 안 읽었으니 여기서 읽는다.
+  const hasData = enoughAssets(results.length, ASSETS.length);
+  if (!hasData && !staleResult && redis) {
+    try { staleResult = (await redis.get<object>(`${STALE_KEY_PREFIX}:${twelveKey ? 'twelve' : 'yahoo'}`)) ?? (await redis.get<object>(`${STALE_KEY_PREFIX}:any`)); }
+    catch (e) { logger.warn('capital-flows', 'cache_read_error', { error: e }); }
+  }
+
   const response = {
     assets: results, flow, goldVsDollar, countryFlow, factorPerformance, sectorPerformance,
     dataSource: sourceSummary || dataSource,
@@ -991,19 +999,16 @@ export async function GET(req: Request) {
     updatedAt: new Date().toISOString(),
   };
 
-  const hasData = results.length > 0;
   // 분배 기록을 못 읽은 응답은 조정이 빠졌을 수 있다 — 캐시에 남기지 않는다(다음 요청이 다시 만든다).
-  if (redis && distReadOk) {
+  if (redis && distReadOk && hasData) {
     try {
       const staleKey = `${STALE_KEY_PREFIX}:${twelveKey ? 'twelve' : 'yahoo'}`;
       await loggedRedisSet(redis, 'api.capital-flows', cacheKey, response, { ex: CACHE_TTL });
-      if (hasData) {
-        // Write source-specific and universal stale keys — universal survives source changes
-        await Promise.all([
-          loggedRedisSet(redis, 'api.capital-flows', staleKey, response, {}),
-          loggedRedisSet(redis, 'api.capital-flows', `${STALE_KEY_PREFIX}:any`, response, {}),
-        ]);
-      }
+      // Write source-specific and universal stale keys — universal survives source changes
+      await Promise.all([
+        loggedRedisSet(redis, 'api.capital-flows', staleKey, response, {}),
+        loggedRedisSet(redis, 'api.capital-flows', `${STALE_KEY_PREFIX}:any`, response, {}),
+      ]);
       logger.info('capital-flows', 'cache_saved', { assets: results.length, failedTickers: sourceCount['failed'] ?? 0 });
 
       // Karpathy Loop: 로테이션 신호 저장 (1W/4W/13W 각각)
@@ -1025,7 +1030,7 @@ export async function GET(req: Request) {
 
   // All price sources failed — serve stale cache to preserve flow-analysis downstream
   if (!hasData && staleResult) {
-    logger.info('capital-flows', 'stale_fallback', { note: 'All price sources failed, serving stale' });
+    logger.info('capital-flows', 'stale_fallback', { assets: results.length, failedTickers: sourceCount['failed'] ?? 0 });
     return NextResponse.json({ ...(staleResult as object), stale: true }, { headers: CDN_HEADERS });
   }
 

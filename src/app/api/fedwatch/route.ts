@@ -8,13 +8,14 @@ import { logger, loggedRedisSet} from '@/lib/logger';
  *   - 현재 목표범위·실효금리 = FRED DFEDTARL/DFEDTARU/DFF(그때그때)
  *   - 회의 뒤 금리 = 회의 다음 달 ZQ 선물(Yahoo) 내재금리
  *   - 지난 회의는 내보내지 않는다. 기준을 못 받으면 확률을 지어내지 않고 meetings 를 비운다(source 에 이유).
- * FOMC 일정(결정일)은 연준 공식 달력 — 구조 데이터라 코드에 둔다. 2027 일정은 확인 전이라 넣지 않았다.
+ * FOMC 일정은 lib/fomc-dates(연준 공식 달력).
  * Cache: 4h Redis
  */
 import { NextResponse } from 'next/server';
 import { createRedis } from '@/lib/redis';
 import { computeMeetings, postMeetingContract, fedwatchCacheKey, type FomcMeetingCalc } from '@/lib/fedwatch-calc';
 import { parseFredCsv } from '@/lib/fred-csv';
+import { fomcKst } from '@/lib/fomc-dates.mjs';
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
 
@@ -35,8 +36,8 @@ export interface FedWatchData {
   source: string;
 }
 
-// 연준 공식 2026 FOMC 결정일(2일 회의의 둘째 날). 9/17 인상은 FRED DFEDTARU 변경일(2026-09-17)과 일치.
-const FOMC_DATES = ['2026-01-28', '2026-03-18', '2026-04-29', '2026-06-18', '2026-07-30', '2026-09-17', '2026-10-29', '2026-12-10'];
+// 회의일은 lib/fomc-dates 한 곳에서(한국 날짜).
+const FOMC_DATES = fomcKst();
 
 async function fredLatest(id: string): Promise<{ date: string; value: number } | null> {
   try {
@@ -64,13 +65,13 @@ async function build(): Promise<FedWatchData & { liveData: boolean }> {
   const [lo, hi, dff] = await Promise.all([fredLatest('DFEDTARL'), fredLatest('DFEDTARU'), fredLatest('DFF')]);
   const empty = (what: string) => ({ currentTargetLow: lo?.value ?? null, currentTargetHigh: hi?.value ?? null,
     currentRateMid: lo && hi ? (lo.value + hi.value) / 2 : null, effectiveRate: dff?.value ?? null, meetings: [],
-    yearEndImpliedRate: null, totalImpliedCuts: null, totalChangeBps: null, updatedAt: new Date().toISOString(), source: `${what} 수신 실패 — 확률 계산 안 함`, liveData: false });
-  if (!lo || !hi || !dff) return empty('FRED');
+    yearEndImpliedRate: null, totalImpliedCuts: null, totalChangeBps: null, updatedAt: new Date().toISOString(), source: `${what} — 확률 계산 안 함`, liveData: false });
+  if (!lo || !hi || !dff) return empty('FRED 수신 실패');
   const contracts = Array.from(new Set(FOMC_DATES.filter((d) => d >= today).map(postMeetingContract)));
   const prices: Record<string, number> = {};
   await Promise.all(contracts.map(async (c) => { const p = await zqPrice(c); if (p != null) prices[c] = p; }));
   const meetings = computeMeetings({ dates: FOMC_DATES, prices, effr: dff.value, targetLow: lo.value, targetHigh: hi.value, today });
-  if (!meetings.length) return empty('ZQ');
+  if (!meetings.length) return empty(contracts.length ? 'ZQ 수신 실패' : '남은 회의 일정 없음(lib/fomc-dates)');
   const last = meetings[meetings.length - 1];
   return {
     currentTargetLow: lo.value, currentTargetHigh: hi.value, currentRateMid: (lo.value + hi.value) / 2, effectiveRate: dff.value,

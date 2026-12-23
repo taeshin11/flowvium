@@ -14,6 +14,7 @@ const nextConfig = {
   //   중단 구간이 빌드 전체 시간에서 서버 재시작 몇 초로 줄고, 실패해도 가동본은 그대로 남는다.
   //   미지정 시 기존과 동일한 '.next' — 배포 경로의 기본 동작은 바뀌지 않는다.
   distDir: process.env.NEXT_DIST_DIR || '.next',
+  experimental: { instrumentationHook: true },   // src/instrumentation.ts — 서버의 연결 대기 시간
 };
 
 export default withNextIntl(nextConfig);

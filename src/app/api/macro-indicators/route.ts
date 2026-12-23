@@ -18,6 +18,7 @@ import { createRedis } from '@/lib/redis';
 import type { Redis } from '@upstash/redis';
 import { parseFredCsv } from '@/lib/fred-csv';
 import { yoyPair } from '@/lib/yoy.mjs';
+import { FOMC_DECISIONS } from '@/lib/fomc-dates.mjs';
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
 
@@ -495,18 +496,9 @@ function buildCascade(id: string, surprise: 'beat' | 'miss' | 'inline' | 'pendin
   return surprise === 'beat' ? def.beat : def.miss;
 }
 
-// Annual update: refresh this list when the Federal Reserve publishes the next year's FOMC calendar.
-const FOMC_DATES_UPCOMING = [
-  '2026-01-29', '2026-03-19', '2026-04-29',
-  '2026-06-17', '2026-07-29', '2026-09-16',
-  '2026-10-28', '2026-12-09',
-  '2027-01-29', '2027-03-18', '2027-04-30',
-  '2027-06-17', '2027-07-29', '2027-09-16',
-  '2027-10-28', '2027-12-09',
-];
 function nextFomcDate(): string {
   const today = new Date().toISOString().slice(0, 10);
-  return FOMC_DATES_UPCOMING.find(d => d > today) ?? FOMC_DATES_UPCOMING[FOMC_DATES_UPCOMING.length - 1];
+  return (FOMC_DECISIONS.find((d) => d.date >= today) ?? FOMC_DECISIONS[FOMC_DECISIONS.length - 1]).date;
 }
 
 // ── BEA/BLS release schedule — auto-advance nextRelease after each date passes ─

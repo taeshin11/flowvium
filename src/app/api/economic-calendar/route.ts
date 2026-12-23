@@ -12,6 +12,7 @@
  */
 import { NextResponse } from 'next/server';
 import { createRedis } from '@/lib/redis';
+import { FOMC_DECISIONS, decisionUtcTime } from '@/lib/fomc-dates.mjs';
 import type { Redis } from '@upstash/redis';
 import { logger, loggedRedisSet } from '@/lib/logger';
 
@@ -43,19 +44,7 @@ export interface EconCalResponse {
   updatedAt: string;
 }
 
-// FOMC decision dates 2026 — dates and estimates only (NO hardcoded actuals).
-// Actual rates are fetched live from FRED DFEDTARU series via fetchFredActualRate().
-// Estimates are ZQ futures consensus — updated when market consensus shifts significantly.
-const FOMC_2026: Array<{ date: string; time: string; prev: number; estimate: number }> = [
-  { date: '2026-01-29', time: '19:00:00', prev: 4.25, estimate: 4.25 },
-  { date: '2026-03-19', time: '18:00:00', prev: 4.25, estimate: 4.00 },
-  { date: '2026-04-29', time: '18:00:00', prev: 3.75, estimate: 3.75 },
-  { date: '2026-06-17', time: '18:00:00', prev: 3.75, estimate: 3.75 },
-  { date: '2026-07-29', time: '18:00:00', prev: 3.75, estimate: 3.75 },
-  { date: '2026-09-16', time: '18:00:00', prev: 3.75, estimate: 3.50 },
-  { date: '2026-10-28', time: '18:00:00', prev: 3.50, estimate: 3.50 },
-  { date: '2026-12-09', time: '19:00:00', prev: 3.50, estimate: 3.25 },
-];
+// 회의일은 lib/fomc-dates. 손으로 적던 예상·직전 금리는 뺐다(2026-12-23: 12월 예상 3.25 로 적혀 있었고 실제 상단은 4.25).
 
 // FRED DFEDTARU: 실제 금리 상한 (Federal Funds Target Rate Upper) 조회
 // 과거 FOMC 회의 결과를 live로 확인 — 하드코딩 actual 대신 사용
@@ -121,18 +110,19 @@ async function fetchFredReleaseEvents(from: string, to: string): Promise<EconCal
 
 function injectFomcEvents(events: EconCalEvent[], from: string, to: string, currentRate: number | null): EconCalEvent[] {
   const today = new Date().toISOString().slice(0, 10);
-  const fomc = FOMC_2026
+  const lastDecided = FOMC_DECISIONS.filter((f) => f.date < today).at(-1)?.date;
+  const fomc = FOMC_DECISIONS
     .filter(f => f.date >= from && f.date <= to)
     .map(f => ({
       date: f.date,
-      time: f.time,
+      time: decisionUtcTime(f.date),
       country: 'US',
       event: 'FOMC Rate Decision (Fed Funds Target)',
       impact: 'high' as const,
-      // past meeting: use FRED live rate as actual; future: null
-      actual: f.date < today ? currentRate : null,
-      estimate: f.estimate,
-      prev: f.prev,
+      // 지금 금리(FRED)는 마지막으로 끝난 회의의 결과이고, 다음 회의의 직전값이다. 그 밖은 모르므로 비운다.
+      actual: f.date === lastDecided ? currentRate : null,
+      estimate: null,
+      prev: f.date >= today ? currentRate : null,
       unit: '%',
     }));
   if (!fomc.length) return events;

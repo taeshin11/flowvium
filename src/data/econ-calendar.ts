@@ -1,3 +1,5 @@
+import { FOMC_DECISIONS, shiftDay } from '../lib/fomc-dates.mjs';
+
 export type EventImpact = 'high' | 'medium' | 'low';
 
 export interface EconEvent {
@@ -11,37 +13,16 @@ export interface EconEvent {
   noteKo?: string;
 }
 
+// 연준 회의는 공식 일정 한 파일에서 만든다(lib/fomc-dates) — 여기 적어 둔 2027 날짜가 공식과 달랐다(2026-12-23).
+const FOMC_EVENTS: EconEvent[] = FOMC_DECISIONS.flatMap(({ date, sep }): EconEvent[] => [
+  { date: shiftDay(date, -1), time: 'All day', title: 'FOMC Meeting Day 1', titleKo: 'FOMC 1일차', category: 'Fed', impact: 'high' },
+  { date, time: '14:00 ET', title: `FOMC Rate Decision${sep ? ' + SEP/Dot Plot' : ''}`, titleKo: `FOMC 금리 결정${sep ? ' + 점도표' : ''}`, category: 'Fed', impact: 'high' },
+]);
+
 // Static fallback economic calendar for major US macro events.
 // Annual update: refresh after Fed/BLS/BEA/Census publish official next-year calendars.
 export const ECON_EVENTS: EconEvent[] = [
-  { date: '2026-04-29', time: 'All day', title: 'FOMC Meeting Day 1', titleKo: 'FOMC 1일차', category: 'Fed', impact: 'high' },
-  { date: '2026-04-30', time: '14:00 ET', title: 'FOMC Rate Decision + Powell Press Conference', titleKo: 'FOMC 금리 결정 + 파월 기자회견', category: 'Fed', impact: 'high' },
-  { date: '2026-06-09', time: 'All day', title: 'FOMC Meeting Day 1', titleKo: 'FOMC 1일차', category: 'Fed', impact: 'high' },
-  { date: '2026-06-10', time: '14:00 ET', title: 'FOMC Rate Decision + SEP/Dot Plot', titleKo: 'FOMC 금리 결정 + 점도표', category: 'Fed', impact: 'high', note: 'Summary of Economic Projections', noteKo: '경제전망요약 발표' },
-  { date: '2026-07-28', time: 'All day', title: 'FOMC Meeting Day 1', titleKo: 'FOMC 1일차', category: 'Fed', impact: 'high' },
-  { date: '2026-07-29', time: '14:00 ET', title: 'FOMC Rate Decision', titleKo: 'FOMC 금리 결정', category: 'Fed', impact: 'high' },
-  { date: '2026-09-15', time: 'All day', title: 'FOMC Meeting Day 1', titleKo: 'FOMC 1일차', category: 'Fed', impact: 'high' },
-  { date: '2026-09-16', time: '14:00 ET', title: 'FOMC Rate Decision + SEP/Dot Plot', titleKo: 'FOMC 금리 결정 + 점도표', category: 'Fed', impact: 'high' },
-  { date: '2026-10-27', time: 'All day', title: 'FOMC Meeting Day 1', titleKo: 'FOMC 1일차', category: 'Fed', impact: 'high' },
-  { date: '2026-10-28', time: '14:00 ET', title: 'FOMC Rate Decision', titleKo: 'FOMC 금리 결정', category: 'Fed', impact: 'high' },
-  { date: '2026-12-08', time: 'All day', title: 'FOMC Meeting Day 1', titleKo: 'FOMC 1일차', category: 'Fed', impact: 'high' },
-  { date: '2026-12-09', time: '14:00 ET', title: 'FOMC Rate Decision + SEP/Dot Plot', titleKo: 'FOMC 금리 결정 + 점도표', category: 'Fed', impact: 'high' },
-  { date: '2027-01-28', time: 'All day', title: 'FOMC Meeting Day 1', titleKo: 'FOMC 1일차', category: 'Fed', impact: 'high' },
-  { date: '2027-01-29', time: '14:00 ET', title: 'FOMC Rate Decision', titleKo: 'FOMC 금리 결정', category: 'Fed', impact: 'high' },
-  { date: '2027-03-17', time: 'All day', title: 'FOMC Meeting Day 1', titleKo: 'FOMC 1일차', category: 'Fed', impact: 'high' },
-  { date: '2027-03-18', time: '14:00 ET', title: 'FOMC Rate Decision + SEP/Dot Plot', titleKo: 'FOMC 금리 결정 + 점도표', category: 'Fed', impact: 'high' },
-  { date: '2027-04-29', time: 'All day', title: 'FOMC Meeting Day 1', titleKo: 'FOMC 1일차', category: 'Fed', impact: 'high' },
-  { date: '2027-04-30', time: '14:00 ET', title: 'FOMC Rate Decision', titleKo: 'FOMC 금리 결정', category: 'Fed', impact: 'high' },
-  { date: '2027-06-16', time: 'All day', title: 'FOMC Meeting Day 1', titleKo: 'FOMC 1일차', category: 'Fed', impact: 'high' },
-  { date: '2027-06-17', time: '14:00 ET', title: 'FOMC Rate Decision + SEP/Dot Plot', titleKo: 'FOMC 금리 결정 + 점도표', category: 'Fed', impact: 'high' },
-  { date: '2027-07-28', time: 'All day', title: 'FOMC Meeting Day 1', titleKo: 'FOMC 1일차', category: 'Fed', impact: 'high' },
-  { date: '2027-07-29', time: '14:00 ET', title: 'FOMC Rate Decision', titleKo: 'FOMC 금리 결정', category: 'Fed', impact: 'high' },
-  { date: '2027-09-15', time: 'All day', title: 'FOMC Meeting Day 1', titleKo: 'FOMC 1일차', category: 'Fed', impact: 'high' },
-  { date: '2027-09-16', time: '14:00 ET', title: 'FOMC Rate Decision + SEP/Dot Plot', titleKo: 'FOMC 금리 결정 + 점도표', category: 'Fed', impact: 'high' },
-  { date: '2027-10-27', time: 'All day', title: 'FOMC Meeting Day 1', titleKo: 'FOMC 1일차', category: 'Fed', impact: 'high' },
-  { date: '2027-10-28', time: '14:00 ET', title: 'FOMC Rate Decision', titleKo: 'FOMC 금리 결정', category: 'Fed', impact: 'high' },
-  { date: '2027-12-08', time: 'All day', title: 'FOMC Meeting Day 1', titleKo: 'FOMC 1일차', category: 'Fed', impact: 'high' },
-  { date: '2027-12-09', time: '14:00 ET', title: 'FOMC Rate Decision + SEP/Dot Plot', titleKo: 'FOMC 금리 결정 + 점도표', category: 'Fed', impact: 'high' },
+  ...FOMC_EVENTS,
 
   { date: '2026-04-30', time: '08:30 ET', title: 'Q1 2026 GDP (Advance)', titleKo: '2026년 1분기 GDP 속보치', category: 'GDP', impact: 'high' },
   { date: '2026-05-28', time: '08:30 ET', title: 'Q1 2026 GDP (2nd Estimate)', titleKo: '2026년 1분기 GDP 2차 추정치', category: 'GDP', impact: 'medium' },
