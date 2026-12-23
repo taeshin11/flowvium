@@ -1,7 +1,7 @@
 {
- "at": "2026-12-23T07:20:00.149Z",
- "recorded": 192,
- "scored": 190,
+ "at": "2026-12-23T22:20:00.161Z",
+ "recorded": 194,
+ "scored": 192,
  "contaminated": {
   "n": 4,
   "ids": [
@@ -16,15 +16,15 @@
  },
  "coverage": {
   "kr": {
-   "sessions": 48,
-   "recorded": 47,
+   "sessions": 47,
+   "recorded": 46,
    "missing": [
     "2026-11-24"
    ]
   },
   "us": {
-   "sessions": 47,
-   "recorded": 46,
+   "sessions": 48,
+   "recorded": 47,
    "missing": [
     "2026-11-23"
    ]
@@ -32,33 +32,33 @@
  },
  "overall": {
   "us": {
-   "n": 92,
+   "n": 94,
    "report": {
     "calls": 50,
     "hits": 22,
-    "abstain": 42,
+    "abstain": 44,
     "hitRate": 0.44
    },
    "base": {
-    "brier": 0.2535747763779807,
+    "brier": 0.2525119676942162,
     "calibration": [
      {
       "bin": "0.4-0.5",
-      "n": 92,
-      "meanP": 0.4511330505063196,
-      "observed": 0.5108695652173914
+      "n": 94,
+      "meanP": 0.4511351248893217,
+      "observed": 0.5
      }
     ],
     "skill": 0
    },
    "clim": {
-    "brier": 0.2535747763779807,
+    "brier": 0.2525119676942162,
     "calibration": [
      {
       "bin": "0.4-0.5",
-      "n": 92,
-      "meanP": 0.4511330505063196,
-      "observed": 0.5108695652173914
+      "n": 94,
+      "meanP": 0.4511351248893217,
+      "observed": 0.5
      }
     ],
     "skill": 0
@@ -1048,33 +1048,33 @@
     }
    },
    "us": {
-    "n": 4,
+    "n": 6,
     "report": {
      "calls": 4,
      "hits": 2,
-     "abstain": 0,
+     "abstain": 2,
      "hitRate": 0.5
     },
     "base": {
-     "brier": 0.25242907986858704,
+     "brier": 0.23616030932607432,
      "calibration": [
       {
        "bin": "0.4-0.5",
-       "n": 4,
-       "meanP": 0.4512713818509948,
-       "observed": 0.5
+       "n": 6,
+       "meanP": 0.451257770069803,
+       "observed": 0.3333333333333333
       }
      ],
      "skill": 0
     },
     "clim": {
-     "brier": 0.25242907986858704,
+     "brier": 0.23616030932607432,
      "calibration": [
       {
        "bin": "0.4-0.5",
-       "n": 4,
-       "meanP": 0.4512713818509948,
-       "observed": 0.5
+       "n": 6,
+       "meanP": 0.451257770069803,
+       "observed": 0.3333333333333333
       }
      ],
      "skill": 0
