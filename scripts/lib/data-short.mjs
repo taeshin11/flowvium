@@ -138,7 +138,7 @@ export function jobsStory({ month, prevMonth, payChg, u, uPrev, unemp, emp, labo
       { hook: '다 취직했을까?', say: `그럼 다 취직했을까요? 아닙니다. 일하는 사람은 ${man(emp)} 명 늘었을 뿐입니다.`,
         chart: (T, D) => barsHtml({ rows: [ppl('실업자', unemp, BLUE, [0, 0.8]), ppl('일하는 사람', emp, RED, span(T, 2, D, 0.7))], src }) },
       { hook: `${man(labor)} 명이 빠졌다`, twist: true, endingType: '카타르시스', say: `나머지 ${man(labor)} 명은 아예 노동시장 밖으로 빠졌습니다. 실업률이 내렸다고 일자리가 좋아진 건 아닙니다.`,
-        chart: (T, D) => barsHtml({ rows: [ppl('일하는 사람', emp, RED, [0, 0.6]), ppl('노동시장 밖으로', labor, YEL, [0.6, Math.max(2, (T[1] ?? D * 0.5) - 0.3)])].map((r, i) => (i ? { ...r, text: ['', ''] } : r)), note: { at: T[1] ?? D * 0.5, text: `합치면 ${man(unemp)} 명` }, src }) },
+        chart: (T, D) => barsHtml({ rows: [ppl('일하는 사람', emp, RED, [0, 0.6]), ppl('밖으로', labor, YEL, [0.6, Math.max(2, (T[1] ?? D * 0.5) - 0.3)])].map((r, i) => (i ? { ...r, text: ['', ''] } : r)), note: { at: T[1] ?? D * 0.5, text: `합치면 ${man(unemp)} 명` }, src }) },
     ],
     sums: [
       { what: '실업자 감소 = 취직 + 빠짐', calc: emp - labor, n: -unemp, shown: `${man(unemp)} 명`, screen: 3 }, { what: '빠진 사람', calc: -unemp - emp, n: -labor, shown: `${man(labor)} 명`, screen: 3 },

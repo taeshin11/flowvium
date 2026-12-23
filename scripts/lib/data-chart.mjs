@@ -11,7 +11,7 @@ body{width:1080px;height:830px;background:linear-gradient(170deg,#142544,#0a101c
 text{font-family:'Apple SD Gothic Neo',sans-serif;font-weight:800}.src{position:absolute;left:90px;bottom:16px;font-size:24px;color:#9fb0cc;font-weight:600}
 .num{font-variant-numeric:tabular-nums;white-space:nowrap}</style></head><body>${body}<div class="src">${src}</div><script>
 window.C=(x)=>Math.max(0,Math.min(1,x));window.E=(x)=>1-Math.pow(1-C(x),3);window.S=(x)=>{x=C(x);return x*x*(3-2*x)};
-window.F=(v,d)=>Number(v).toLocaleString('en-US',{minimumFractionDigits:d||0,maximumFractionDigits:d||0});(()=>{${js}})();window.setT(0);</script></body></html>`;
+window.M=(k)=>{const n=Math.max(1,Math.round(k)),m=Math.floor(n/10),r=n%10;return (m?m+'만':'')+(m&&r?' ':'')+(r?r+'천':'')};window.F=(v,d)=>Number(v).toLocaleString('en-US',{minimumFractionDigits:d||0,maximumFractionDigits:d||0});(()=>{${js}})();window.setT(0);</script></body></html>`;
 
 /** 화면 표본 — n 점으로 줄이되 keep 번호는 남긴다. */
 const thin = (vals, keep) => vals.map((v, i) => [i, v]).filter(([i]) => i % 1 === 0 || keep.includes(i));
@@ -64,7 +64,7 @@ export function barsHtml({ rows, note = null, flash = null, max: M = null, src }
 ${note ? `<div id="note" style="position:absolute;left:90px;width:840px;top:${rows.length === 1 ? 620 : 660}px;font-size:84px;color:${YEL};text-align:center;white-space:nowrap">${note.text}</div>` : ''}
 <div id="flash"><div class="num" style="font-size:220px;line-height:1;letter-spacing:-8px;white-space:nowrap">${flash?.big ?? ''}</div><div style="font-size:84px;margin-top:16px">${flash?.sub ?? ''}</div></div>`,
   `const R=${JSON.stringify(rows.map((r) => ({ v: Math.abs(r.value) / max * 100, n: r.count ?? Math.abs(r.value), pre: r.text[0], post: r.text[1], at: r.at, dp: r.dp ?? 0, end: r.end ?? null })))},no=${JSON.stringify(note && { at: note.at })},fl=${JSON.stringify(flash && { from: flash.from, to: flash.to })},$=(i)=>document.getElementById(i);
-window.setT=(t)=>{R.forEach((r,i)=>{const q=S((t-r.at[0])/(r.at[1]-r.at[0]));$('b'+i).style.width=Math.max(1.5,r.v*q)+'%';$('t'+i).textContent=r.pre+(q>=1&&r.end?r.end:F(r.n*q,r.dp))+r.post;$('t'+i).style.opacity=t>=r.at[0]?1:0;const on=q>=1;$('b'+i).style.filter=on?'brightness('+(1+0.12*Math.sin((t-r.at[1])*4))+')':'none'});
+window.setT=(t)=>{R.forEach((r,i)=>{const q=S((t-r.at[0])/(r.at[1]-r.at[0]));$('b'+i).style.width=Math.max(1.5,r.v*q)+'%';$('t'+i).textContent=r.pre+(r.end?(q>=1?r.end:M(r.n*q)+r.end.replace(/^[^ ]*(?: \d+천)?/,'')):F(r.n*q,r.dp))+r.post;$('t'+i).style.opacity=t>=r.at[0]?1:0;const on=q>=1;$('b'+i).style.filter=on?'brightness('+(1+0.12*Math.sin((t-r.at[1])*4))+')':'none'});
  if(no){$('note').style.opacity=E((t-no.at)/0.4);$('note').style.transform='scale('+(1+0.04*Math.sin(Math.max(0,t-no.at)*4))+')'}
  $('flash').style.display=fl&&t>=fl.from&&t<fl.to?'flex':'none';}`, src);
 }
