@@ -17,7 +17,7 @@
  */
 import { chromium } from 'playwright';
 import { resolve, join } from 'path';
-import { mkdirSync, readFileSync } from 'fs';
+import { mkdirSync, readFileSync, existsSync } from 'fs';
 import { ROOT } from './lib/project-root.mjs';
 import { PIN_LINE } from './lib/ad-line.mjs';
 import { needsPin, writeEntry, alreadyEntry, verifiedEntry, judgeViewer, dueChecks, rewriteTargets, freshReserve, pinBudgetOk, isNetworkError } from './lib/pin-state.mjs';
@@ -58,6 +58,8 @@ const FIX = argv.includes('--fix-long-url');
 // 2026-11-25 --rewrite: 옛 문구(aisviagent) 고정 댓글을 지우지 않고 ⋮ → 수정으로 새 문구로(고정 유지). --ids 로 조회 높은 편부터, 하루 --max(20) 편.
 // --rewrite-due: 대상을 원장(단 적 있고 안 고친 편)·조회수(API)로 스스로 고른다 — cron-runner pin-rewrite 가 매일 부른다.
 const REWRITE_DUE = argv.includes('--rewrite-due');
+// 12/23: 하루 편집 수를 다른 일에 쓰는 동안 쉰다 — logs/pause-pin-rewrite 를 지우면 다시 돈다.
+if (REWRITE_DUE && existsSync(resolve(ROOT, 'logs/pause-pin-rewrite'))) { console.log('고정 댓글 고쳐 쓰기 쉼 — logs/pause-pin-rewrite'); process.exit(0); }
 const REWRITE = argv.includes('--rewrite') || REWRITE_DUE;
 const rewrittenToday = () => Object.values(state).filter((e) => e?.rewrittenAt && kstDay(e.rewrittenAt) === kstDay(new Date().toISOString())).length;   // 달지 않고 시청자 화면 재확인만(--then-verify 초 뒤, 기본 0)
 // --due 는 cron-runner 가 띄워 출력이 남지 않는다 — logs/pin-comment.log 에도 적는다(발행 직후 달기와 같은 파일).

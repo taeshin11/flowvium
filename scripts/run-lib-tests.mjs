@@ -28,8 +28,9 @@ const SKIP_CODE = 77;
 const STRICT = process.argv.includes('--strict') || process.env.LIB_TEST_STRICT === '1';
 let pass = 0; const failed = []; const skipped = [];
 for (const f of files) {
+  // 시험은 지금 켜 둔 스위치(.env.local)에 흔들리지 않게 끈 값으로 돈다 — 켠 동작은 각 시험이 스스로 켜서 본다(12/23).
   const r = spawnSync(process.execPath, [resolve(LIB, f), ...(STRICT ? ['--strict'] : [])],
-    { encoding: 'utf8', timeout: 600000, env: { ...process.env, ...(STRICT ? { LIB_TEST_STRICT: '1' } : {}) } });
+    { encoding: 'utf8', timeout: 600000, env: { ...process.env, RIGHTS_CLEAR_ONLY: '0', BRAND_CARD_ONLY: '0', ...(STRICT ? { LIB_TEST_STRICT: '1' } : {}) } });
   if (r.status === 0) { pass++; if (!QUIET) console.log(`  ✅ ${f}`); }
   else if (r.status === SKIP_CODE) {
     skipped.push(f);

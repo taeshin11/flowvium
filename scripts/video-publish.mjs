@@ -311,7 +311,9 @@ if (USE_EXISTING) {
         // 10/28 저녁 사장님: 점수를 못 받은 썸네일은 안 올린다 → 상식 편은 표지가 미리 통과한 것만(evergreen-fill 표지 점검).
         const ev = pickEvergreen({ dir: evergreenDir(), isPublished: (k) => ever.has(normalizeIssueKey(k)), ok: gateOn() ? coverPassed : undefined, prev });   // 11/02: 관문을 끄면 표지 통과를 안 따진다
         if (ev) {
-          promoteSpare(ev, STAGE, LOCALE);
+          const { promoFor } = await import('./lib/promo-card.mjs'); const { shortsPublishedCount } = await import('./lib/db.mjs');
+          const done = promoteSpare(ev, STAGE, LOCALE, { promo: promoFor(shortsPublishedCount()) });
+          log(`끝 카드: ${done.promo ?? '없음'}`);
           log(`예비로 올린다 — ${why} · 뉴스 예비가 없어 상시 쇼츠 "${ev.meta.title}"`);
           return true;
         }

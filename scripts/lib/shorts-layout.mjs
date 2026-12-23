@@ -19,6 +19,7 @@
  *
  * 색은 사용자 기존 방침을 따른다(썸네일 노랑·빨강 글씨) — 훅 강조는 노랑, 캡션은 형광 연두.
  */
+import { switchOn } from './live-switch.mjs';
 
 /** 쇼츠 기본 기하. 유튜브 쇼츠는 1080×1920 이 표준이다. */
 /**
@@ -301,10 +302,11 @@ for(const B of document.querySelectorAll('[data-safe-bottom]')){const lo=+B.data
  * 위쪽·좌우는 조금만 자른다. 뉴스 사진은 인물이 가운데 위쪽에 오는 일이 많아
  * 위를 많이 자르면 얼굴이 날아간다(이 저장소의 "소재를 잘라내지 않는다" 규칙의 취지다).
  */
+const KEEP_EDGES = switchOn('RIGHTS_CLEAR_ONLY');   // 12/23 권리 분명 모드: 사진을 자르지 않는다
 export const TRIM = {
-  bottom: Number(process.env.SHORTS_TRIM_BOTTOM ?? 0.14),
-  top: Number(process.env.SHORTS_TRIM_TOP ?? 0.02),
-  side: Number(process.env.SHORTS_TRIM_SIDE ?? 0.03),
+  bottom: Number(process.env.SHORTS_TRIM_BOTTOM ?? (KEEP_EDGES ? 0 : 0.14)),
+  top: Number(process.env.SHORTS_TRIM_TOP ?? (KEEP_EDGES ? 0 : 0.02)),
+  side: Number(process.env.SHORTS_TRIM_SIDE ?? (KEEP_EDGES ? 0 : 0.03)),
 };
 
 /**

@@ -53,7 +53,8 @@ if (!process.argv.includes('--force')) {
 
 await yt.videos.update({
   part: ['status'],
-  requestBody: { id, status: { privacyStatus: 'private' } },
+  // 빠뜨린 칸은 기본값으로 되돌아간다 — 나중에 다시 공개할 수 있게 나머지 설정을 그대로 싣는다.
+  requestBody: { id, status: { ...Object.fromEntries(['embeddable', 'license', 'publicStatsViewable', 'selfDeclaredMadeForKids', 'containsSyntheticMedia'].filter((k) => v.status[k] != null).map((k) => [k, v.status[k]])), privacyStatus: 'private' } },
 });
 console.log(`✅ 비공개로 전환: https://youtu.be/${id}`);
 const why = arg('--reason');

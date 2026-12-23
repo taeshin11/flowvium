@@ -7,7 +7,7 @@
  * 규칙: 6시간 안에 만든 것만(뉴스는 늦으면 가치가 없다) · 그 이슈가 이미 나갔으면 못 쓴다 · 쓴 예비는 지운다.
  * 예비 폴더: <MEDIA_ROOT>/spares/<시각>/ — 안의 파일 이름은 정규 산출물과 같다(SPARE_FILES).
  */
-import { existsSync, readdirSync, readFileSync, copyFileSync, rmSync, statSync } from 'fs';
+import { existsSync, readdirSync, readFileSync, copyFileSync, rmSync, statSync, writeFileSync } from 'fs';
 import { join, resolve } from 'path';
 import { createHash } from 'crypto';
 import { tmpdir } from 'os';
@@ -28,6 +28,7 @@ export const SPARE_FILES = { video: 'shorts-ko.mp4', thumb: 'shorts-ko-thumb.jpg
 
 /** 12/23 브랜드 카드만 쓸 때: 옛 카드가 붙은 편은 바꿔 구운 사본(swap-brand-card)이 있을 때만 쓴다. */
 export const BRAND_VIDEO = 'shorts-ko-brand.mp4';
+export const AISVI_VIDEO = 'shorts-ko-aisvi.mp4';   // 끝에 AISVI 광고를 붙인 사본 — 네 편씩 번갈아(lib/promo-card promoFor)
 const oldCard = (s) => s.meta.promo === 'flowvium' && s.meta.card !== 'brand';
 const cardOk = (s) => !brandCardOnly() || !oldCard(s) || existsSync(join(s.dir, BRAND_VIDEO));
 
@@ -136,14 +137,16 @@ export function pruneSpares({ dir, maxAgeH = 6, isPublished = () => false, now =
 }
 
 /** 예비를 정규 산출물 자리(<mediaRoot>/shorts-<locale>.*)로 옮기고 예비 폴더를 지운다. */
-export function promoteSpare(spare, mediaRoot, locale = 'ko') {
+export function promoteSpare(spare, mediaRoot, locale = 'ko', { promo = null } = {}) {
   if (!spare) return null;
   const to = (f) => join(mediaRoot, f.replace('shorts-ko', `shorts-${locale}`));
+  const aisvi = promo === 'aisvi' && spare.meta.promo === 'flowvium' && existsSync(join(spare.dir, AISVI_VIDEO));
   for (const f of Object.values(SPARE_FILES)) {
-    const src = join(spare.dir, f === SPARE_FILES.video && brandCardOnly() && oldCard(spare) ? BRAND_VIDEO : f);
+    const src = join(spare.dir, f !== SPARE_FILES.video ? f : aisvi ? AISVI_VIDEO : brandCardOnly() && oldCard(spare) ? BRAND_VIDEO : f);
     if (existsSync(src)) copyFileSync(src, to(f));
     else if ((f === SPARE_FILES.credits || f === SPARE_FILES.thumbBg) && existsSync(to(f))) rmSync(to(f));   // 지난 회차 크레딧·배경이 섞이지 않게
   }
+  if (aisvi) writeFileSync(to(SPARE_FILES.meta), JSON.stringify({ ...spare.meta, promo: 'aisvi', card: null }, null, 2));   // 실제로 붙은 광고를 기록한다
   rmSync(spare.dir, { recursive: true, force: true });
-  return { keyword: spare.meta.keyword, from: spare.dir };
+  return { keyword: spare.meta.keyword, from: spare.dir, promo: aisvi ? 'aisvi' : spare.meta.promo ?? null };
 }

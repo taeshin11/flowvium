@@ -73,4 +73,11 @@ check(/picture-rights\.jsonl/.test(vp), '[6] 올린 편마다 그림 기록');
 check(/rightsClearOnly\(\) && isShorts && !last\.evergreen && last\.rightsClear !== true/.test(vp), '[6] 올리기 직전 한 번 더 막는다');
 check(/rightsClearOnly\(\)/.test(sp), '[6] 예비 만들기도 따른다');
 check(/logPictures\(/.test(mb) && /logPictures\(/.test(we), '[6] 긴 영상도 그림을 기록한다');
+// [7] 켜면 사진 가장자리를 자르지 않는다(출처 표시가 있는 사진을 그대로)
+{
+  const { spawnSync } = await import('child_process'); const t = (v) => spawnSync(process.execPath, ['-e', "import('./scripts/lib/shorts-layout.mjs').then((m)=>console.log(JSON.stringify(m.TRIM)))"], { cwd: new URL('../..', import.meta.url).pathname, encoding: 'utf8', env: { ...process.env, RIGHTS_CLEAR_ONLY: v } }).stdout.trim();
+  check(t('1') === '{"bottom":0,"top":0,"side":0}' && JSON.parse(t('0')).bottom > 0, `[7] 자르기 켬 ${t('1')} · 끔 ${t('0')}`);
+}
+// [8] 하루 고정 댓글 고쳐 쓰기를 쉬게 하는 표시 파일
+check(/pause-pin-rewrite/.test(src('yt-pin-comment.mjs')), '[8] 고정 댓글 고쳐 쓰기를 멈출 수 있다');
 console.log(fail ? `\n${fail} FAIL` : '\nall PASS'); process.exit(fail ? 1 : 0);

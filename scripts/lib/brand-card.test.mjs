@@ -34,6 +34,10 @@ try {
   check(s.meta.keyword === 'b' && readFileSync(join(out, 'shorts-ko.mp4'), 'utf8') === 'NEW', '[7] 바꿔 구운 사본이 나간다');
   mk('c', { promo: 'flowvium', card: 'brand' }, false); check(pickEvergreen({ dir: pool })?.meta.keyword === 'c', '[8] 처음부터 브랜드 카드로 만든 편은 그대로');
   on(false); mk('d', { promo: 'flowvium', createdAt: '2026-12-01T00:00:00Z' }, true); promoteSpare(pickEvergreen({ dir: pool }), out); check(readFileSync(join(out, 'shorts-ko.mp4'), 'utf8') === 'OLD', '[9] 끄면 원래 영상');
+  // [11] 상식 편이 주로 나가는 동안에도 네 편씩 번갈아(AISVI 차례면 그 광고 사본), 사본이 없으면 브랜드 카드
+  on(true); mk('e', { promo: 'flowvium', createdAt: '2026-11-01T00:00:00Z' }, true); writeFileSync(join(pool, 'e', 'shorts-ko-aisvi.mp4'), 'AD'); const e = pickEvergreen({ dir: pool });
+  const r = promoteSpare(e, out, 'ko', { promo: 'aisvi' }); check(e.meta.keyword === 'e' && readFileSync(join(out, 'shorts-ko.mp4'), 'utf8') === 'AD' && r.promo === 'aisvi' && JSON.parse(readFileSync(join(out, 'shorts-ko-meta.json'), 'utf8')).promo === 'aisvi', '[11] AISVI 차례면 AISVI 광고, 기록도 aisvi');
+  mk('f', { promo: 'flowvium', createdAt: '2026-10-01T00:00:00Z' }, true); promoteSpare(pickEvergreen({ dir: pool }), out, 'ko', { promo: 'aisvi' }); check(readFileSync(join(out, 'shorts-ko.mp4'), 'utf8') === 'NEW', '[11] AISVI 사본이 없으면 브랜드 카드');
 } finally { rmSync(R, { recursive: true, force: true }); if (was === undefined) delete process.env.BRAND_CARD_ONLY; else process.env.BRAND_CARD_ONLY = was; }
 const src = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 check(/flowviumBriefAd\(/.test(src('video/make-track-record-video.mjs')), '[10] 성적표 영상도 스위치를 따른다');
