@@ -56,8 +56,12 @@ const cuts = (d) => d.filter((x) => x > 8).length;
 // [3] 마디 안에서도 움직인다(컷 사이 프레임 차이가 0 이 아니다)
 {
   const d = diffs({ opening: false, still: true }, 6);
-  const moving = d.filter((x) => x > 0.3 && x <= 8).length / d.filter((x) => x <= 8).length;
-  moving > 0.6 ? ok(`[3] 컷 사이 프레임의 ${(moving * 100).toFixed(0)}% 가 움직인다`) : bad(`[3] 컷 사이 움직이는 프레임 ${(moving * 100).toFixed(0)}%`);
+  // 12/23: 문턱 0.3 은 그림이 오른쪽 아래로 흐르던 때(photo-zoom.test) 맞춘 값이다. 가운데로 다가가면 변화가 작다 —
+  //   실제로 멈춘 그림을 재서(0 에 가깝다) 그보다 뚜렷이 큰 것을 '움직임' 으로 본다.
+  const still = diffs({ opening: false, still: false }, 3), floor = Math.max(0.05, Math.max(...still) * 3);
+  const moving = d.filter((x) => x > floor && x <= 8).length / d.filter((x) => x <= 8).length;
+  console.log(`     멈춘 그림 최대 ${Math.max(...still).toFixed(3)} · 문턱 ${floor.toFixed(3)}`);
+  moving > 0.8 ? ok(`[3] 컷 사이 프레임의 ${(moving * 100).toFixed(0)}% 가 움직인다`) : bad(`[3] 컷 사이 움직이는 프레임 ${(moving * 100).toFixed(0)}%`);
 }
 // [4] 영상 클립은 건드리지 않는다 — 필터에 split·컷이 없다
 {

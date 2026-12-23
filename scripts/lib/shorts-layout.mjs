@@ -221,8 +221,8 @@ body{font-family:-apple-system,'Apple SD Gothic Neo',Helvetica,sans-serif;positi
      12/10: 두 줄까지는 접고(.wrap — 큐 없이 대사 24자가 한 줄로 오는 경로가 있다), 그래도 넘치면 글씨를 줄인다 — 셋째 줄은 SAFE.bottom 밖이다. */
   }
 /* 출처 — 소재 위 우하단. 참고 화면과 같은 자리다. */
-.credit{position:absolute;right:${g.W - SAFE.right}px;max-width:${SAFE.right - SAFE.left}px;top:${g.media.top + g.media.height - 62}px;
-  font-size:34px;font-weight:700;color:rgba(255,255,255,.92);text-shadow:0 2px 6px rgba(0,0,0,.9)}
+.credit{position:absolute;right:${g.W - SAFE.right}px;max-width:${SAFE.right - SAFE.left}px;top:${g.media.top + g.media.height - 66}px;
+  font-size:34px;font-weight:700;color:#fff;background:rgba(0,0,0,.64);padding:4px 12px;border-radius:6px}   /* 밝은 사진 위에서도 읽히게 뒤를 어둡게(12/23) */
 .series{font-size:30px;font-weight:800;color:#000;background:#ffd400;padding:5px 16px;border-radius:6px;
   letter-spacing:.02em;margin-bottom:12px}
 .brand{position:absolute;left:26px;top:${g.hook.height + 18}px;
@@ -345,7 +345,8 @@ export function mediaFilter(inLabel, outLabel, { motion = false, zoom: zoomOn = 
         : motion === 'open' ? '1+0.15*min(t/3\\,1)'
         : motion === 'openpush' ? '1+0.15*min(t/3\\,1)+0.10*min(max(t-3\\,0)/6\\,1)'   // push 갈래: 3초 뒤에도 천천히 더
         : '1+0.12*min(t/4\\,1)';
-      return `[${M}]scale=w='trunc(${W}*(${e})/2)*2':h='trunc(${MH}*(${e})/2)*2':eval=frame,crop=${W}:${MH}[${M2}]`; })()] : []),
+      // 12/23 crop 은 처음 크기로 자리를 잡아 다가갈수록 그림이 오른쪽 아래로 흘렀다(최대 108px) — 프레임마다 가운데에 얹는다(photo-zoom.test).
+      return `[${M}]split[${M}b][${M}s];[${M}s]scale=w='trunc(${W}*(${e})/2)*2':h='trunc(${MH}*(${e})/2)*2':eval=frame[${M}z];[${M}b][${M}z]overlay=x='(W-w)/2':y='(H-h)/2':eval=frame:shortest=1[${M2}]`; })()] : []),
     `[${motion ? M2 : M}]pad=${W}:${g.H}:0:${g.media.top}:black,fps=${g.FPS},setsar=1[${outLabel}]`,
   ].join(';');
 }
