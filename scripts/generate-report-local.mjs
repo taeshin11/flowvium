@@ -35,6 +35,7 @@ import vm from 'vm';
 //   바로 발간 결함이 된다. 명시는 그 의존을 없애고, 무엇보다 읽는 사람에게 의도가 보인다.
 import { Agent, fetch as undiciFetch, setGlobalDispatcher } from 'undici';
 import { fetchWhy, contextGap } from './lib/net-connect.mjs';
+import { indexChange } from './lib/index-change.mjs';
 import * as SESSIONS from './lib/report-sessions.mjs';
 import { limiterFor } from './lib/llm-gate.mjs';
 import { buildCascadeUpstreamSet } from './lib/cascade-upstream.mjs';
@@ -3336,40 +3337,13 @@ function computeReboundWatch(ctxRaw) {
 //   값(예 KOSPI 2,780)을 인용. 현재 봉(level)+전일대비 %를 라이브 Yahoo 로 fetch → [Index Levels]
 //   블록 1줄. 결측 지수는 *그 줄에서 생략*(plumbing 창작 금지). 매크로·내러티브 양 프롬프트에 주입.
 async function buildIndexLevelsBlock() {
-  const fetchLast2 = async (sym) => {
-    try {
-      // range=5d 로 최근 봉 2개만 — 일봉(1d). 전일/금일 close 로 % 산출(라이브 우선).
-      const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(sym)}?interval=1d&range=5d`;
-      const res = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0' }, signal: AbortSignal.timeout(12000) });
-      if (!res.ok) return null;
-      const r = (await res.json())?.chart?.result?.[0];
-      // ★2026-07-08 (noon "등락 0.0% 정체" 사건): 5d 일봉의 마지막 봉은 *오늘 진행중 봉*이라, 그 뒤에
-      //   live 를 push 하면 prev=오늘봉 → 장이 열린 날은 전일대비가 항상 ~0.0%. KOSDAQ -3.9% 급락일에
-      //   "정체·bullish" 서사가 생성됨(게이트가 차단). prev 는 반드시 *다른 거래일* 봉에서 취한다.
-      const rawCloses = r?.indicators?.quote?.[0]?.close ?? [];
-      const rawTs = r?.timestamp ?? [];
-      const bars = [];
-      for (let i = 0; i < rawTs.length; i++) if (rawCloses[i] != null && rawCloses[i] > 0) bars.push({ t: rawTs[i], c: rawCloses[i] });
-      if (!bars.length) return null;
-      const live = r?.meta?.regularMarketPrice;
-      const cur = (live != null && live > 0) ? live : bars[bars.length - 1].c;
-      // 마지막 봉이 현 세션(라이브와 같은 거래일)이면 그 이전 봉이 전일 — 거래소 tz(gmtoffset)로 날짜 비교.
-      const off = (r?.meta?.gmtoffset ?? 0) * 1000;
-      const dayOf = (sec) => Math.floor((sec * 1000 + off) / 86400000);
-      const liveDay = r?.meta?.regularMarketTime ? dayOf(r.meta.regularMarketTime) : dayOf(bars[bars.length - 1].t);
-      const prevBar = liveDay > dayOf(bars[bars.length - 1].t)
-        ? bars[bars.length - 1]                                  // 오늘 봉 미생성(세션 직전) — 마지막 봉이 전일
-        : (bars.length >= 2 ? bars[bars.length - 2] : null);     // 마지막 봉=오늘 — 그 이전 봉이 전일
-      const chgPct = prevBar ? (cur / prevBar.c - 1) * 100 : null;
-      return { cur, chgPct };
-    } catch { return null; }
-  };
+  // 2026-12-23: 값·변화는 lib/index-change 한 곳에서(한국 지수는 네이버). 전에는 Yahoo 빈 봉을 건너뛰어 오른 날을 내렸다고 냈다.
   // 라벨·심볼·소수자리(레벨 표기). 결측은 omit.
   const specs = [
     ['KOSPI', '^KS11', 0], ['KOSDAQ', '^KQ11', 1], ['S&P500', '^GSPC', 0],
     ['Nasdaq', '^IXIC', 0], ['VIX', '^VIX', 1],
   ];
-  const results = await Promise.all(specs.map(([, sym]) => fetchLast2(sym)));
+  const results = await Promise.all(specs.map(([, sym]) => indexChange(sym)));
   const parts = [];
   const missing = [];   // 2026-06-17: 결측 지수 — silent omit 대신 *명시적 금지*로 환각 차단
   const map = {};  // 2026-06-16: 구조화 등락% — narrative-fix 가 내러티브 지수등락 환각 대조에 사용

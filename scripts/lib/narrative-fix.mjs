@@ -1,4 +1,5 @@
 import { contradictionRegex as flowContradictionRegex, sentenceContradicts, isContradiction as flowIsContradiction, measuredClaimText, measuredSubjectDirs, measuredDirection } from './flow-contradiction.mjs';
+import { indexChange } from './index-change.mjs';
 // scripts/lib/narrative-fix.mjs
 // 내러티브 결정적 corrector (단일 source of truth — 생성기 + patch-narrative 공용).
 //   "제일 정확한 방법"(2026-06-16 사용자): 지수/종목 등락%를 *실제 일간등락과 대조*해 환각만 제거하고
@@ -16,19 +17,7 @@ const TOL = 0.7; // %p — 일간 지수등락은 정밀, 0.7%p 초과 괴리 = 
 // 실시간 지수 일간등락 fetch (KOSPI/KOSDAQ/S&P500/Nasdaq) — patch 등 standalone 용. {key: chgPct}.
 export async function fetchIndexChangeMap() {
   const specs = [['KOSPI', '^KS11'], ['KOSDAQ', '^KQ11'], ['S&P500', '^GSPC'], ['Nasdaq', '^IXIC']];
-  const one = async (sym) => {
-    try {
-      const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(sym)}?interval=1d&range=5d`;
-      const res = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0' }, signal: AbortSignal.timeout(12000) });
-      if (!res.ok) return null;
-      const r = (await res.json())?.chart?.result?.[0];
-      const closes = (r?.indicators?.quote?.[0]?.close ?? []).filter((c) => c != null && c > 0);
-      const live = r?.meta?.regularMarketPrice;
-      if (live != null && live > 0) closes.push(live);
-      if (closes.length < 2) return null;
-      return (closes[closes.length - 1] / closes[closes.length - 2] - 1) * 100;
-    } catch { return null; }
-  };
+  const one = async (sym) => (await indexChange(sym))?.chgPct ?? null;
   const map = {};
   await Promise.all(specs.map(async ([key, sym]) => { const v = await one(sym); if (v != null) map[key] = v; }));
   return map;
