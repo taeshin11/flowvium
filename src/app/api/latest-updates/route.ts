@@ -190,7 +190,7 @@ async function getCapitalFlowItems(redis: Redis | null, base: string, locale = '
 }
 
 // ── 3. Macro Indicators ───────────────────────────────────────────────────────
-interface MacroInd { id: string; name: string; nameKo: string; actual: number | null; previous: number | null; forecast: number | null; unit: string; releaseDate: string; surprise: string; rateImpact: string; rateImpactKo: string; }
+interface MacroInd { id: string; name: string; nameKo: string; actual: number | null; previous: number | null; unit: string; releaseDate: string; better?: boolean | null; rateImpact: string; rateImpactKo: string; }
 
 async function getMacroItems(redis: Redis | null, base: string, locale: string = 'en'): Promise<UpdateItem[]> {
   let indicators: MacroInd[] = [];
@@ -210,16 +210,16 @@ async function getMacroItems(redis: Redis | null, base: string, locale: string =
   return indicators
     .filter(ind => ind.actual !== null && ind.releaseDate && withinDays(ind.releaseDate, 30))
     .sort((a, b) => {
-      // beat/miss 우선, 그 다음 최신
-      const aBig = a.surprise === 'beat' || a.surprise === 'miss' ? 1 : 0;
-      const bBig = b.surprise === 'beat' || b.surprise === 'miss' ? 1 : 0;
+      // 직전보다 뚜렷이 움직인 것 우선, 그 다음 최신
+      const aBig = a.better != null ? 1 : 0;
+      const bBig = b.better != null ? 1 : 0;
       if (bBig !== aBig) return bBig - aBig;
       return b.releaseDate.localeCompare(a.releaseDate);
     })
     .slice(0, 4)
     .map(ind => {
-      const direction: UpdateItem['direction'] = ind.surprise === 'beat' ? 'up' : ind.surprise === 'miss' ? 'down' : 'neutral';
-      const badgeColor = ind.surprise === 'beat' ? '#10b981' : ind.surprise === 'miss' ? '#ef4444' : '#6366f1';
+      const direction: UpdateItem['direction'] = ind.better === true ? 'up' : ind.better === false ? 'down' : 'neutral';
+      const badgeColor = ind.better === true ? '#10b981' : ind.better === false ? '#ef4444' : '#6366f1';
       // 2026-08-20: 종전 `${ind.name ?? ind.nameKo}` / `${ind.rateImpact ?? ind.rateImpactKo}` 는
       //   ?? 가 앞이 null 일 때만 넘어가는데 영문 필드는 항상 값이 있어, API 가 이미 주는 한국어 필드가
       //   영원히 안 쓰였다(홈에 "hawkish (prev 224K/wk)" 노출). "prev"·beat/miss 도 하드코딩이었다.

@@ -4,5 +4,5 @@
  *   하루 동안 옛 값이 나갔다(fedwatch 와 같은 일). 버전은 여기서만 올린다.
  */
 export function macroCacheKey(kstDate: string): string {
-  return `flowvium:macro-indicators:v14:${kstDate}`;
+  return `flowvium:macro-indicators:v15:${kstDate}`;
 }

@@ -70,7 +70,7 @@ async function fetchFredActualRate(): Promise<number | null> {
 //   "예상 대비" 비교 앵커 제공. unit 라벨로 % YoY / 연율 / MoM / K 명시(오해 방지).
 const FRED_RELEASES: Array<{ id: number; key: 'cpi' | 'ppi' | 'jobs' | 'gdp' | 'retail'; event: string; series?: string; units?: string; unit?: string }> = [
   { id: 10, key: 'cpi', event: 'CPI (Consumer Price Index)', series: 'CPIAUCSL', units: 'pc1', unit: '% YoY' },
-  { id: 46, key: 'ppi', event: 'PPI (Producer Price Index)', series: 'PPIACO', units: 'pc1', unit: '% YoY' },
+  { id: 46, key: 'ppi', event: 'PPI (Producer Price Index)', series: 'PPIFID', units: 'pc1', unit: '% YoY' },
   { id: 50, key: 'jobs', event: 'Employment Situation (Nonfarm Payrolls)', series: 'PAYEMS', units: 'chg', unit: 'K' },
   { id: 53, key: 'gdp', event: 'GDP', series: 'A191RL1Q225SBEA', units: 'lin', unit: '% 연율' },
   { id: 9, key: 'retail', event: 'Advance Retail Sales', series: 'RSAFS', units: 'pch', unit: '% MoM' },

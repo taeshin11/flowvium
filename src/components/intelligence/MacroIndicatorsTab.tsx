@@ -183,21 +183,14 @@ function FedWatchSection() {
 interface CascadeStep { asset: string; direction: 'up' | 'down' | 'mixed'; reason: string; magnitude: 'strong' | 'moderate' | 'weak'; }
 interface MacroIndicator {
   id: string; name: string; category: string;
-  actual: number | null; forecast: number | null; previous: number | null; unit: string;
+  actual: number | null; previous: number | null; unit: string;
   releaseDate: string; nextRelease?: string;
   liveData?: boolean;
   dataNote?: string;
-  surprise: 'beat' | 'miss' | 'inline' | 'pending';
   rateImpact: 'hawkish' | 'dovish' | 'neutral';
   cascade: CascadeStep[]; summary: string;
 }
 
-const SURPRISE_BADGE_CLS: Record<string, string> = {
-  beat:    'bg-red-50 text-red-700 border border-red-200',
-  miss:    'bg-blue-50 text-blue-700 border border-blue-200',
-  inline:  'bg-gray-50 text-gray-600 border border-gray-200',
-  pending: 'bg-amber-50 text-amber-600 border border-amber-200',
-};
 const RATE_BADGE_CLS: Record<string, string> = {
   hawkish: 'bg-red-100 text-red-700',
   dovish:  'bg-blue-100 text-blue-700',
@@ -409,9 +402,6 @@ export default function MacroIndicatorsTab() {
   const [expanded, setExpanded] = useState<string | null>(null);
   const [showLayman, setShowLayman] = useState<string | null>(null);
 
-  const SURPRISE_LABEL: Record<string, string> = {
-    beat: t('sbBeat'), miss: t('sbMiss'), inline: t('sbInline'), pending: t('sbPending'),
-  };
   const RATE_LABEL: Record<string, string> = {
     hawkish: t('rbHawkish'), dovish: t('rbDovish'), neutral: t('rbNeutral'),
   };
@@ -557,11 +547,6 @@ export default function MacroIndicatorsTab() {
                   </div>
                   <div className="flex-1 min-w-0">
                     <span className="font-semibold text-cf-text-primary">{ind.name}</span>
-                    {ind.forecast != null && (
-                      <span className="text-cf-text-secondary ml-2">
-                        {t('miConsensus', { value: ind.forecast, unit: ind.unit.includes('%') ? '%' : ` ${ind.unit}` })}
-                      </span>
-                    )}
                   </div>
                   <span className="text-[10px] text-cf-text-secondary flex-shrink-0">
                     {ind.releaseDate.toLocaleDateString(locale, { month: 'short', day: 'numeric' })}
@@ -582,7 +567,6 @@ export default function MacroIndicatorsTab() {
 
       <div className="space-y-3">
         {indicators.map((ind) => {
-          const sbCls = SURPRISE_BADGE_CLS[ind.surprise];
           const rbCls = RATE_BADGE_CLS[ind.rateImpact];
           const isOpen = expanded === ind.id;
           const isLayman = showLayman === ind.id;
@@ -594,9 +578,6 @@ export default function MacroIndicatorsTab() {
                     <div className="flex items-center gap-1.5 mb-1.5 flex-wrap">
                       <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${CAT_COLORS[ind.category] ?? 'bg-gray-50 text-gray-600'}`}>
                         {CAT_LABELS_T[ind.category] ?? ind.category}
-                      </span>
-                      <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${sbCls}`}>
-                        {SURPRISE_LABEL[ind.surprise]}
                       </span>
                       <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${rbCls}`}>
                         {RATE_LABEL[ind.rateImpact]}
@@ -618,7 +599,7 @@ export default function MacroIndicatorsTab() {
                   <div className="flex items-end gap-3 flex-shrink-0 text-right">
                     {ind.actual !== null && (
                       <div>
-                        <div className={`text-xl font-extrabold tabular-nums leading-tight ${ind.surprise === 'beat' ? 'text-red-600' : ind.surprise === 'miss' ? 'text-blue-600' : 'text-cf-text-primary'}`}>
+                        <div className="text-xl font-extrabold tabular-nums leading-tight text-cf-text-primary">
                           {ind.actual.toLocaleString()}
                         </div>
                         <div className="text-[10px] text-gray-400">{ind.unit} {t('miActual')}</div>
@@ -637,16 +618,9 @@ export default function MacroIndicatorsTab() {
                         })()}
                       </div>
                     )}
-                    {ind.forecast !== null && (
-                      <div>
-                        <div className="text-sm font-bold text-gray-400 tabular-nums">{ind.forecast.toLocaleString()}</div>
-                        <div className="text-[10px] text-gray-400">{t('miEstimate')}</div>
-                      </div>
-                    )}
                   </div>
                 </div>
 
-                <p className="text-xs text-cf-text-secondary mt-2 leading-relaxed">{ind.summary}</p>
                 {ind.dataNote && (
                   <p className="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5 mt-1.5 leading-relaxed">
                     ⚠️ {ind.dataNote}

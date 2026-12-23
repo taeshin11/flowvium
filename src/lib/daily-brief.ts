@@ -375,9 +375,9 @@ function summariseMacro(data: unknown): string {
   if (!d) return '';
   const inds = (d.indicators as Array<Record<string, unknown>>) ?? [];
   const notable = inds
-    .filter(i => i.actual != null && (i.surprise === 'beat' || i.surprise === 'miss'))
+    .filter(i => i.actual != null && (i.direction === 'up' || i.direction === 'down'))
     .slice(0, 3)
-    .map(i => `${i.name ?? i.id}=${i.actual}${i.unit ?? ''}(${i.surprise})`);
+    .map(i => `${i.name ?? i.id}=${i.actual}${i.unit ?? ''}(prev ${i.previous}${i.unit ?? ''})`);
   const yc = d.yieldCurve as Record<string, unknown> | undefined;
   const spread = yc?.spread10y2y as number | undefined;
   const parts: string[] = [];
@@ -801,8 +801,7 @@ export function fallbackBrief(tf: Timeframe, ctx?: TabContext): DailyBrief {
     // Key macro: CPI
     const cpiInd = macroInds.find(i => i.id === 'cpi');
     if (cpiInd?.actual != null) {
-      const surprise = cpiInd.surprise as string | undefined;
-      capitalBullets.push(`CPI: ${(cpiInd.actual as number).toFixed(1)}%YoY${surprise === 'beat' || surprise === 'miss' ? ` (${surprise})` : ''}`);
+      capitalBullets.push(`CPI: ${(cpiInd.actual as number).toFixed(1)}%YoY`);
     }
   } catch { /* ignore */ }
   if (capitalBullets.length === 0) capitalBullets.push(`${tfLabel} capital flows loading`);

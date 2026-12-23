@@ -16,10 +16,6 @@
 const IMPACT = {
   ko: { hawkish: '매파적', dovish: '비둘기파적', neutral: '중립' },
 };
-const SURPRISE = {
-  ko: { beat: ' ↑예상상회', miss: ' ↓예상하회' },
-  en: { beat: ' ↑beat', miss: ' ↓miss' },
-};
 const PREV_LABEL = { ko: '직전', en: 'prev' };
 
 const langOf = (locale) => String(locale ?? 'en').split('-')[0];
@@ -41,14 +37,13 @@ export function buildMacroLabels(ind = {}, locale = 'en') {
     ? (koLooksKorean ? ind.rateImpactKo : (IMPACT.ko[impactRaw] || impactRaw))   // 미지 enum 은 원값 유지(창작 금지)
     : impactRaw;
 
-  const surprise = (SURPRISE[isKo ? 'ko' : 'en'] ?? SURPRISE.en)[ind.surprise] ?? '';
   const unit = ind.unit ?? '';
   const actual = ind.actual ?? '';
   const prevLabel = PREV_LABEL[isKo ? 'ko' : 'en'];
   const changeStr = ind.previous != null ? ` (${prevLabel} ${ind.previous}${unit})` : '';
 
   return {
-    headline: `${name} ${actual}${unit}${surprise}`.trim(),
+    headline: `${name} ${actual}${unit}`.trim(),
     sub: `${impact}${changeStr}`.trim(),
   };
 }

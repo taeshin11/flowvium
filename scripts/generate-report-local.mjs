@@ -3302,9 +3302,7 @@ function computeMacroEarlyWarning(ctxRaw, fx = {}, extras = {}) {
   }
   // 5. FX 스트레스 (원화/DXY 급변)
   if (fx.usdkrwChg != null && Math.abs(fx.usdkrwChg) >= 2) add(15, `USD/KRW ${fx.usdkrwChg > 0 ? '+' : ''}${fx.usdkrwChg}% 급변(자본유출 압력)`);
-  // 6. 고용 둔화 (jobless claims 상승 surprise) + PMI 위축
-  const jc = get(['jobless_claims', 'initial_claims']);
-  if (jc?.actual != null && jc.previous != null && jc.actual > jc.previous && jc.surprise === 'miss') add(10, `신규실업수당 증가 ${jc.previous}→${jc.actual}K`);
+  // 6. PMI 위축
   const pmi = get(['ism_pmi', 'ism_manufacturing']);
   if (pmi?.actual != null && pmi.actual < 48) add(10, `ISM PMI ${pmi.actual} 위축`);
   score = Math.min(100, score);

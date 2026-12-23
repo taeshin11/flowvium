@@ -20,6 +20,7 @@ import { parseFredCsv } from '@/lib/fred-csv';
 import { yoyPair } from '@/lib/yoy.mjs';
 import { FOMC_DECISIONS } from '@/lib/fomc-dates.mjs';
 import { releases2027, nextThursday } from '@/lib/us-releases.mjs';
+import { macroChange } from '@/lib/macro-change.mjs';
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
 
@@ -62,17 +63,16 @@ export interface MacroIndicator {
   nameKo: string;
   category: 'inflation' | 'employment' | 'growth' | 'monetary' | 'trade' | 'credit';
   actual: number | null;
-  forecast: number | null;
   previous: number | null;
   unit: string;
   releaseDate: string;
   period?: string;      // 관측 기간(FRED observation date) — releaseDate 는 실제 공개일
   nextRelease?: string;
-  surprise: 'beat' | 'miss' | 'inline' | 'pending';
+  direction: 'up' | 'down' | 'same' | 'unknown';  // 직전 발표값과 견준 방향
+  better: boolean | null;
   rateImpact: 'hawkish' | 'dovish' | 'neutral';
   rateImpactKo: string;
   cascade: CascadeStep[];
-  summary: string;
   liveData?: boolean;
   dataNote?: string;
 }
@@ -135,7 +135,7 @@ async function fredReleased(series: string): Promise<string | null> {
 /** 지표 id → 발표일을 물을 FRED 시리즈(일간 시리즈인 금리·스프레드는 관측일이 곧 공개일이라 뺀다). */
 const RELEASE_SERIES: Record<string, string> = {
   cpi: 'CPIAUCSL', pce: 'PCEPILFE', nfp: 'PAYEMS', gdp: 'A191RL1Q225SBEA', retail: 'RSAFS',
-  ppi: 'WPSFD49207', unrate: 'UNRATE', iclaims: 'ICSA', umcsent: 'UMCSENT',
+  ppi: 'PPIFID', unrate: 'UNRATE', iclaims: 'ICSA', umcsent: 'UMCSENT',
 };
 
 // Latest value — returns last row plus optional previous row value
@@ -295,206 +295,176 @@ async function fetchYieldCurve(baseUrl?: string): Promise<{ points: YieldPoint[]
   }
 }
 
-// ── Surprise classification ───────────────────────────────────────────────────
-function classify(actual: number | null, forecast: number, higherIsBetter: boolean): 'beat' | 'miss' | 'inline' | 'pending' {
-  if (actual === null) return 'pending';
-  const diff = Math.abs(actual - forecast);
-  const threshold = Math.abs(forecast) * 0.02; // 2% tolerance
-  if (diff <= threshold || diff < 0.05) return 'inline';
-  return (actual > forecast) === higherIsBetter ? 'beat' : 'miss';
-}
-
-function rateImpact(id: string, surprise: string): { impact: 'hawkish' | 'dovish' | 'neutral'; ko: string } {
-  if (surprise === 'inline' || surprise === 'pending') return { impact: 'neutral', ko: '중립' };
-  // 'beat' = actual performed better than forecast (lower-is-better indicators: lower actual = beat)
-  // Inflation misses (CPI/PPI/PCE higher than expected) = hawkish; activity beats = hawkish
-  const hawkishOnBeat = ['nfp', 'retail', 'iclaims', 'umcsent', 'gdp', 'ism', 'unrate'];
-  const hawkishOnMiss = ['cpi', 'pce', 'ppi'];
-  if (hawkishOnBeat.includes(id)) {
-    return surprise === 'beat'
-      ? { impact: 'hawkish', ko: '매파적 (긴축 압력)' }
-      : { impact: 'dovish', ko: '비둘기파적 (금리 인하 기대감↑)' };
-  }
-  if (hawkishOnMiss.includes(id)) {
-    return surprise === 'miss'
-      ? { impact: 'hawkish', ko: '매파적 (목표치 상회하는 인플레이션 → 긴축 기조 장기화)' }
-      : { impact: 'dovish', ko: '비둘기파적 (인플레이션 둔화 → 금리 인하 기대감↑)' };
-  }
-  return { impact: 'neutral', ko: '중립' };
-}
-
 // ── Cascade logic ─────────────────────────────────────────────────────────────
-function buildCascade(id: string, surprise: 'beat' | 'miss' | 'inline' | 'pending'): CascadeStep[] {
-  if (surprise === 'pending' || surprise === 'inline') return [];
-  const cascades: Record<string, { beat: CascadeStep[]; miss: CascadeStep[] }> = {
-    // beat = actual < forecast (lower inflation = dovish); miss = actual > forecast (higher inflation = hawkish)
+// 직전 발표보다 좋아졌으면 better, 나빠졌으면 worse. 금리 결정은 인상이 up, 인하가 down.
+function buildCascade(id: string, change: { direction: string; better: boolean | null }): CascadeStep[] {
+  if (change.direction !== 'up' && change.direction !== 'down') return [];
+  const cascades: Record<string, { better: CascadeStep[]; worse: CascadeStep[] }> = {
     cpi: {
-      beat: [
-        { asset: 'US Treasury Yields', direction: 'down', reason: 'CPI below est. → rate cut expectations↑ → bond rally', magnitude: 'strong' },
+      better: [
+        { asset: 'US Treasury Yields', direction: 'down', reason: 'CPI falling → rate cut expectations↑ → bond rally', magnitude: 'strong' },
         { asset: 'USD (DXY)', direction: 'down', reason: 'dovish Fed pivot expectations → USD weakness', magnitude: 'moderate' },
         { asset: 'US Equities (S&P500)', direction: 'up', reason: 'lower discount rate → valuation improvement', magnitude: 'strong' },
         { asset: 'Gold (GLD)', direction: 'up', reason: 'real rates↓ → gold attractiveness↑', magnitude: 'strong' },
         { asset: 'EM Stocks/FX', direction: 'up', reason: 'USD weakness → EM capital inflows', magnitude: 'moderate' },
       ],
-      miss: [
-        { asset: 'US Treasury Yields', direction: 'up', reason: 'CPI above est. → prolonged tightening → bond sell-off', magnitude: 'strong' },
+      worse: [
+        { asset: 'US Treasury Yields', direction: 'up', reason: 'CPI rising → prolonged tightening → bond sell-off', magnitude: 'strong' },
         { asset: 'USD (DXY)', direction: 'up', reason: 'higher-for-longer rates → USD strength', magnitude: 'strong' },
         { asset: 'US Equities (S&P500)', direction: 'down', reason: 'higher discount rate → valuation pressure', magnitude: 'moderate' },
         { asset: 'Gold (GLD)', direction: 'down', reason: 'real rates↑ → gold opportunity cost rises', magnitude: 'moderate' },
         { asset: 'EM Stocks/FX', direction: 'down', reason: 'USD strength → capital outflows from EM', magnitude: 'strong' },
       ],
     },
-    // beat = actual < forecast (lower PCE = dovish); miss = actual > forecast (higher PCE = hawkish)
     pce: {
-      beat: [
-        { asset: 'US Treasury Yields', direction: 'down', reason: 'Fed preferred gauge below est. → cut timeline pulled forward', magnitude: 'strong' },
+      better: [
+        { asset: 'US Treasury Yields', direction: 'down', reason: 'Fed preferred gauge falling → cut timeline pulled forward', magnitude: 'strong' },
         { asset: 'US Equities (S&P500)', direction: 'up', reason: 'rate cut expectations → multiple expansion', magnitude: 'strong' },
         { asset: 'Gold (GLD)', direction: 'up', reason: 'real rates falling → gold attractiveness↑', magnitude: 'moderate' },
         { asset: 'EM Stocks', direction: 'up', reason: 'USD weakness outlook → EM inflows', magnitude: 'moderate' },
       ],
-      miss: [
-        { asset: 'US Treasury Yields', direction: 'up', reason: 'PCE above est. → Fed tightening reinforced', magnitude: 'strong' },
+      worse: [
+        { asset: 'US Treasury Yields', direction: 'up', reason: 'PCE rising → Fed tightening reinforced', magnitude: 'strong' },
         { asset: 'US Equities (S&P500)', direction: 'down', reason: 'rate cut timeline pushed back → de-rating', magnitude: 'strong' },
         { asset: 'USD (DXY)', direction: 'up', reason: 'hawkish Fed stance reinforced → USD bid', magnitude: 'moderate' },
       ],
     },
     nfp: {
-      beat: [
+      better: [
         { asset: 'US Treasury Yields', direction: 'up', reason: 'strong jobs → Fed tightening room', magnitude: 'strong' },
         { asset: 'USD (DXY)', direction: 'up', reason: 'economic strength → USD demand', magnitude: 'moderate' },
         { asset: 'US Equities (S&P500)', direction: 'mixed', reason: 'strong growth vs rising rates conflict', magnitude: 'weak' },
       ],
-      miss: [
+      worse: [
         { asset: 'US Treasury Yields', direction: 'down', reason: 'recession fear → safe-haven buying', magnitude: 'strong' },
         { asset: 'US Equities (S&P500)', direction: 'down', reason: 'recession risk', magnitude: 'moderate' },
         { asset: 'Gold (GLD)', direction: 'up', reason: 'uncertainty → safe-haven demand', magnitude: 'moderate' },
       ],
     },
     gdp: {
-      beat: [
+      better: [
         { asset: 'US Treasury Yields', direction: 'up', reason: 'strong growth → tightening room', magnitude: 'moderate' },
         { asset: 'US Equities (S&P500)', direction: 'up', reason: 'corporate earnings expectations strengthened', magnitude: 'moderate' },
         { asset: 'USD (DXY)', direction: 'up', reason: 'economic strength → capital inflows', magnitude: 'moderate' },
       ],
-      miss: [
+      worse: [
         { asset: 'US Treasury Yields', direction: 'down', reason: 'recession fear → rate cut expectations', magnitude: 'moderate' },
         { asset: 'US Equities (S&P500)', direction: 'down', reason: 'corporate earnings downgrade risk', magnitude: 'moderate' },
         { asset: 'Gold (GLD)', direction: 'up', reason: 'economic uncertainty → safe-haven demand', magnitude: 'moderate' },
       ],
     },
-    // beat = actual < forecast (lower PPI = dovish leading signal); miss = actual > forecast (higher PPI = hawkish)
     ppi: {
-      beat: [
-        { asset: 'US Treasury Yields', direction: 'down', reason: 'PPI below est. → CPI disinflation expected → cut expectations↑', magnitude: 'moderate' },
+      better: [
+        { asset: 'US Treasury Yields', direction: 'down', reason: 'PPI falling → CPI disinflation expected → cut expectations↑', magnitude: 'moderate' },
         { asset: 'US Equities (S&P500)', direction: 'up', reason: 'cost relief → margin improvement + easing outlook', magnitude: 'moderate' },
         { asset: 'Gold (GLD)', direction: 'up', reason: 'real rate cut expectations → gold attractiveness↑', magnitude: 'weak' },
       ],
-      miss: [
-        { asset: 'US Treasury Yields', direction: 'up', reason: 'PPI above est. → leads CPI upside → tightening signal', magnitude: 'moderate' },
+      worse: [
+        { asset: 'US Treasury Yields', direction: 'up', reason: 'PPI rising → leads CPI upside → tightening signal', magnitude: 'moderate' },
         { asset: 'US Equities (S&P500)', direction: 'down', reason: 'input cost pressure + prolonged tightening concerns', magnitude: 'moderate' },
         { asset: 'USD (DXY)', direction: 'up', reason: 'inflation pipeline building → rates-held USD bid', magnitude: 'weak' },
       ],
     },
     retail: {
-      beat: [
+      better: [
         { asset: 'US Equities (S&P500)', direction: 'up', reason: 'strong consumer → retail/consumer discretionary benefit', magnitude: 'moderate' },
         { asset: 'US Treasury Yields', direction: 'up', reason: 'consumer strength → inflation concerns', magnitude: 'weak' },
       ],
-      miss: [
+      worse: [
         { asset: 'US Equities (S&P500)', direction: 'down', reason: 'consumer slowdown → growth concern', magnitude: 'moderate' },
         { asset: 'US Treasury Yields', direction: 'down', reason: 'economic slowdown → rate cut expectations', magnitude: 'moderate' },
         { asset: 'Gold (GLD)', direction: 'up', reason: 'safe-haven demand', magnitude: 'weak' },
       ],
     },
     ism: {
-      beat: [
+      better: [
         { asset: 'US Equities (S&P500)', direction: 'up', reason: 'manufacturing expansion → economic strength', magnitude: 'moderate' },
         { asset: 'Commodities', direction: 'up', reason: 'industrial demand expanding', magnitude: 'moderate' },
       ],
-      miss: [
+      worse: [
         { asset: 'US Equities (S&P500)', direction: 'down', reason: 'manufacturing contraction signal', magnitude: 'moderate' },
         { asset: 'Gold (GLD)', direction: 'up', reason: 'economic concern → safe-haven demand', magnitude: 'weak' },
         { asset: 'US Treasury Yields', direction: 'down', reason: 'weakening economy → easing expectations', magnitude: 'moderate' },
       ],
     },
     fomc: {
-      beat: [
-        { asset: 'US Treasury Yields', direction: 'up', reason: 'more hawkish than expected → immediate rate repricing', magnitude: 'strong' },
+      better: [
+        { asset: 'US Treasury Yields', direction: 'up', reason: 'rate hike → yields repriced', magnitude: 'strong' },
         { asset: 'USD (DXY)', direction: 'up', reason: 'interest rate differential widening', magnitude: 'strong' },
         { asset: 'US Equities (S&P500)', direction: 'down', reason: 'liquidity reduction concerns', magnitude: 'strong' },
-        { asset: 'Gold (GLD)', direction: 'down', reason: 'real rates surging', magnitude: 'moderate' },
+        { asset: 'Gold (GLD)', direction: 'down', reason: 'real rates rising', magnitude: 'moderate' },
       ],
-      miss: [
-        { asset: 'US Treasury Yields', direction: 'down', reason: 'dovish language → bond rally', magnitude: 'strong' },
+      worse: [
+        { asset: 'US Treasury Yields', direction: 'down', reason: 'rate cut → bond rally', magnitude: 'strong' },
         { asset: 'US Equities (S&P500)', direction: 'up', reason: 'liquidity expectations + multiple expansion', magnitude: 'strong' },
         { asset: 'Gold (GLD)', direction: 'up', reason: 'real rates falling', magnitude: 'strong' },
         { asset: 'EM Stocks', direction: 'up', reason: 'USD weakness + capital inflows', magnitude: 'moderate' },
       ],
     },
     unrate: {
-      beat: [ // lower unemployment = beat for employment, hawkish
+      better: [
         { asset: 'US Treasury Yields', direction: 'up', reason: 'strong jobs → wage inflation concern', magnitude: 'moderate' },
         { asset: 'USD (DXY)', direction: 'up', reason: 'economic vitality → USD demand', magnitude: 'weak' },
       ],
-      miss: [
+      worse: [
         { asset: 'US Treasury Yields', direction: 'down', reason: 'weakening jobs → rate cut expectations', magnitude: 'moderate' },
         { asset: 'Gold (GLD)', direction: 'up', reason: 'economic concern → safe-haven demand', magnitude: 'weak' },
       ],
     },
     umcsent: {
-      beat: [ // higher sentiment than expected = consumer spending resilient
+      better: [
         { asset: 'US Equities (S&P500)', direction: 'up', reason: 'strong consumer sentiment → retail/services benefit', magnitude: 'moderate' },
         { asset: 'US Treasury Yields', direction: 'up', reason: 'consumer strength → inflation concern sustained', magnitude: 'weak' },
         { asset: 'USD (DXY)', direction: 'up', reason: 'economic strength → USD demand', magnitude: 'weak' },
       ],
-      miss: [ // lower sentiment = consumers pulling back = dovish
-        { asset: 'US Equities (S&P500)', direction: 'down', reason: 'consumer spending decline forecast → retail/services hurt', magnitude: 'moderate' },
+      worse: [
+        { asset: 'US Equities (S&P500)', direction: 'down', reason: 'weaker consumer sentiment → retail/services hurt', magnitude: 'moderate' },
         { asset: 'US Treasury Yields', direction: 'down', reason: 'economic slowdown fear → rate cut expectations', magnitude: 'moderate' },
         { asset: 'Gold (GLD)', direction: 'up', reason: 'economic uncertainty → safe-haven demand', magnitude: 'moderate' },
         { asset: 'Consumer Discretionary', direction: 'down', reason: 'wallet-closing signal', magnitude: 'strong' },
       ],
     },
     iclaims: {
-      beat: [ // lower claims than expected = labor market resilient = hawkish
+      better: [
         { asset: 'US Treasury Yields', direction: 'up', reason: 'fewer layoffs → labor resilience → Fed tightening room', magnitude: 'moderate' },
         { asset: 'USD (DXY)', direction: 'up', reason: 'economic strength signal', magnitude: 'weak' },
         { asset: 'US Equities (S&P500)', direction: 'mixed', reason: 'strong economy vs rising rates offset', magnitude: 'weak' },
       ],
-      miss: [ // higher claims than expected = layoffs rising = dovish
+      worse: [
         { asset: 'US Treasury Yields', direction: 'down', reason: 'layoffs rising → economic slowdown → cut expectations↑', magnitude: 'moderate' },
         { asset: 'US Equities (S&P500)', direction: 'down', reason: 'deteriorating jobs → consumer spending concern', magnitude: 'moderate' },
         { asset: 'Gold (GLD)', direction: 'up', reason: 'economic uncertainty → safe-haven demand', magnitude: 'weak' },
       ],
     },
     ig_spread: {
-      beat: [ // spread narrows (tighter) = credit calmer = risk-on
+      better: [
         { asset: 'US Equities (S&P500)', direction: 'up', reason: 'credit risk easing → corporate financing cost ↓', magnitude: 'moderate' },
         { asset: 'IG Corporate Bonds', direction: 'up', reason: 'spread tightening → IG bond price rise', magnitude: 'moderate' },
         { asset: 'USD (DXY)', direction: 'down', reason: 'risk-on return → safe-haven USD selling', magnitude: 'weak' },
       ],
-      miss: [ // spread widens = credit stress = risk-off
+      worse: [
         { asset: 'US Equities (S&P500)', direction: 'down', reason: 'credit stress leading indicator → corporate refinancing risk', magnitude: 'strong' },
         { asset: 'US Treasuries (TLT)', direction: 'up', reason: 'safe-haven demand → yields fall', magnitude: 'moderate' },
         { asset: 'Gold (GLD)', direction: 'up', reason: 'credit stress → safe-haven hedge', magnitude: 'moderate' },
       ],
     },
     hy_spread: {
-      beat: [ // HY spread narrows = junk rally = max risk-on
-        { asset: 'US Equities (S&P500)', direction: 'up', reason: 'HY rally = extreme risk-on signal', magnitude: 'strong' },
+      better: [
+        { asset: 'US Equities (S&P500)', direction: 'up', reason: 'HY spreads tightening = risk-on', magnitude: 'strong' },
         { asset: 'HY Corporate Bonds (HYG)', direction: 'up', reason: 'spread tightening → high yield bond price rise', magnitude: 'strong' },
         { asset: 'Commodities', direction: 'up', reason: 'economic optimism spreading', magnitude: 'weak' },
       ],
-      miss: [ // HY spread widens = credit crisis signal = extreme risk-off
-        { asset: 'US Equities (S&P500)', direction: 'down', reason: 'HY spread approaching 500bp = recession warning', magnitude: 'strong' },
-        { asset: 'US Treasuries (TLT)', direction: 'up', reason: 'extreme safe-haven flight', magnitude: 'strong' },
-        { asset: 'Gold (GLD)', direction: 'up', reason: 'credit panic → gold demand surging', magnitude: 'strong' },
+      worse: [
+        { asset: 'US Equities (S&P500)', direction: 'down', reason: 'HY spreads widening = credit stress', magnitude: 'strong' },
+        { asset: 'US Treasuries (TLT)', direction: 'up', reason: 'safe-haven demand', magnitude: 'strong' },
+        { asset: 'Gold (GLD)', direction: 'up', reason: 'credit stress → safe-haven demand', magnitude: 'strong' },
         { asset: 'USD (DXY)', direction: 'up', reason: 'risk-off USD strength', magnitude: 'moderate' },
       ],
     },
   };
   const def = cascades[id];
   if (!def) return [];
-  return surprise === 'beat' ? def.beat : def.miss;
+  return (change.better ?? change.direction === 'up') ? def.better : def.worse;
 }
 
 function nextFomcDate(): string {
@@ -600,117 +570,74 @@ function nextScheduledRelease(series: string, fallback: string): string {
 
 // ── Static fallback data ──────────────────────────────────────────────────────
 // Used when FRED is unavailable; all values as of 2026-04-26
-const STATIC: Record<string, Omit<MacroIndicator, 'cascade' | 'liveData'>> = {
+// 직전값과 견줘 만드는 칸(방향·해석)은 마지막에 한 번만 채운다.
+type RawIndicator = Omit<MacroIndicator, 'cascade' | 'direction' | 'better' | 'rateImpact' | 'rateImpactKo'>;
+const STATIC: Record<string, RawIndicator> = {
   cpi: {
     id: 'cpi', name: 'CPI (Consumer Price Index)', nameKo: '소비자 물가지수',
-    category: 'inflation', actual: 3.3, forecast: 2.5, previous: 2.4, unit: '%YoY',
-    releaseDate: '2026-04-10', nextRelease: '2026-05-13', surprise: 'miss',
-    rateImpact: 'hawkish', rateImpactKo: '매파적 (인플레이션 가속화 → 긴축 장기화)',
-    summary: 'Mar CPI 3.3%YoY — above est. 2.5%. Tariff shock re-accelerating inflation.',
+    category: 'inflation', actual: 3.3, previous: 2.4, unit: '%YoY',
+    releaseDate: '2026-04-10', nextRelease: '2026-05-13',
   },
   pce: {
     id: 'pce', name: 'PCE Price Index (Core)', nameKo: '근원 개인소비지출 물가',
-    category: 'inflation', actual: 3.0, forecast: 2.6, previous: 3.1, unit: '%YoY',
-    releaseDate: '2026-03-28', nextRelease: '2026-04-30', surprise: 'miss',
-    rateImpact: 'hawkish', rateImpactKo: '매파적 (핵심 인플레이션이 전망치를 상회 → 긴축 장기화)',
-    summary: 'Core PCE 3.0%YoY (est. 2.6%). Above Fed 2% target; tariff-driven re-acceleration.',
+    category: 'inflation', actual: 3.0, previous: 3.1, unit: '%YoY',
+    releaseDate: '2026-03-28', nextRelease: '2026-04-30',
   },
   nfp: {
     id: 'nfp', name: 'Non-Farm Payrolls', nameKo: '비농업 고용지수',
-    category: 'employment', actual: 228, forecast: 140, previous: 117, unit: 'K',
-    releaseDate: '2026-04-04', nextRelease: '2026-05-02', surprise: 'beat',
-    rateImpact: 'hawkish', rateImpactKo: '매파적 (노동시장 강세 → 긴축 여지)',
-    summary: 'Mar NFP 228K beat est. 140K. Strong labor market delays Jun rate cut.',
+    category: 'employment', actual: 228, previous: 117, unit: 'K',
+    releaseDate: '2026-04-04', nextRelease: '2026-05-02',
   },
   fomc: {
     id: 'fomc', name: 'FOMC Rate Decision', nameKo: 'FOMC 금리 결정',
-    category: 'monetary', actual: 3.75, forecast: 3.625, previous: 3.875, unit: '%',
-    releaseDate: '2026-03-19', nextRelease: '2026-04-29', surprise: 'inline',
-    rateImpact: 'neutral', rateImpactKo: '중립 (데이터 의존적 동결)',
-    summary: 'Mar FOMC hold. Current rate 3.5-3.75% (mid 3.625%). Next meeting 2026-04-29.',
+    category: 'monetary', actual: 3.75, previous: 3.875, unit: '%',
+    releaseDate: '2026-03-19', nextRelease: '2026-04-29',
   },
   gdp: {
     id: 'gdp', name: 'GDP Growth Rate (Q1 Advance)', nameKo: 'GDP 성장률 (Q1)',
-    category: 'growth', actual: null, forecast: 2.1, previous: 0.5, unit: '%QoQ SAAR',
-    releaseDate: '2026-04-30', nextRelease: '2026-04-30', surprise: 'pending',
-    rateImpact: 'neutral', rateImpactKo: '중립 (보류)',
-    summary: 'Q1 2026 GDP Advance — releasing 2026-04-30. Wall Street consensus 2.1% QoQ SAAR; Atlanta Fed GDPNow 1.2% (tariff drag). Wide dispersion reflects uncertainty.',
+    category: 'growth', actual: null, previous: 0.5, unit: '%QoQ SAAR',
+    releaseDate: '2026-04-30', nextRelease: '2026-04-30',
   },
   ism: {
     id: 'ism', name: 'ISM Manufacturing PMI', nameKo: 'ISM 제조업 PMI',
-    category: 'growth', actual: 49.0, forecast: 49.5, previous: 50.3, unit: 'index',
-    releaseDate: '2026-04-01', nextRelease: '2026-05-01', surprise: 'miss',
-    rateImpact: 'dovish', rateImpactKo: '비둘기파적 (제조업 수축 → 금리 인하 기대)',
-    summary: 'Mar ISM Mfg 49.0, below 50 threshold. Tariff uncertainty weighing.',
+    category: 'growth', actual: 49.0, previous: 50.3, unit: 'index',
+    releaseDate: '2026-04-01', nextRelease: '2026-05-01',
   },
   retail: {
     id: 'retail', name: 'Retail Sales', nameKo: '소매 판매',
-    category: 'growth', actual: 1.7, forecast: -1.3, previous: 0.7, unit: '%MoM',
-    releaseDate: '2026-04-16', nextRelease: '2026-05-15', surprise: 'beat',
-    rateImpact: 'neutral', rateImpactKo: '중립 (예상보다 좋음)',
-    summary: 'Mar Retail Sales +1.7% (FRED RSAFS revised) vs advance est. -1.3%.',
+    category: 'growth', actual: 1.7, previous: 0.7, unit: '%MoM',
+    releaseDate: '2026-04-16', nextRelease: '2026-05-15',
   },
   ppi: {
     id: 'ppi', name: 'PPI (Producer Price Index)', nameKo: '생산자 물가지수 (최종수요)',
-    category: 'inflation', actual: 4.1, forecast: 3.3, previous: 1.6, unit: '%YoY',
-    releaseDate: '2026-04-11', nextRelease: '2026-05-14', surprise: 'miss',
-    rateImpact: 'hawkish', rateImpactKo: '매파적 (비용 압력 확대)',
-    summary: 'Mar PPI (final demand) 4.1%YoY — above est. 3.3%. Tariff cost pass-through accelerating.',
+    category: 'inflation', actual: 4.1, previous: 1.6, unit: '%YoY',
+    releaseDate: '2026-04-11', nextRelease: '2026-05-14',
   },
   unrate: {
     id: 'unrate', name: 'Unemployment Rate', nameKo: '실업률',
-    category: 'employment', actual: 4.3, forecast: 4.1, previous: 4.1, unit: '%',
-    releaseDate: '2026-04-04', nextRelease: '2026-05-02', surprise: 'miss',
-    rateImpact: 'dovish', rateImpactKo: '비둘기파적 (노동시장 냉각)',
-    summary: 'Unemployment 4.3% — labor market cooling, above est. 4.1%.',
+    category: 'employment', actual: 4.3, previous: 4.1, unit: '%',
+    releaseDate: '2026-04-04', nextRelease: '2026-05-02',
   },
   iclaims: {
     id: 'iclaims', name: 'Initial Jobless Claims (Weekly)', nameKo: '신규 실업수당 청구 (주간)',
-    category: 'employment', actual: 222, forecast: 224, previous: 224, unit: 'K/wk',
-    releaseDate: '2026-04-24', nextRelease: '2026-05-01', surprise: 'beat',
-    rateImpact: 'hawkish', rateImpactKo: '매파적 (노동시장 견조)',
-    summary: 'Initial claims 222K — below est. 224K. No layoff surge signal.',
+    category: 'employment', actual: 222, previous: 224, unit: 'K/wk',
+    releaseDate: '2026-04-24', nextRelease: '2026-05-01',
   },
   umcsent: {
     id: 'umcsent', name: 'U of Michigan Consumer Sentiment', nameKo: '미시간대 소비자심리지수',
-    category: 'growth', actual: 52.2, forecast: 54.0, previous: 57.9, unit: 'index',
-    releaseDate: '2026-04-11', nextRelease: '2026-05-09', surprise: 'miss',
-    rateImpact: 'dovish', rateImpactKo: '비둘기파적 (소비자 심리 악화)',
-    summary: 'Apr consumer sentiment 52.2 — below 60. Tariff uncertainty + inflation fears surging. Lowest since 1978.',
+    category: 'growth', actual: 52.2, previous: 57.9, unit: 'index',
+    releaseDate: '2026-04-11', nextRelease: '2026-05-09',
   },
   ig_spread: {
     id: 'ig_spread', name: 'IG Credit OAS (ICE BofA)', nameKo: 'IG 신용 스프레드 (OAS)',
-    category: 'credit', actual: 0.79, forecast: 0.75, previous: 0.89, unit: '%',
-    releaseDate: '2026-04-25', nextRelease: '2026-04-28', surprise: 'miss',
-    rateImpact: 'neutral', rateImpactKo: '중립 (신용 리스크 소폭 상승)',
-    summary: 'IG OAS 0.79% — slightly above historical lows. Above 1.5% = credit stress alert.',
+    category: 'credit', actual: 0.79, previous: 0.89, unit: '%',
+    releaseDate: '2026-04-25', nextRelease: '2026-04-28',
   },
   hy_spread: {
     id: 'hy_spread', name: 'HY Credit OAS (ICE BofA)', nameKo: 'HY 신용 스프레드 (OAS)',
-    category: 'credit', actual: 2.84, forecast: 2.80, previous: 3.23, unit: '%',
-    releaseDate: '2026-04-25', nextRelease: '2026-04-28', surprise: 'miss',
-    rateImpact: 'neutral', rateImpactKo: '중립 (하이일드 리스크 소폭 상승)',
-    summary: 'HY OAS 2.84% — above 5% = recession alert. Currently neutral.',
+    category: 'credit', actual: 2.84, previous: 3.23, unit: '%',
+    releaseDate: '2026-04-25', nextRelease: '2026-04-28',
   },
-};
-
-// ── FRED static forecasts (consensus at time of last update) ──────────────────
-// FRED gives actual values; we keep forecasts as static consensus
-// nextRelease는 모두 RELEASE_SCHEDULE에서 자동 계산 — 하드코딩 날짜 제거
-// forecast는 시장 컨센서스 (업데이트 필요 시 여기만 수정, 날짜는 자동)
-// Quarterly update: refresh consensus forecasts after each major macro forecast cycle.
-const FORECASTS: Record<string, { forecast: number }> = {
-  cpi:       { forecast: 2.5  },
-  pce:       { forecast: 2.8  },
-  nfp:       { forecast: 140  },
-  gdp:       { forecast: 2.1  },
-  ppi:       { forecast: 3.3  },
-  retail:    { forecast: -1.3 },
-  unrate:    { forecast: 4.1  },
-  iclaims:   { forecast: 224  },
-  umcsent:   { forecast: 54.0 },
-  ig_spread: { forecast: 0.75 },
-  hy_spread: { forecast: 2.80 },
 };
 
 // ── Main GET ──────────────────────────────────────────────────────────────────
@@ -761,7 +688,7 @@ export async function GET(request: Request) {
     fetchYoY('PCEPILFE'),
     fetchMoMChange('PAYEMS'),
     fetchLatest('A191RL1Q225SBEA', 6),  // 6-month window: FRED Q1 date=2026-01-01 falls before default 3-month start
-    fetchYoY('WPSFD49207'),  // PPI Final Demand (BLS headline) — replaced PPIACO (All Commodities, wrong series)
+    fetchYoY('PPIFID'),  // PPI 최종수요, 계절조정 전 = BLS 가 발표하는 12개월 상승률(WPSFD49207 은 완제품만이었다)
     fetchMoMPct('RSAFS'),
     fetchLatest('UNRATE'),
     fetchLatest('NAPM'),             // ISM Manufacturing PMI (NAPM series often unreachable; falls back to static)
@@ -779,27 +706,19 @@ export async function GET(request: Request) {
     return r.status === 'fulfilled' ? r.value : null;
   }
 
-  const indicators: MacroIndicator[] = [];
+  const raw: RawIndicator[] = [];
 
   // CPI
   const cpiData = get(fredCPI);
   {
     const base = STATIC.cpi;
     const actual = cpiData?.value ?? base.actual;
-    const previous = cpiData?.previous ?? base.previous;
-    const fc = FORECASTS.cpi.forecast;
-    const surprise = classify(actual, fc, false); // lower = beat (dovish)
-    const ri = rateImpact('cpi', surprise);
-    indicators.push({
+    const previous = cpiData?.previous ?? null;
+    raw.push({
       ...base,
-      actual, previous, forecast: fc,
+      actual, previous,
       releaseDate: cpiData?.date ?? base.releaseDate,
       nextRelease: nextScheduledRelease("cpi", ""),
-      surprise, rateImpact: ri.impact, rateImpactKo: ri.ko,
-      summary: actual !== null
-        ? `CPI ${actual.toFixed(1)}%YoY (est. ${fc}%, prev ${previous?.toFixed(1) ?? '?'}%). ${actual < fc ? 'Below est. — rate cut expectations strengthened.' : actual > fc ? 'Above est. — tightening pressure.' : 'In line.'}`
-        : base.summary,
-      cascade: buildCascade('cpi', surprise),
       liveData: !!cpiData,
     });
   }
@@ -809,20 +728,12 @@ export async function GET(request: Request) {
   {
     const base = STATIC.pce;
     const actual = pceData?.value ?? base.actual;
-    const previous = pceData?.previous ?? base.previous;
-    const fc = FORECASTS.pce.forecast;
-    const surprise = classify(actual, fc, false);
-    const ri = rateImpact('pce', surprise);
-    indicators.push({
+    const previous = pceData?.previous ?? null;
+    raw.push({
       ...base,
-      actual, previous, forecast: fc,
+      actual, previous,
       releaseDate: pceData?.date ?? base.releaseDate,
       nextRelease: nextScheduledRelease('pce', nextScheduledRelease("pce", "")),
-      surprise, rateImpact: ri.impact, rateImpactKo: ri.ko,
-      summary: actual !== null
-        ? `Core PCE ${actual.toFixed(1)}%YoY (est. ${fc}%). ${actual > 2.5 ? 'Still above Fed 2% target.' : 'Approaching Fed 2% target.'}`
-        : base.summary,
-      cascade: buildCascade('pce', surprise),
       liveData: !!pceData,
     });
   }
@@ -841,19 +752,11 @@ export async function GET(request: Request) {
       && (Date.now() - new Date(base.releaseDate).getTime()) < 60 * 24 * 60 * 60 * 1000;
     const actual = fredLag ? staticActual : (fredActual ?? staticActual);
     const previous = (!nfpData || fredLag) ? base.previous : Math.round(nfpData.previous);
-    const fc = FORECASTS.nfp.forecast;
-    const surprise = classify(actual, fc, true);
-    const ri = rateImpact('nfp', surprise);
-    indicators.push({
+    raw.push({
       ...base,
-      actual, previous, forecast: fc,
+      actual, previous,
       releaseDate: nfpData?.date ?? base.releaseDate,
       nextRelease: nextScheduledRelease('nfp', nextScheduledRelease("nfp", "")),
-      surprise, rateImpact: ri.impact, rateImpactKo: ri.ko,
-      summary: actual !== null
-        ? `NFP ${actual.toLocaleString()}K (est. ${fc}K). ${actual > fc ? 'Strong jobs — rate cut timing delayed.' : 'Jobs slowing — rate cut expectations strengthened.'}`
-        : base.summary,
-      cascade: buildCascade('nfp', surprise),
       liveData: !!nfpData && !fredLag,
       dataNote: fredLag ? `FRED PAYEMS ${fredActual}K (전월 수정 반영 지연) — BLS 공식 발표 ${staticActual}K 사용 중` : undefined,
     });
@@ -875,19 +778,12 @@ export async function GET(request: Request) {
     const actualUpper = fomcUpper?.value ?? (base.actual ?? 4.5);
     const actualLower = fomcLower?.value ?? ((base.actual ?? 4.5) - 0.25);
     const midRate = parseFloat(((actualUpper + actualLower) / 2).toFixed(3));
-    const surprise = classify(midRate, base.forecast ?? 4.5, false);
-    indicators.push({
+    raw.push({
       ...base,
       actual: midRate,
-      previous: fomcPrevMid ?? base.previous,   // 2026-10-16: 직전 = 마지막 변경 전 목표범위 중간값(정적 상수 아님)
-      forecast: base.forecast,
+      previous: fomcPrevMid ?? null,   // 2026-10-16: 직전 = 마지막 변경 전 목표범위 중간값(정적 상수 아님)
       releaseDate: fomcChangeDate ?? fomcUpper?.date ?? base.releaseDate,
-      surprise, rateImpact: base.rateImpact, rateImpactKo: base.rateImpactKo,
       nextRelease: nextFomcDate(),
-      summary: fomcUpper
-        ? `Current rate ${actualLower}~${actualUpper}% (mid ${midRate}%). Next FOMC: ${nextFomcDate()}.`
-        : base.summary,
-      cascade: buildCascade('fomc', surprise),
       liveData: !!fomcUpper,
     });
   }
@@ -902,23 +798,15 @@ export async function GET(request: Request) {
   {
     const base = STATIC.gdp;
     const actual = gdpLive ? parseFloat(gdpLive.value.toFixed(1)) : base.actual;
-    const fc = FORECASTS.gdp.forecast;
-    const surprise = classify(actual, fc, true);
-    const ri = rateImpact('gdp', surprise);
     // 2026-10-16 사이트 눈검증: 이름이 'GDP Growth Rate (Q1 Advance)' 로 박혀 있어 10/29 Q3 발표와 어긋났다 — 관측 분기로.
     const gq = gdpLive ? `${gdpLive.date.slice(0, 4)} Q${Math.floor((Number(gdpLive.date.slice(5, 7)) - 1) / 3) + 1}` : null;
-    indicators.push({
+    raw.push({
       ...base,
       ...(gq ? { name: `GDP Growth Rate (${gq})`, nameKo: `GDP 성장률 (${gq})` } : {}),
-      actual, previous: gdpLive?.previous != null ? parseFloat(gdpLive.previous.toFixed(1)) : base.previous, forecast: fc,
+      actual, previous: gdpLive?.previous != null ? parseFloat(gdpLive.previous.toFixed(1)) : null,
       // 관측 분기 시작일 — 아래 발표일 보정 루프가 period 로 옮기고 releaseDate 를 FRED 공개일로 바꾼다(2026-10-16).
       releaseDate: gdpLive ? gdpLive.date : base.releaseDate,
       nextRelease: nextScheduledRelease('gdp', nextScheduledRelease("gdp", "")),
-      surprise, rateImpact: ri.impact, rateImpactKo: ri.ko,
-      summary: actual !== null
-        ? `GDP ${actual}% QoQ SAAR (est. ${fc}%). ${actual > 2 ? 'Growth solid.' : actual > 0 ? 'Growth slowing.' : 'Negative growth warning.'}`
-        : base.summary,
-      cascade: buildCascade('gdp', surprise),
       liveData: !!gdpLive,
     });
   }
@@ -928,18 +816,10 @@ export async function GET(request: Request) {
   {
     const base = STATIC.ism;
     const actual = ismData ? parseFloat(ismData.value.toFixed(1)) : base.actual;
-    const fc = 49.5; // consensus
-    const surprise = classify(actual, fc, true); // higher PMI = better
-    const ri = rateImpact('ism', surprise);
-    indicators.push({
+    raw.push({
       ...base,
-      actual, previous: base.previous, forecast: fc,
+      actual, previous: null,
       releaseDate: ismData?.date ?? base.releaseDate,
-      surprise, rateImpact: ri.impact, rateImpactKo: ri.ko,
-      summary: actual !== null
-        ? `ISM PMI ${actual} (est. ${fc}). ${actual >= 50 ? 'Manufacturing expanding.' : 'Manufacturing contracting — economic slowdown risk.'}`
-        : base.summary,
-      cascade: buildCascade('ism', surprise),
       liveData: !!ismData,
     });
   }
@@ -949,20 +829,12 @@ export async function GET(request: Request) {
   {
     const base = STATIC.retail;
     const actual = retailData ? parseFloat(retailData.value.toFixed(1)) : base.actual;
-    const previous = retailData ? parseFloat(retailData.previous.toFixed(1)) : base.previous;
-    const fc = FORECASTS.retail.forecast;
-    const surprise = classify(actual, fc, true);
-    const ri = rateImpact('retail', surprise);
-    indicators.push({
+    const previous = retailData ? parseFloat(retailData.previous.toFixed(1)) : null;
+    raw.push({
       ...base,
-      actual, previous, forecast: fc,
+      actual, previous,
       releaseDate: retailData?.date ?? base.releaseDate,
       nextRelease: nextScheduledRelease("retail", ""),
-      surprise, rateImpact: ri.impact, rateImpactKo: ri.ko,
-      summary: actual !== null
-        ? `Retail Sales ${actual > 0 ? '+' : ''}${actual}%MoM (est. ${fc > 0 ? '+' : ''}${fc}%). ${actual > 0 ? 'Consumer recovery signal.' : 'Consumer spending contracting.'}`
-        : base.summary,
-      cascade: buildCascade('retail', surprise),
       liveData: !!retailData,
     });
   }
@@ -972,20 +844,12 @@ export async function GET(request: Request) {
   {
     const base = STATIC.ppi;
     const actual = ppiData?.value ?? base.actual;
-    const previous = ppiData?.previous ?? base.previous;
-    const fc = FORECASTS.ppi.forecast;
-    const surprise = classify(actual, fc, false);
-    const ri = rateImpact('ppi', surprise);
-    indicators.push({
+    const previous = ppiData?.previous ?? null;
+    raw.push({
       ...base,
-      actual, previous, forecast: fc,
+      actual, previous,
       releaseDate: ppiData?.date ?? base.releaseDate,
       nextRelease: nextScheduledRelease("ppi", ""),
-      surprise, rateImpact: ri.impact, rateImpactKo: ri.ko,
-      summary: actual !== null
-        ? `PPI (final demand) ${actual.toFixed(1)}%YoY (est. ${fc}%). ${actual < fc ? 'Leading signal of CPI stabilization.' : 'Leading signal of CPI upside pressure.'}`
-        : base.summary,
-      cascade: buildCascade('ppi', surprise),
       liveData: !!ppiData,
     });
   }
@@ -995,21 +859,12 @@ export async function GET(request: Request) {
   {
     const base = STATIC.unrate;
     const actual = unrateData?.value ?? base.actual;
-    const fc = FORECASTS.unrate.forecast;
-    // For unrate: lower is better for economy but higher = dovish for Fed
-    const surprise = classify(actual, fc, false); // lower than forecast = beat (hawkish)
-    const ri = rateImpact('unrate', surprise);
-    indicators.push({
+    raw.push({
       ...base,
       // 2026-10-16 사이트 눈검증: '직전' 이 정적 상수였다(실업수당 224K ← FRED 198K). 라이브면 FRED 직전 관측.
-      actual, previous: unrateData?.previous ?? base.previous, forecast: fc,
+      actual, previous: unrateData?.previous ?? null,
       releaseDate: unrateData?.date ?? base.releaseDate,
       nextRelease: nextScheduledRelease('nfp', nextScheduledRelease("unrate", "")),
-      surprise, rateImpact: ri.impact, rateImpactKo: ri.ko,
-      summary: actual !== null
-        ? `Unemployment ${actual}% (est. ${fc}%, prev ${base.previous}%). ${actual > fc ? 'Labor market cooling — rate cut pressure.' : 'Labor market holding firm.'}`
-        : base.summary,
-      cascade: buildCascade('unrate', surprise),
       liveData: !!unrateData,
     });
   }
@@ -1023,20 +878,12 @@ export async function GET(request: Request) {
     const iclaimsWeekEnd = new Date(new Date(base.releaseDate).getTime() - 5 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
     const iclaimsStale = iclaimsRaw?.date != null && iclaimsRaw.date < iclaimsWeekEnd;
     const actualK: number | null = (!iclaimsRaw || iclaimsStale) ? null : Math.round(iclaimsRaw.value / 1000);
-    const fc = FORECASTS.iclaims.forecast;
     const displayActual = actualK ?? base.actual;
-    const surprise = classify(displayActual, fc, false); // lower claims = beat
-    const ri = rateImpact('iclaims', surprise);
-    indicators.push({
+    raw.push({
       ...base,
-      actual: displayActual, previous: actualK != null && iclaimsRaw?.previous != null ? Math.round(iclaimsRaw.previous / 1000) : base.previous, forecast: fc,
+      actual: displayActual, previous: actualK != null && iclaimsRaw?.previous != null ? Math.round(iclaimsRaw.previous / 1000) : null,
       releaseDate: iclaimsRaw && !iclaimsStale ? iclaimsRaw.date : base.releaseDate,
       nextRelease: nextThursday(new Date().toISOString().slice(0, 10)),
-      surprise, rateImpact: ri.impact, rateImpactKo: ri.ko,
-      summary: actualK != null
-        ? `Initial claims ${actualK}K/wk (est. ${fc}K). ${actualK < fc ? 'No layoff surge — labor market resilient.' : 'Claims rising — watch for layoff pressure.'}`
-        : base.summary,
-      cascade: buildCascade('iclaims', surprise),
       liveData: actualK != null,
       dataNote: iclaimsStale ? `FRED ${iclaimsRaw?.date} 기준 (주간 갱신 지연) — BLS ${base.releaseDate} 공식 발표 사용 중` : undefined,
     });
@@ -1051,19 +898,11 @@ export async function GET(request: Request) {
     const fredMonthStale = umcsentData?.date != null && umcsentData.date.slice(0, 7) < base.releaseDate.slice(0, 7);
     const liveVal: number | null = (!umcsentData || fredMonthStale) ? null : parseFloat(umcsentData.value.toFixed(1));
     const actual = liveVal ?? (base.actual as number);
-    const fc = FORECASTS.umcsent.forecast;
-    const surprise = classify(actual, fc, true); // higher sentiment = beat
-    const ri = rateImpact('umcsent', surprise);
-    indicators.push({
+    raw.push({
       ...base,
-      actual, previous: umcsentData && !fredMonthStale && umcsentData.previous != null ? umcsentData.previous : base.previous, forecast: fc,
+      actual, previous: umcsentData && !fredMonthStale && umcsentData.previous != null ? umcsentData.previous : null,
       releaseDate: umcsentData && !fredMonthStale ? umcsentData.date : base.releaseDate,
       nextRelease: nextScheduledRelease("umcsent", ""),
-      surprise, rateImpact: ri.impact, rateImpactKo: ri.ko,
-      summary: liveVal != null
-        ? `Consumer sentiment ${liveVal.toFixed(1)} (est. ${fc}). ${liveVal < 60 ? 'Below 60 — consumer spending slowdown risk.' : liveVal < fc ? 'Below est. — household spending concern.' : 'Above est. — consumer recovery signal.'}`
-        : base.summary,
-      cascade: buildCascade('umcsent', surprise),
       liveData: liveVal != null,
       dataNote: fredMonthStale ? `FRED ${umcsentData?.date?.slice(0, 7)} 기준 (예비치 갱신 지연) — ${base.releaseDate} 공식 예비치 사용 중` : undefined,
     });
@@ -1074,20 +913,11 @@ export async function GET(request: Request) {
   {
     const base = STATIC.ig_spread;
     const actual: number = igData != null ? parseFloat(igData.value.toFixed(2)) : (base.actual as number);
-    const fc = FORECASTS.ig_spread.forecast;
-    const surprise = classify(actual, fc, false); // lower OAS = better (credit looser)
-    const ri = rateImpact('ig_spread', surprise);
-    indicators.push({
+    raw.push({
       ...base,
-      actual, previous: igData?.previous ?? base.previous,
-      forecast: fc,
+      actual, previous: igData?.previous ?? null,
       releaseDate: igData?.date ?? base.releaseDate,
       nextRelease: nextBizDay(igData?.date ?? base.releaseDate),
-      surprise, rateImpact: ri.impact, rateImpactKo: ri.ko,
-      summary: igData != null
-        ? `IG OAS ${actual.toFixed(2)}% (${igData.date}). ${actual > 1.5 ? 'Above 1.5% — credit stress alert.' : actual > 1.0 ? 'Entering caution zone.' : 'Normal range.'}`
-        : base.summary,
-      cascade: buildCascade('ig_spread', surprise),
       liveData: igData != null,
     });
   }
@@ -1097,35 +927,29 @@ export async function GET(request: Request) {
   {
     const base = STATIC.hy_spread;
     const actual: number = hyData != null ? parseFloat(hyData.value.toFixed(2)) : (base.actual as number);
-    const fc = FORECASTS.hy_spread.forecast;
-    const surprise = classify(actual, fc, false); // lower OAS = better
-    const ri = rateImpact('hy_spread', surprise);
-    indicators.push({
+    raw.push({
       ...base,
-      actual, previous: hyData?.previous ?? base.previous,
-      forecast: fc,
+      actual, previous: hyData?.previous ?? null,
       releaseDate: hyData?.date ?? base.releaseDate,
       nextRelease: nextBizDay(hyData?.date ?? base.releaseDate),
-      surprise, rateImpact: ri.impact, rateImpactKo: ri.ko,
-      summary: hyData != null
-        ? `HY OAS ${actual.toFixed(2)}% (${hyData.date}). ${actual > 5.0 ? 'Above 5% — recession signal.' : actual > 4.0 ? 'Entering stress zone.' : 'Normal range.'}`
-        : base.summary,
-      cascade: buildCascade('hy_spread', surprise),
       liveData: hyData != null,
     });
   }
 
   // 발표일 = FRED 가 실제로 공개한 날, 관측 기간은 period 로 따로. 주간 지표의 다음 발표 = 마지막 발표 + 7일.
   const released = Object.fromEntries(await Promise.all(Object.entries(RELEASE_SERIES).map(async ([id, s]) => [id, await fredReleased(s)] as const)));
-  for (const ind of indicators) {
+  for (const ind of raw) {
     const r = released[ind.id];
     if (!r || !ind.liveData) continue;
-    (ind as MacroIndicator & { period?: string }).period = ind.releaseDate;
+    ind.period = ind.releaseDate;
     ind.releaseDate = r;
     if (ind.id === 'iclaims') ind.nextRelease = new Date(Date.parse(r) + 7 * 86400_000).toISOString().slice(0, 10);
   }
   // 정적 값으로 남은 지표(ISM — FRED NAPM 미제공)는 내보내지 않는다: 4월 값이 '현재' 처럼 보였다(CLAUDE.md 시계열 정적 폴백 금지).
-  for (let i = indicators.length - 1; i >= 0; i--) if (!indicators[i].liveData) indicators.splice(i, 1);
+  const indicators: MacroIndicator[] = raw.filter((ind) => ind.liveData).map((ind) => {
+    const change = macroChange(ind.id, ind.actual, ind.previous);
+    return { ...ind, ...change, cascade: buildCascade(ind.id, change) };
+  });
 
   const yc = get(yieldCurve as PromiseSettledResult<{ points: YieldPoint[]; inverted: boolean; spread10y2y: number | null } | null>) ?? { points: [], inverted: false, spread10y2y: null };
   const now = new Date().toISOString();

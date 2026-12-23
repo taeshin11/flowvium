@@ -271,25 +271,23 @@ async function verifyMacroIndicators(base: string): Promise<MetricItem[]> {
       status: 'error', lastError: r.error ?? `HTTP ${r.status}`,
     }];
   }
-  const data = r.data as { indicators?: Array<{ name: string; actual?: unknown; forecast?: unknown; previous?: unknown }>; yieldCurve?: unknown };
+  const data = r.data as { indicators?: Array<{ name: string; actual?: unknown; previous?: unknown }>; yieldCurve?: unknown };
   const items: MetricItem[] = [];
   for (const ind of data.indicators ?? []) {
     // actual=null but previous!=null → pre-release window (next release pending).
     // System is working correctly; previous = last confirmed actual. Mark as ok.
-    // actual=null, no previous, has forecast → degraded (incomplete data)
-    // actual=null, no previous, no forecast → error (missing entirely)
+    // actual=null, no previous → error (missing entirely)
     const hasActual = ind.actual != null && ind.actual !== '';
-    const hasForecast = ind.forecast != null && ind.forecast !== '';
     const hasPrevious = ind.previous != null && ind.previous !== '';
-    const status: MetricItem['status'] = hasActual ? 'ok' : hasPrevious ? 'ok' : hasForecast ? 'degraded' : 'error';
-    const value = hasActual ? String(ind.actual) : hasPrevious ? `prev: ${ind.previous}` : hasForecast ? `예상 ${ind.forecast}` : null;
+    const status: MetricItem['status'] = hasActual ? 'ok' : hasPrevious ? 'ok' : 'error';
+    const value = hasActual ? String(ind.actual) : hasPrevious ? `prev: ${ind.previous}` : null;
     items.push({
       key: `macro.${String(ind.name).replace(/\s+/g, '_').toLowerCase()}`,
       label: `Macro ${ind.name}`,
       group: 'macro',
       status,
       value,
-      details: { actual: ind.actual, forecast: ind.forecast, previous: ind.previous },
+      details: { actual: ind.actual, previous: ind.previous },
     });
   }
   // Yield curve 별도 체크
@@ -298,16 +296,6 @@ async function verifyMacroIndicators(base: string): Promise<MetricItem[]> {
     label: 'Yield Curve (1M~30Y)',
     group: 'macro',
     status: data.yieldCurve ? 'ok' : 'error',
-  });
-  const forecastsAsOf = '2026-04-26';
-  const daysOld = Math.floor((Date.now() - new Date(`${forecastsAsOf}T00:00:00Z`).getTime()) / 86400000);
-  items.push({
-    key: 'macro.forecasts_staleness',
-    label: 'Macro Forecasts Staleness',
-    group: 'macro',
-    status: daysOld <= 90 ? 'ok' : 'degraded',
-    value: `${daysOld}d old`,
-    details: { forecastsAsOf, maxAgeDays: 90 },
   });
   return items;
 }
@@ -915,7 +903,7 @@ async function verifyAccuracyStack(base: string): Promise<MetricItem[]> {
     const [cpiCsv, ppiCsv, fomcUpperCsv, fomcLowerCsv, gdpCsv, ourRes] = await Promise.all([
       fetch(`https://fred.stlouisfed.org/graph/fredgraph.csv?id=CPIAUCSL&observation_start=${start14mo}`,
         { headers, signal: sig, cache: 'no-store' }),
-      fetch(`https://fred.stlouisfed.org/graph/fredgraph.csv?id=WPSFD49207&observation_start=${start14mo}`,
+      fetch(`https://fred.stlouisfed.org/graph/fredgraph.csv?id=PPIFID&observation_start=${start14mo}`,
         { headers, signal: sig, cache: 'no-store' }),
       fetch(`https://fred.stlouisfed.org/graph/fredgraph.csv?id=DFEDTARU&observation_start=${start3mo}`,
         { headers, signal: sig, cache: 'no-store' }),
