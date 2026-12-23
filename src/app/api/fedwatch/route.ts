@@ -65,13 +65,13 @@ async function build(): Promise<FedWatchData & { liveData: boolean }> {
   const [lo, hi, dff] = await Promise.all([fredLatest('DFEDTARL'), fredLatest('DFEDTARU'), fredLatest('DFF')]);
   const empty = (what: string) => ({ currentTargetLow: lo?.value ?? null, currentTargetHigh: hi?.value ?? null,
     currentRateMid: lo && hi ? (lo.value + hi.value) / 2 : null, effectiveRate: dff?.value ?? null, meetings: [],
-    yearEndImpliedRate: null, totalImpliedCuts: null, totalChangeBps: null, updatedAt: new Date().toISOString(), source: `${what} — 확률 계산 안 함`, liveData: false });
-  if (!lo || !hi || !dff) return empty('FRED 수신 실패');
+    yearEndImpliedRate: null, totalImpliedCuts: null, totalChangeBps: null, updatedAt: new Date().toISOString(), source: what, liveData: false });
+  if (!lo || !hi || !dff) return empty('fred-unavailable');
   const contracts = Array.from(new Set(FOMC_DATES.filter((d) => d >= today).map(postMeetingContract)));
   const prices: Record<string, number> = {};
   await Promise.all(contracts.map(async (c) => { const p = await zqPrice(c); if (p != null) prices[c] = p; }));
   const meetings = computeMeetings({ dates: FOMC_DATES, prices, effr: dff.value, targetLow: lo.value, targetHigh: hi.value, today });
-  if (!meetings.length) return empty(contracts.length ? 'ZQ 수신 실패' : '남은 회의 일정 없음(lib/fomc-dates)');
+  if (!meetings.length) return empty(contracts.length ? 'zq-unavailable' : 'no-upcoming-meeting');
   const last = meetings[meetings.length - 1];
   return {
     currentTargetLow: lo.value, currentTargetHigh: hi.value, currentRateMid: (lo.value + hi.value) / 2, effectiveRate: dff.value,

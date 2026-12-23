@@ -19,5 +19,5 @@ check(m.fomcKst?.().some((d) => d >= new Date().toISOString().slice(0, 10)), '[4
 const fw = read('src/app/api/fedwatch/route.ts'), mi = read('src/app/api/macro-indicators/route.ts');
 check(/fomcKst\(\)/.test(fw) && !/const FOMC_DATES = \[/.test(fw), '[5] fedwatch 가 한 파일을 쓴다');
 check(/FOMC_DECISIONS/.test(mi) && !/FOMC_DATES_UPCOMING = \[/.test(mi), '[6] macro-indicators 가 한 파일을 쓴다');
-check(/일정 없음/.test(fw), '[7] 남은 회의가 없으면 그렇게 적는다(ZQ 탓으로 적지 않는다)');
+check(/no-upcoming-meeting/.test(fw), '[7] 남은 회의가 없으면 그렇게 적는다(ZQ 탓으로 적지 않는다)');
 console.log(fail ? `\n${fail} FAIL` : '\nall PASS'); process.exit(fail ? 1 : 0);
