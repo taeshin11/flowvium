@@ -25,7 +25,11 @@ s.on('error', (e) => done('gave-up:' + e.code + ' ' + (e.errors ?? []).map((x) =
 const r = spawnSync(process.execPath, ['--input-type=module', '-e', child], { encoding: 'utf8', timeout: 15000 });
 check(/^still-trying/.test(r.stdout), `[1] 느린 연결을 2초는 기다린다 (${(r.stdout || r.stderr).trim().slice(0, 120)})`);
 
+// 보고서 래퍼가 띄우는 다른 프로그램(사전점검·적재·발간 화면 확인)도 같은 시간을 기다린다 — 21:30 화면 확인이 'fetch failed' 로 헛경보
+const sh = readFileSync(resolve(HERE, '../run-report.sh'), 'utf8').match(/^export NODE_OPTIONS=.*$/m)?.[0] ?? '';
+const w = spawnSync('/bin/bash', ['-c', `set -u; unset NODE_OPTIONS; ${sh || ':'}; "$0" -p "require('net').getDefaultAutoSelectFamilyAttemptTimeout()"`, process.execPath], { encoding: 'utf8', timeout: 15000 });
 const m = await import('./net-connect.mjs').catch(() => ({}));
+check(Number(w.stdout) === m.CONNECT_ATTEMPT_MS, `[1b] 보고서 래퍼가 띄우는 프로그램도 같은 시간 (${(w.stdout || w.stderr).trim().slice(0, 80)}ms)`);
 check(m.fetchWhy?.({ name: 'TypeError', message: 'fetch failed', cause: { code: 'ETIMEDOUT' } }) === 'ETIMEDOUT' && m.fetchWhy?.({ name: 'TimeoutError', message: 'x' }) === 'TimeoutError', '[2] 실패 이유를 짧게 적는다');
 check(/fetchWhy\(/.test(src), '[2] 보고서가 그 이유를 기록한다');
 const mk = (n, bad) => Object.fromEntries(Array.from({ length: n }, (_, i) => [`a${i}`, i < bad ? null : {}]));

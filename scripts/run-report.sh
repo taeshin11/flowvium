@@ -125,6 +125,10 @@ trap cleanup EXIT INT TERM
 
 cd "$APP_DIR"
 
+# 2026-12-23: 이 래퍼가 띄우는 node 전부 — 주소마다 연결을 3초 기다린다(기본 250ms 라 회선이 잠깐 느리면 'fetch failed').
+#   값은 lib/net-connect.mjs 와 같다(net-connect.test [1b]).
+export NODE_OPTIONS="${NODE_OPTIONS:+$NODE_OPTIONS }--network-family-autoselection-attempt-timeout=3000"
+
 # 원본 .bat 의 `git fetch origin master + checkout scripts/ src/ ...` 는 옮기지 않았다.
 # 이 맥의 작업본에는 맥 이관 수정(undici 디스패처, 세션 단일소스, RAG 경로)이 들어 있는데
 # origin/master 로 덮으면 그 수정이 전부 사라져 파이프라인이 다시 깨진다. 자동 배포를 원하면
