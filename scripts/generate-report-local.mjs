@@ -34,6 +34,7 @@ import vm from 'vm';
 //   라이브러리)에서 조용히 덮이거나 초기화 순서에 얽힐 수 있는데, LLM 호출은 그 사고가 나면
 //   바로 발간 결함이 된다. 명시는 그 의존을 없애고, 무엇보다 읽는 사람에게 의도가 보인다.
 import { Agent, fetch as undiciFetch, setGlobalDispatcher } from 'undici';
+import { fetchWhy, contextGap } from './lib/net-connect.mjs';
 import * as SESSIONS from './lib/report-sessions.mjs';
 import { limiterFor } from './lib/llm-gate.mjs';
 import { buildCascadeUpstreamSet } from './lib/cascade-upstream.mjs';
@@ -3809,9 +3810,9 @@ function enrichMacroAnalysis(macroAnalysis, ctxRaw, macroData, locale = 'ko') {
 async function safeFetch(url, timeoutMs = 10000) {
   try {
     const res = await fetch(url, { signal: AbortSignal.timeout(timeoutMs) });
-    if (!res.ok) return null;
+    if (!res.ok) { console.warn(`  [fetch] HTTP ${res.status} — ${url}`); return null; }
     return await res.json();
-  } catch { return null; }
+  } catch (e) { console.warn(`  [fetch] ${fetchWhy(e)} — ${url}`); return null; }   // 12/23: 까닭 없이 null 만 남아 원인을 못 봤다
 }
 // 종목 재무는 한 실행 안에서 한 번 받은 것을 매수 Stage 3 와 심판(fetchSellSignals)이 같이 쓴다.
 //   10/20 오후: Stage 3 는 V 재무를 받았는데 20초 뒤 심판의 재요청이 실패 → 마진 악화를 못 보고 통과(fin-once.test).
@@ -3910,6 +3911,13 @@ async function gatherContext() {
     namedFetch('optionsFlow',       `${base}/api/options-flow`, 10000),   // 2026-06-13: UOA vol/OI 파생 (매수·매도 micro 신호)
     namedFetch('blockTrades',       `${base}/api/block-trades`, 15000),   // 2026-06-13: 5분봉 버스트 proxy
   ]);
+  // 2026-12-23: 사이트 데이터가 절반 넘게 비면 만들지 않는다(가격만 받고 21/22 가지가 빈 채로 가던 회차) — lib/net-connect.
+  const gap = contextGap({ capital, fearGreed, fedwatch, macro, creditBalance, insider, ownershipAlerts, koreaFlow, fundFlows, ticFlows,
+    nport, shortInterest, newsCascade, econCal, volatility, cot, commodity, supplyChainSignals, narratives, newsGap, optionsFlow, blockTrades });
+  if (gap.fatal) {
+    console.error(`\n❌ FATAL: 사이트 데이터 ${gap.missing.length}/${gap.total} 가지가 비었다 — 보고서 생성 중단. (${gap.missing.join(', ')})`);
+    process.exit(2);
+  }
   // 2026-10-22: 점검 HTML 을 읽은 지표(actual 400 · releaseDate HTML)를 뺀다 — lib/macro-valid.test 머리말.
   if (Array.isArray(macro?.indicators)) {
     const { validMacroIndicators } = await import('./lib/macro-valid.mjs');
