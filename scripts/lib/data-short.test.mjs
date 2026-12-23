@@ -34,13 +34,16 @@ check(drawdownStory([['2026-06-01', 100], ['2026-12-22', 95]]) === null, '[7] 15
 const cpi = []; for (let y = 2020; y <= 2026; y++) for (let m = 1; m <= 12; m++) { const d = `${y}-${String(m).padStart(2, '0')}`; if (d === '2025-10' || d > '2026-11') continue; const k = (y - 2020) * 12 + m - 1; cpi.push([d, k < 17 ? 257.971 + k * 0.66 : k < 30 ? 271.696 + (k - 17) * 1.9 : 296.311 + (k - 29) * 0.75]); }
 const put = (d, v) => { cpi.find((x) => x[0] === d)[1] = v; }; put('2021-06', 271.696); put('2022-06', 296.311); put('2025-11', 324.122); put('2026-10', 337.511); put('2026-11', 336.04);
 const inf = inflationStory({ cpi }); const is = inf.scenes.map((s) => s.say).join(' ');
-check(/2022년 6월 9\.1%/.test(is) && /3\.7%/.test(is) && /130달러/.test(is) && /23%/.test(is) && /133달러/.test(is), `[16] 9.1 → 3.7 · 130달러 · 되돌리려면 23%`);
+check(/9\.1%에서 3\.7%로/.test(is) && /3\.7%/.test(is) && /130달러/.test(is) && /23%/.test(is) && /133달러/.test(is), `[16] 9.1 → 3.7 · 130달러 · 되돌리려면 23%`);
+check(/미국/.test(inf.title) && /미국/.test(inf.scenes[0].hook) && /^미국/.test(inf.scenes[0].say), '[16b] 미국 물가라고 제목·첫 훅·첫 말에 밝힌다(한국 물가로 듣지 않게)');
+check(!/조금 내렸/.test(is), '[16c] 숫자 없는 곁말은 뺀다');
 check(!/10월/.test(is), '[16] 1년 전 값이 없는 달로는 견주지 않는다');
 check(inflationStory({ cpi: cpi.map(([d, v]) => [d, d === '2026-11' ? 360 : v]) }) === null, '[16] 고점의 절반 아래로 안 내렸으면 안 만든다');
 check(inflationStory({ cpi: cpi.filter(([d]) => d !== '2025-11') }) === null, '[16] 이번 달의 1년 전 값이 없으면 안 만든다');
 const J = { month: '2026-11', prevMonth: '2026-10', payChg: -6, u: 4.0, uPrev: 4.1, unemp: -200, emp: 22, labor: -178 };
 const jobs = jobsStory(J); const js = jobs.scenes.map((s) => s.say).join(' ');
 check(/6천 개/.test(js) && /4\.1%에서 4\.0%로/.test(js) && /20만 명/.test(js) && /2만 2천 명/.test(js) && /17만 8천 명/.test(js), '[17] 일자리·실업률·나뉜 수');
+check(/미국/.test(jobs.title) && /^미국/.test(jobs.scenes[0].say) && /경제활동에서 빠졌/.test(js) && !/밖으로/.test(js), '[17b] 미국 · 경제활동에서 빠졌다');
 check(!/포기|단념|구직을 접/.test(js), '[17] 왜 빠졌는지는 자료에 없다 — 짐작하지 않는다');
 check(jobsStory({ ...J, payChg: 50 }) === null && jobsStory({ ...J, u: 4.2 }) === null && jobsStory({ ...J, labor: 10, emp: 210 }) === null, '[17] 엇갈리지 않으면 안 만든다');
 const ALL = [f, d, inf, jobs];
@@ -77,6 +80,8 @@ for (const it of ALL) {
       // 큰 숫자와 표시 글이 겹치지 않는다(12/23: '9,114' 가 큰 숫자를 덮었다) — 장면 내내 0.5초마다 본다
       let hit = ''; for (let t = 0; t <= D && !hit; t += 0.5) hit = await page.evaluate((x) => { window.setT(x); const R = [...document.querySelectorAll('text,.num,#note,#ask,#k,.src')].filter((e) => !e.closest('#flash') && e.textContent && +getComputedStyle(e).opacity > 0.05).map((e) => { const r = document.createRange(); r.selectNodeContents(e); const q = e.tagName === 'text' ? e.getBoundingClientRect() : r.getBoundingClientRect(); const f = q.height * 0.16; return { n: e.textContent.slice(0, 12), l: q.left, r: q.right, t: q.top + f, b: q.bottom - f }; }).concat([...document.querySelectorAll('rect[id^=b]')].map((e) => { const q = e.getBoundingClientRect(); return { n: '기둥', l: q.left, r: q.right, t: q.top, b: q.bottom, col: 1 }; })); for (let i = 0; i < R.length; i++) for (let j = i + 1; j < R.length; j++) { const a = R[i], b = R[j]; if (a.col && b.col) continue; if (a.l < b.r - 2 && b.l < a.r - 2 && a.t < b.b && b.t < a.b) return `${x}초 ${a.n} × ${b.n}`; } return ''; }, t);
       check(!hit, `[12b] ${it.id} ${i + 1}번 겹침 ${hit}`);
+      if (it === jobs && i === 2) { const w = await page.evaluate((x) => { window.setT(x); return document.body.innerText; }, D); check(/기업 조사/.test(w) && /가구 조사/.test(w), '[17c] 일자리 수와 사람 수는 다른 조사라고 화면에 밝힌다'); }
+      if (it === inf && i === 0) { const at = async (x) => page.evaluate((t) => { window.setT(t); return [...document.querySelectorAll('.num,#note,#flash div')].filter((e) => e.offsetParent && +getComputedStyle(e).opacity > 0.5).map((e) => e.textContent).join(' | '); }, x); const a = await at(0), b = await at(1.05), c = await at(2.5); check(/9\.1%/.test(a) && /3\.7%/.test(b) && /싸졌을까/.test(c), `[16d] 0초 9.1% → 1초 3.7% → 2.5초 물음 (${a} / ${b} / ${c})`); }
       const seen = await page.evaluate((x) => { window.setT(x); return document.body.innerText.replace(/\s+/g, ' ') + ' ' + [...document.querySelectorAll('text')].map((e) => e.textContent).join(' '); }, D);
       for (const c of it.sums.filter((c) => c.screen === i)) check(seen.includes(c.shown), `[15b] ${it.id} 화면에 ${c.what} ${c.shown}`);
       check(worst <= 0.5, `[11] ${it.id} ${i + 1}번 장면 멈춘 시간 ${worst}초`); check(!out.length, `[12] ${it.id} ${i + 1}번 글자 안전영역 ${out.join(' / ')}`);

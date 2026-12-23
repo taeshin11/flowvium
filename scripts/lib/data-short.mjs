@@ -101,19 +101,19 @@ export function inflationStory({ cpi }) {
   if (yoy(last[0]) == null || cpi[0][0] !== '2020-01') return null;
   const peak = cpi.map(([d]) => [d, yoy(d)]).filter((x) => x[1] != null).reduce((a, b) => (b[1] > a[1] ? b : a));
   const r1 = (x) => Math.round(x * 10) / 10; const now = r1(yoy(last[0])), was = r1(peak[1]); if (!(now > 0) || !(now < was / 2)) return null;
-  const P = Math.round(last[1] / cpi[0][1] * 100), P2 = Math.round(P * 1.02), back = Math.round((1 - 100 / P) * 100), dip = last[1] < prev[1];
+  const P = Math.round(last[1] / cpi[0][1] * 100), P2 = Math.round(P * 1.02), back = Math.round((1 - 100 / P) * 100);
   const basket = cpi.map((c) => c[1] / cpi[0][1] * 100); const src = `미국 소비자물가지수(BLS) · 2020.01~${last[0].replace('-', '.')} · Flowvium`; const y = Number(last[0].slice(0, 4));
   return {
-    id: `inflation-${last[0]}`, title: '물가 상승률이 내렸다는데, 왜 안 싸질까?', topic: '증시·금리·환율', src,
+    id: `inflation-${last[0]}`, title: '미국 물가 상승률이 내렸다는데, 왜 안 싸질까?', topic: '증시·금리·환율', src,
     note: '그래프는 미국 노동통계국의 소비자물가지수(계절 조정 전)로 직접 계산했습니다. 장바구니 값은 평균 물가를 100달러로 바꿔 본 것으로, 물건마다 다릅니다.',
     scenes: [
-      { hook: '물가 둔화의 함정', hookType: '인지충돌', say: `${Number(peak[0].slice(0, 4))}년 ${ym(peak[0])} ${was.toFixed(1)}%였던 미국 물가 상승률이 ${now.toFixed(1)}%로 내렸습니다. 그럼 물건값도 싸졌을까요?`,
-        chart: (T, D) => barsHtml({ rows: [{ label: `${peak[0].replace('-', '.')}`, value: was, dp: 1, text: ['', '%'], color: BLUE, at: [0, 0.6] }, { label: `${last[0].replace('-', '.')}`, value: now, dp: 1, text: ['', '%'], color: BLUE, at: [0.5, 1.1] }], flash: { from: 1.25, to: 2.3, big: `${now.toFixed(1)}%`, sub: '물가 상승률이 내렸다' }, note: { at: T[1] ?? D * 0.6, text: '그럼 싸졌을까?' }, src }) },
-      { hook: '100달러 장바구니', say: `2020년 1월에 100달러였던 장바구니를, ${y}년 ${ym(last[0])}에 담으면 ${P}달러입니다.`,
+      { hook: '미국 물가의 함정', hookType: '인지충돌', say: `미국 물가 상승률이 ${was.toFixed(1)}%에서 ${now.toFixed(1)}%로 내렸습니다. 그럼 물건값도 싸졌을까요?`,
+        chart: (T, D) => barsHtml({ rows: [{ label: `미국 물가 상승률 ${peak[0].replace('-', '.')} → ${last[0].replace('-', '.')}`, value: now, from: was, dp: 1, text: ['', '%'], color: BLUE, at: [0, 0.95] }], flash: { from: 1.25, to: 2.2, big: `▼ ${now.toFixed(1)}%`, sub: '미국 물가 둔화' }, note: { at: 2.0, text: '그럼 싸졌을까?' }, src }) },
+      { hook: '100달러 장바구니', say: `2020년 1월에 100달러였던 미국 장바구니를, ${y}년 ${ym(last[0])}에 담으면 ${P}달러입니다.`,
         chart: (T, D) => walkHtml({ vals: basket, counter: 'round', unit: '달러', stops: [{ i: 0, at: 0, label: '100달러', color: YEL, up: 110 }, { i: basket.length - 1, at: D - 0.8, label: '', color: RED }], src }) },
       { hook: '2%가 돼도 오른다', say: `상승률이 2%까지 내려가도 1년 뒤엔 ${P2}달러. 0%가 돼야 겨우 ${P}달러 그대로입니다.`,
         chart: (T, D) => barsHtml({ rows: [{ label: '지금', value: P, text: ['', '달러'], color: BLUE, at: [0, 0.8] }, { label: '1년 뒤 (2%)', value: P2, text: ['', '달러'], color: RED, at: [0.8, Math.max(1.8, (T[1] ?? D * 0.6))] }], note: { at: T[1] ?? D * 0.6, text: `0%여도 ${P}달러` }, src }) },
-      { hook: `답은 -${back}%`, twist: true, endingType: '카타르시스', say: `상승률이 내린 건 덜 빠르게 오른다는 뜻입니다. ${dip ? '지난달 조금 내렸지만, ' : ''}2020년 값으로 돌아가려면 ${back}%가 떨어져야 합니다.`,
+      { hook: `답은 -${back}%`, twist: true, endingType: '카타르시스', say: `상승률이 내린 건 덜 빠르게 오른다는 뜻입니다. 2020년 값으로 돌아가려면 ${back}%가 떨어져야 합니다.`,
         chart: (T, D) => barsHtml({ rows: [{ label: '오른 폭', value: P - 100, text: ['+', '%'], color: RED, at: [0, 0.8] }, { label: '돌아가려면', value: back, text: ['-', '%'], color: BLUE, at: [T[1] ?? D * 0.4, (T[1] ?? D * 0.4) + (D - (T[1] ?? D * 0.4)) * 0.75] }], src }) },
     ],
     sums: [
@@ -128,7 +128,7 @@ export function jobsStory({ month, prevMonth, payChg, u, uPrev, unemp, emp, labo
   if (!(payChg < 0) || !(u < uPrev) || !(unemp < 0) || !(emp > 0) || !(labor < 0) || emp - labor !== -unemp || -labor <= emp) return null;   // 빠진 쪽이 더 클 때만 이 설명이 맞다
   const M = ym(month), src = `미국 노동통계국(BLS) · ${month.replace('-', '.')} · 계절 조정 · Flowvium`; const ppl = (label, v, color, at) => ({ label, value: Math.abs(v), count: Math.abs(v), end: `${man(v)} 명`, text: [v < 0 ? '-' : '+', ''], color, at });
   return {
-    id: `jobs-${month}`, title: '일자리는 줄었는데 실업률은 왜 내렸을까?', topic: '증시·금리·환율', src,
+    id: `jobs-${month}`, title: '미국 일자리는 줄었는데 실업률은 왜 내렸을까?', topic: '증시·금리·환율', src,
     note: '일자리 수는 기업 조사, 실업률과 실업자 수는 가구 조사(미국 노동통계국, 계절 조정)입니다. 두 조사는 대상이 달라 숫자가 다를 수 있습니다.',
     scenes: [
       { hook: '일자리 줄었는데', hookType: '인지충돌', say: `미국 일자리가 ${M}에 ${man(payChg)} 개 줄었습니다. 그런데 실업률은 오히려 내렸습니다. 왜일까요?`,
@@ -136,9 +136,9 @@ export function jobsStory({ month, prevMonth, payChg, u, uPrev, unemp, emp, labo
       { hook: `실업률 ${u.toFixed(1)}%`, say: `실업률은 ${uPrev.toFixed(1)}%에서 ${u.toFixed(1)}%로 내렸습니다. 실업자는 한 달 새 ${man(unemp)} 명 줄었습니다.`,
         chart: (T, D) => barsHtml({ rows: [{ label: `${ym(prevMonth)} 실업률`, value: uPrev, dp: 1, text: ['', '%'], color: BLUE, at: [0, 0.8] }, { label: `${M} 실업률`, value: u, dp: 1, text: ['', '%'], color: BLUE, at: [0.8, 1.8] }], note: { at: T[1] ?? D * 0.5, text: `실업자 -${man(unemp)} 명` }, src }) },
       { hook: '다 취직했을까?', say: `그럼 다 취직했을까요? 아닙니다. 일하는 사람은 ${man(emp)} 명 늘었을 뿐입니다.`,
-        chart: (T, D) => barsHtml({ rows: [ppl('실업자', unemp, BLUE, [0, 0.8]), ppl('일하는 사람', emp, RED, span(T, 2, D, 0.7))], src }) },
-      { hook: `${man(labor)} 명이 빠졌다`, twist: true, endingType: '카타르시스', say: `나머지 ${man(labor)} 명은 아예 노동시장 밖으로 빠졌습니다. 실업률이 내렸다고 일자리가 좋아진 건 아닙니다.`,
-        chart: (T, D) => barsHtml({ rows: [ppl('일하는 사람', emp, RED, [0, 0.6]), ppl('밖으로', labor, YEL, [0.6, Math.max(2, (T[1] ?? D * 0.5) - 0.3)])].map((r, i) => (i ? { ...r, text: ['', ''] } : r)), note: { at: T[1] ?? D * 0.5, text: `합치면 ${man(unemp)} 명` }, src }) },
+        chart: (T, D) => barsHtml({ rows: [ppl('실업자', unemp, BLUE, [0, 0.8]), ppl('일하는 사람', emp, RED, span(T, 2, D, 0.7))], fine: { at: (T[2] ?? D * 0.5) + 0.3, text: '일자리 수는 기업 조사 · 사람 수는 가구 조사' }, src }) },
+      { hook: `${man(labor)} 명이 빠졌다`, twist: true, endingType: '카타르시스', say: `나머지 ${man(labor)} 명은 경제활동에서 빠졌습니다. 실업률이 내렸다고 일자리가 좋아진 건 아닙니다.`,
+        chart: (T, D) => barsHtml({ rows: [ppl('일하는 사람', emp, RED, [0, 0.6]), ppl('빠진 사람', labor, YEL, [0.6, Math.max(2, (T[1] ?? D * 0.5) - 0.3)])].map((r, i) => (i ? { ...r, text: ['', ''] } : r)), note: { at: T[1] ?? D * 0.5, text: `합치면 ${man(unemp)} 명` }, src }) },
     ],
     sums: [
       { what: '실업자 감소 = 취직 + 빠짐', calc: emp - labor, n: -unemp, shown: `${man(unemp)} 명`, screen: 3 }, { what: '빠진 사람', calc: -unemp - emp, n: -labor, shown: `${man(labor)} 명`, screen: 3 },
