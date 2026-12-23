@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
+import { upcomingName } from '@/lib/macro-change.mjs';
 import { AlertTriangle, Loader2, TrendingUp, Activity, GitMerge, BarChart2 } from 'lucide-react';
 import EconCalendarSection from './EconCalendarSection';
 import VolatilityCard from '@/components/VolatilityCard';
@@ -182,13 +183,13 @@ function FedWatchSection() {
 // ── Macro Indicators Tab ──────────────────────────────────────────────────────
 interface CascadeStep { asset: string; direction: 'up' | 'down' | 'mixed'; reason: string; magnitude: 'strong' | 'moderate' | 'weak'; }
 interface MacroIndicator {
-  id: string; name: string; category: string;
+  id: string; name: string; nameKo?: string; category: string;
   actual: number | null; previous: number | null; unit: string;
   releaseDate: string; nextRelease?: string;
   liveData?: boolean;
   dataNote?: string;
   rateImpact: 'hawkish' | 'dovish' | 'neutral';
-  cascade: CascadeStep[]; summary: string;
+  cascade: CascadeStep[];
 }
 
 const RATE_BADGE_CLS: Record<string, string> = {
@@ -402,6 +403,7 @@ export default function MacroIndicatorsTab() {
   const [expanded, setExpanded] = useState<string | null>(null);
   const [showLayman, setShowLayman] = useState<string | null>(null);
 
+  const nameOf = (ind: Pick<MacroIndicator, 'name' | 'nameKo'>) => (locale === 'ko' && ind.nameKo) || ind.name;
   const RATE_LABEL: Record<string, string> = {
     hawkish: t('rbHawkish'), dovish: t('rbDovish'), neutral: t('rbNeutral'),
   };
@@ -546,7 +548,7 @@ export default function MacroIndicatorsTab() {
                         : <span className="text-cf-text-secondary">{t('miDaysLater', { days: ind.daysUntil })}</span>}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <span className="font-semibold text-cf-text-primary">{ind.name}</span>
+                    <span className="font-semibold text-cf-text-primary">{upcomingName(nameOf(ind))}</span>
                   </div>
                   <span className="text-[10px] text-cf-text-secondary flex-shrink-0">
                     {ind.releaseDate.toLocaleDateString(locale, { month: 'short', day: 'numeric' })}
@@ -594,7 +596,7 @@ export default function MacroIndicatorsTab() {
                         </span>
                       )}
                     </div>
-                    <div className="font-bold text-cf-text-primary text-sm">{ind.name}</div>
+                    <div className="font-bold text-cf-text-primary text-sm">{nameOf(ind)}</div>
                   </div>
                   <div className="flex items-end gap-3 flex-shrink-0 text-right">
                     {ind.actual !== null && (

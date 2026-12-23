@@ -29,4 +29,13 @@ for (const p of ['src/components/intelligence/MacroIndicatorsTab.tsx', 'src/lib/
 // [5] 생산자물가 = 최종수요, 계절조정 전(노동통계국이 '12개월' 로 발표하는 값). PPIACO=전체 상품, WPSFD49207=최종수요 중 완제품만.
 for (const p of ['src/app/api/macro-indicators/route.ts', 'src/app/api/economic-calendar/route.ts', 'src/app/api/cron/verify-metrics/route.ts'])
   { const s = read(p); check(/PPIFID/.test(s) && !/'PPIACO'|'WPSFD49207'|id=WPSFD49207/.test(s), `[5] ${p} 는 PPIFID`); }
+// [6] 화면: 한국어면 한국어 이름, 예정 목록의 GDP 에 지난 분기를 붙이지 않는다, 지난 날짜를 '다음 발표'로 내지 않는다
+{
+  const tab = read('src/components/intelligence/MacroIndicatorsTab.tsx');
+  check(!/\{ind\.name\}/.test(tab) && /nameKo/.test(tab), '[6] 이름은 언어에 맞게');
+  const n = m.upcomingName;
+  check(n?.('GDP 성장률 (2026 Q3)') === 'GDP 성장률' && n?.('PCE Price Index (Core)') === 'PCE Price Index (Core)', '[6] 예정 목록은 지난 분기 표시를 뗀다');
+  const f = m.futureOnly;
+  check(f?.('2026-12-22', '2026-12-24') === undefined && f?.('2026-12-24', '2026-12-24') === '2026-12-24' && f?.('', '2026-12-24') === undefined, '[6] 지난 날짜는 다음 발표가 아니다');
+}
 console.log(fail ? `\n${fail} FAIL` : '\nall PASS'); process.exit(fail ? 1 : 0);

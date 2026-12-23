@@ -27,3 +27,9 @@ export function macroChange(id, actual, previous) {
   const rateImpact = moved && id in UP_IS_HAWKISH ? (up === UP_IS_HAWKISH[id] ? 'hawkish' : 'dovish') : 'neutral';
   return { direction, better, rateImpact, rateImpactKo: KO[rateImpact] };
 }
+
+/** 예정 목록의 이름 — 'GDP 성장률 (2026 Q3)' 의 분기는 지난 발표의 것이라 뗀다. @param {string} name */
+export const upcomingName = (name) => name.replace(/\s*\(\d{4} Q[1-4]\)$/, '');
+
+/** 지난 날짜는 '다음 발표'가 아니다. @param {string|undefined} date @param {string} today @returns {string|undefined} */
+export const futureOnly = (date, today) => (date && date >= today ? date : undefined);

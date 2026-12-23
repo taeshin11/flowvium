@@ -20,7 +20,7 @@ import { parseFredCsv } from '@/lib/fred-csv';
 import { yoyPair } from '@/lib/yoy.mjs';
 import { FOMC_DECISIONS } from '@/lib/fomc-dates.mjs';
 import { releases2027, nextThursday } from '@/lib/us-releases.mjs';
-import { macroChange } from '@/lib/macro-change.mjs';
+import { macroChange, futureOnly } from '@/lib/macro-change.mjs';
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
 
@@ -946,9 +946,10 @@ export async function GET(request: Request) {
     if (ind.id === 'iclaims') ind.nextRelease = new Date(Date.parse(r) + 7 * 86400_000).toISOString().slice(0, 10);
   }
   // 정적 값으로 남은 지표(ISM — FRED NAPM 미제공)는 내보내지 않는다: 4월 값이 '현재' 처럼 보였다(CLAUDE.md 시계열 정적 폴백 금지).
+  const todayUs = new Date(Date.now() - 5 * 3600_000).toISOString().slice(0, 10);
   const indicators: MacroIndicator[] = raw.filter((ind) => ind.liveData).map((ind) => {
     const change = macroChange(ind.id, ind.actual, ind.previous);
-    return { ...ind, ...change, cascade: buildCascade(ind.id, change) };
+    return { ...ind, nextRelease: futureOnly(ind.nextRelease, todayUs), ...change, cascade: buildCascade(ind.id, change) };
   });
 
   const yc = get(yieldCurve as PromiseSettledResult<{ points: YieldPoint[]; inverted: boolean; spread10y2y: number | null } | null>) ?? { points: [], inverted: false, spread10y2y: null };
