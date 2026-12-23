@@ -2,6 +2,8 @@
 /** brief-visuals.test.mjs — 사진 없는 장의 화면(12/23). 틀린 종목 그래프 금지 · 글자가 칸을 넘지 않는다. 네트워크 안 씀. */
 import { chromium } from 'playwright';
 import { nameCandidates, exactStock, nameOk, parseSeries, indexFor, pinLast, parseIntraday, chapterCharts, highlight, factHtml, priceText, moversHtml } from './brief-visuals.mjs';
+import { requires } from './test-env.mjs';
+await requires({ paths: [chromium.executablePath()] });   // 화면을 그려 칸 넘침을 잰다 — 브라우저 없는 곳(CI)에서는 건너뛴다
 let fail = 0; const check = (c, m) => { console.log(`  ${c ? 'PASS' : 'FAIL'}  ${m}`); if (!c) fail++; };
 check(nameCandidates('같은 시각 LS에코에너지는 21.34%, 유니온은 20.04% 올랐습니다.').includes('LS에코에너지'), '[1] 조사를 떼고 이름을 찾는다');
 const ac = (name, nationCode = 'KOR') => ({ items: [{ name: `RISE ${name}`, category: 'stock', code: '9', nationCode }, { name, category: 'stock', code: '1', reutersCode: '1', nationCode }] });
