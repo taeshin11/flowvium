@@ -12,6 +12,12 @@ import { ungroundedNumbers } from './weekly-explainer.mjs';
 const KST = 9 * 3600e3;
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 
+// 한국 마감 기사(장 끝난 뒤 나온 것만 온다 — afterKst). 매체는 '마감' 을 안 쓰는 날이 많다(12/23 넷 다 없어 회차를 걸렀다) →
+//   시장 이름 + 그날의 움직임이면 시장 전체 기사로 본다. 상장·환율·채권·전망·제도·남의 나라 기사는 시장 이름이 있어도 아니다.
+const KR_NOT = '상장|입성|환율|국고채|전망|목표치|펀드|분리론|대만|닛케이|아시아|亞|Asia';
+export const KR_WHOLE = new RegExp(`^(?!.*(?:${KR_NOT}))(?!\\s*\\[특징주\\])(?=.*(?:코스피|코스닥|양대\\s*증시)).*(?:마감|종합|상승|하락|반등|급락|급등|반납|약세|강세|회복|사수|선방|붕괴|귀환|사자|팔자|순매수|순매도|올라|내려|[↑↓])`);
+const KR_CLOSE = new RegExp(`${KR_WHOLE.source}|^(?!.*(?:상장|입성)).*(?:\\[외환\\].*마감|\\[특징주\\].*마감|마감시황)`);
+
 export const EDITIONS = {
   us: {
     label: '미국 증시 요약', badge: ['FLOWVIUM', '미국 증시'],
@@ -33,7 +39,7 @@ export const EDITIONS = {
     label: '한국 증시 마감 요약', badge: ['FLOWVIUM', '한국 증시 마감'],
     // 10/23 한국·유럽판을 없애며 유럽 지수 숫자(장중)를 여기 싣는다 — 이유 기사가 없어 숫자만(ChatGPT·Claude 검토).
     indices: ['KOSPI', 'KOSDAQ', '.STOXX50E', '.GDAXI', '.FTSE', '.FCHI'], required: ['KOSPI', 'KOSDAQ'], afterKst: '15:20',
-    articles: /(코스피|코스닥).*마감|마감.*(코스피|코스닥)|\[외환\].*마감|\[특징주\].*마감|마감시황|(코스피|코스닥).*\(종합\)/,
+    articles: KR_CLOSE,
   },
 };
 /** 판마다 공개 시각(KST). null = 다 만들면 바로 공개. */
@@ -134,7 +140,8 @@ export function pickArticles(edition, rows) {
     const k = keyOf(r); const prev = by.get(k);
     if (!prev || String(r.captured_at) > String(prev.captured_at)) by.set(k, r);
   }
-  return [...by.values()].sort((a, b) => String(b.captured_at).localeCompare(String(a.captured_at)));
+  const side = (r) => (edition === 'krclose' && !KR_WHOLE.test(r.headline) ? 1 : 0);   // 시장 전체 기사 먼저, 업종 기사는 뒤
+  return [...by.values()].sort((a, b) => side(a) - side(b) || String(b.captured_at).localeCompare(String(a.captured_at)));
 }
 
 /** 제목·화면 꼬리 — 다룬 장(시장·시점). 검색어("미국 증시"·"한국 증시")를 그대로 둔다. */
