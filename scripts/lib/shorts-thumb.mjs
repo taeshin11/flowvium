@@ -46,12 +46,13 @@ export function cutHead(raw, max = 24) {
 
 const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 
-export function shortsThumbHtml({ dataUrl, head }) {
+/** whole: 그래프처럼 글자·숫자가 뜻인 그림 — 자르지도 어둡게 덮지도 않고 통째로 가운데에 둔다(12/23, shorts-thumb-whole.test). */
+export function shortsThumbHtml({ dataUrl, head, whole = false }) {
   return `<!doctype html><meta charset="utf-8"><style>
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{width:1080px;height:1920px;overflow:hidden;background:#05070f;
   font-family:-apple-system,'Apple SD Gothic Neo',Helvetica,sans-serif}
-.bg{position:absolute;inset:0;background:url('${dataUrl}') center/cover no-repeat}
+${whole ? '' : `.bg{position:absolute;inset:0;background:url('${dataUrl}') center/cover no-repeat}`}
 /* 위아래를 어둡게 깔아 글자가 뜨게 한다. 가운데(얼굴·현장)는 남긴다. */
 .sh{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.86) 0%,rgba(0,0,0,.25) 34%,
   rgba(0,0,0,.20) 62%,rgba(0,0,0,.88) 100%)}
@@ -61,7 +62,8 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#05070f;
   word-break:keep-all;overflow-wrap:anywhere}
 .m{position:absolute;left:0;right:0;bottom:120px;text-align:center;font-size:44px;font-weight:900;
   color:#fff;letter-spacing:.3em;text-indent:.3em;opacity:.92;-webkit-text-stroke:6px #0a0a0a;paint-order:stroke fill}
-</style><div class="bg"></div><div class="sh"></div>
+${whole ? '.pic{position:absolute;left:0;width:1080px;top:600px;max-height:1080px;object-fit:contain}' : ''}
+</style>${whole ? `<img class="pic" src="${dataUrl}">` : '<div class="bg"></div><div class="sh"></div>'}
 <div class="h">${esc(head)}</div>
 <div class="m">FLOWVIUM</div>`;
 }
@@ -73,7 +75,7 @@ export function dataUrlOf(file) {
 }
 
 /** 배경 + 글 → out(.jpg 면 jpeg 90, 아니면 png). page 를 주면 그걸 쓰고, 없으면 크롬을 띄웠다 닫는다. */
-export async function renderShortsThumb({ bg, head, out, page = null }) {
+export async function renderShortsThumb({ bg, head, out, page = null, whole = false }) {
   let browser = null;
   if (!page) {
     const { chromium } = await import('playwright');
@@ -81,7 +83,7 @@ export async function renderShortsThumb({ bg, head, out, page = null }) {
     page = await browser.newPage({ viewport: { width: 1080, height: 1920 } });
   } else await page.setViewportSize({ width: 1080, height: 1920 });
   try {
-    await page.setContent(shortsThumbHtml({ dataUrl: dataUrlOf(bg), head }));
+    await page.setContent(shortsThumbHtml({ dataUrl: dataUrlOf(bg), head, whole }));
     await page.screenshot(/\.jpe?g$/i.test(out) ? { path: out, type: 'jpeg', quality: 90 } : { path: out });
     return out;
   } finally { await browser?.close(); }
@@ -107,7 +109,7 @@ export async function gateShortsThumb({ thumb, srcDir, locale = 'ko', meta = {},
     image: thumb, text: head ?? '(썸네일 글 모름)', title: String(title).replace(/\s*#Shorts\b/i, '').trim(), kind: 'shorts', maxChars: 24,
     source: [meta.thumb?.source, ...(meta.headlines ?? []), title].filter(Boolean).join(' '),
     textRule: '3~6낱말·24자 안, 큰 노란 글씨 한두 줄',
-    rerender: canFix ? async (t) => { const out = join(srcDir, `shorts-${locale}-thumb-g${made.length + 1}.jpg`); made.push(out); return renderShortsThumb({ bg, head: t, out }); } : async () => null,
+    rerender: canFix ? async (t) => { const out = join(srcDir, `shorts-${locale}-thumb-g${made.length + 1}.jpg`); made.push(out); return renderShortsThumb({ bg, head: t, out, whole: !!meta.thumb?.whole }); } : async () => null,
     // 맞춤 썸네일은 막지 않는 두 번째 확인이라 ChatGPT 를 쓰지 않는다(10/28 Mac mini3 — 대기열 첨부 한도를 FlowVium 이 다 썼다).
     judges: { agy: agyJudge, claude: claudeJudge }, need: ['agy', 'claude'],
     log, ...gateOpts,

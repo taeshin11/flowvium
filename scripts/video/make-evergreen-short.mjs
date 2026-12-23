@@ -147,11 +147,11 @@ export async function render(item, { drawCharts = null } = {}) {
     // 세로 썸네일 — 첫 그림 + 제목(make-shorts 와 같은 꼴, lib/shorts-thumb). 제목은 lib/evergreen-check 가 38자 안으로 묶었다.
     //   배경을 남긴다 — 썸네일 관문(video-publish)이 같은 그림에 고친 글로 다시 굽는다.
     const head = cutHead(item.title);
-    thumbMeta = { head, source: item.title };
+    thumbMeta = { head, source: item.title, ...(item.data ? { whole: true } : {}) };
     const thumbStill = scenes[0].stillFile ?? scenes[0].media;
     copyFileSync(thumbStill, `${WORK}/${THUMB_BG}`);
     await page.setViewportSize({ width: 1080, height: 1920 });
-    await page.setContent(shortsThumbHtml({ dataUrl: dataUrlOf(thumbStill), head }));
+    await page.setContent(shortsThumbHtml({ dataUrl: dataUrlOf(thumbStill), head, whole: !!item.data }));
     await page.screenshot({ path: `${WORK}/thumb.png` });
   } finally { await browser.close(); }
 
