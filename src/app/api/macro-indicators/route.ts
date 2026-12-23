@@ -19,6 +19,7 @@ import type { Redis } from '@upstash/redis';
 import { parseFredCsv } from '@/lib/fred-csv';
 import { yoyPair } from '@/lib/yoy.mjs';
 import { FOMC_DECISIONS } from '@/lib/fomc-dates.mjs';
+import { releases2027, nextThursday } from '@/lib/us-releases.mjs';
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
 
@@ -507,7 +508,7 @@ function nextFomcDate(): string {
 // FRED live 데이터가 있으면 이 값은 무시됨.
 const STATIC_DATA_AS_OF = '2026-04-26';
 
-// Annual update: add the next year's BLS/BEA/Census release dates before year-end.
+// 2027 부터는 lib/us-releases(공식 표). 다음 해 일정도 거기에 넣는다.
 const RELEASE_SCHEDULE: Record<string, string[]> = {
   // CPI: BLS releases ~2nd week of following month
   cpi: [
@@ -519,9 +520,7 @@ const RELEASE_SCHEDULE: Record<string, string[]> = {
     '2026-10-14', // September CPI
     '2026-11-12', // October CPI
     '2026-12-10', // November CPI
-    '2027-01-13', '2027-02-10', '2027-03-10', '2027-04-14',
-    '2027-05-12', '2027-06-10', '2027-07-14', '2027-08-11',
-    '2027-09-10', '2027-10-13', '2027-11-10', '2027-12-10',
+    ...releases2027('cpi'),
   ],
   // PPI: BLS releases ~1 day after CPI
   ppi: [
@@ -533,9 +532,7 @@ const RELEASE_SCHEDULE: Record<string, string[]> = {
     '2026-10-15', // September PPI
     '2026-11-13', // October PPI
     '2026-12-11', // November PPI
-    '2027-01-14', '2027-02-11', '2027-03-11', '2027-04-15',
-    '2027-05-13', '2027-06-11', '2027-07-15', '2027-08-12',
-    '2027-09-13', '2027-10-14', '2027-11-12', '2027-12-13',
+    ...releases2027('ppi'),
   ],
   // Retail Sales: Census Bureau ~mid-month
   retail: [
@@ -547,25 +544,19 @@ const RELEASE_SCHEDULE: Record<string, string[]> = {
     '2026-10-16', // September Retail
     '2026-11-17', // October Retail
     '2026-12-16', // November Retail
-    '2027-01-15', '2027-02-16', '2027-03-16', '2027-04-15',
-    '2027-05-14', '2027-06-16', '2027-07-16', '2027-08-16',
-    '2027-09-16', '2027-10-15', '2027-11-16', '2027-12-16',
+    ...releases2027('retail'),
   ],
   // Unemployment Rate: same day as NFP (first Friday of month)
   unrate: [
     '2026-05-01', '2026-06-05', '2026-07-03', '2026-08-07',
     '2026-09-04', '2026-10-02', '2026-11-06', '2026-12-04',
-    '2027-01-08', '2027-02-05', '2027-03-05', '2027-04-02',
-    '2027-05-07', '2027-06-04', '2027-07-02', '2027-08-06',
-    '2027-09-03', '2027-10-01', '2027-11-05', '2027-12-03',
+    ...releases2027('jobs'),
   ],
   // UMich Sentiment: preliminary ~2nd Friday of month
   umcsent: [
     '2026-05-08', '2026-06-12', '2026-07-10', '2026-08-14',
     '2026-09-11', '2026-10-09', '2026-11-13', '2026-12-11',
-    '2027-01-15', '2027-02-12', '2027-03-12', '2027-04-09',
-    '2027-05-14', '2027-06-11', '2027-07-09', '2027-08-13',
-    '2027-09-10', '2027-10-08', '2027-11-12', '2027-12-10',
+    '2027-01-08', // 공식 사이트에 다음 한 번만 나온다(sca.isr.umich.edu)
   ],
   pce: [
     '2026-04-30', // March Core PCE
@@ -577,9 +568,7 @@ const RELEASE_SCHEDULE: Record<string, string[]> = {
     '2026-10-30', // September Core PCE
     '2026-11-25', // October Core PCE
     '2026-12-23', // November Core PCE
-    '2027-01-29', '2027-02-26', '2027-03-26', '2027-04-30',
-    '2027-05-28', '2027-06-25', '2027-07-30', '2027-08-27',
-    '2027-09-30', '2027-10-29', '2027-11-24', '2027-12-23',
+    ...releases2027('pce'),
   ],
   gdp: [
     '2026-04-30', // Q1 Advance
@@ -587,11 +576,7 @@ const RELEASE_SCHEDULE: Record<string, string[]> = {
     '2026-06-25', // Q1 Third
     '2026-07-30', // Q2 Advance
     '2026-10-29', // Q3 Advance
-    '2027-01-29', // Q4 Advance
-    '2027-02-26', '2027-03-25',
-    '2027-04-29', '2027-05-27', '2027-06-24',
-    '2027-07-29', '2027-08-26', '2027-09-30',
-    '2027-10-28', '2027-11-24', '2027-12-22',
+    ...releases2027('gdp'),
   ],
   // NFP / Unemployment Rate: first Friday of each month (BLS Employment Situation)
   nfp: [
@@ -603,21 +588,7 @@ const RELEASE_SCHEDULE: Record<string, string[]> = {
     '2026-10-02', // September 2026
     '2026-11-06', // October 2026
     '2026-12-04', // November 2026
-    '2027-01-08', '2027-02-05', '2027-03-05', '2027-04-02',
-    '2027-05-07', '2027-06-04', '2027-07-02', '2027-08-06',
-    '2027-09-03', '2027-10-01', '2027-11-05', '2027-12-03',
-  ],
-  // Initial Jobless Claims: every Thursday
-  iclaims: [
-    '2026-04-30', // week ending Apr 25
-    '2026-05-07', '2026-05-14', '2026-05-21', '2026-05-28',
-    '2026-06-04', '2026-06-11', '2026-06-18', '2026-06-25',
-    '2026-07-02', '2026-07-09', '2026-07-16', '2026-07-23', '2026-07-30',
-    '2026-08-06', '2026-08-13', '2026-08-20', '2026-08-27',
-    '2027-01-07', '2027-01-14', '2027-01-21', '2027-01-28',
-    '2027-02-04', '2027-02-11', '2027-02-18', '2027-02-25',
-    '2027-03-04', '2027-03-11', '2027-03-18', '2027-03-25',
-    '2027-04-01', '2027-04-08', '2027-04-15', '2027-04-22', '2027-04-29',
+    ...releases2027('jobs'),
   ],
 };
 function nextScheduledRelease(series: string, fallback: string): string {
@@ -1060,7 +1031,7 @@ export async function GET(request: Request) {
       ...base,
       actual: displayActual, previous: actualK != null && iclaimsRaw?.previous != null ? Math.round(iclaimsRaw.previous / 1000) : base.previous, forecast: fc,
       releaseDate: iclaimsRaw && !iclaimsStale ? iclaimsRaw.date : base.releaseDate,
-      nextRelease: nextScheduledRelease('iclaims', nextScheduledRelease("iclaims", "")),
+      nextRelease: nextThursday(new Date().toISOString().slice(0, 10)),
       surprise, rateImpact: ri.impact, rateImpactKo: ri.ko,
       summary: actualK != null
         ? `Initial claims ${actualK}K/wk (est. ${fc}K). ${actualK < fc ? 'No layoff surge — labor market resilient.' : 'Claims rising — watch for layoff pressure.'}`
