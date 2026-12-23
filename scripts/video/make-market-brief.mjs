@@ -343,17 +343,26 @@ log(`[사진] ${imgs.length}장`);
 
 // ── 7. 화면 조각 계획 — 장마다: market = 제목 카드(첫 문장) → 지수판 · story = 사진(두 문장마다) · calendar = 일정판
 const segs = []; const useCount = new Map(); let last = null;
+// 12/23 사진 없는 장은 검은 제목 화면 대신 문장 + 그 종목의 1개월 그래프(lib/brief-visuals). 시장 장은 지수판 두 문장 뒤부터.
+const { chapterCharts, naverSource, factHtml, lineSvg, indexFor, pinLast, moversHtml } = await import('../lib/brief-visuals.mjs');
+// 야후 서버는 새 연결이 250ms 를 넘길 때가 있다 — Node 는 그 안에 못 붙으면 그 주소를 버려 'fetch failed' 가 된다(12/23 실측 ETIMEDOUT).
+(await import('node:net')).setDefaultAutoSelectFamilyAttemptTimeout(3000);
+const nsrc = naverSource({ ua: UA, lastDay: DAY, nowMs: NOW, log });
+const moveQ = quotes.find((q) => q.code === MOVE?.code) ?? quotes[0];
+const idxChart = async (q) => { const c = await nsrc.index(q.code, q.name); return c ? { ...c, pts: pinLast(c.pts, DAY, q.close) } : null; };
+const moveDay = await nsrc.intraday(moveQ, DAY);   // 썸네일: 그날 하루 흐름(1개월 선은 '하락' 옆에서 오르는 날이 있다)
+const liveNow = (c) => !!c && c.pts.at(-1).d === DAY.replace(/-/g, '') && (c.index ? quotes.some((q) => q.code === c.code && !q.closed) : c.nation === 'KOR' && quotes.some((q) => q.code === 'KOSPI' && !q.closed));
+const facts = async (ci, ss) => { const c = chapters[ci]; const cs = await chapterCharts({ heading: c.heading, sentences: ss.map((x) => x.s) }, nsrc); const out = []; for (const [i, x] of ss.entries()) out.push({ ci, card: 'fact', chart: c.kind === 'market' ? await idxChart(indexFor(x.s, quotes, moveQ)) : cs[i], sents: [x] }); return out; };
 // 사진 한 장은 한 장(章)만(lib claimPhotos — 10/23 시험 렌더: 트레이더 사진이 세 장에 떴다).
 const mine = claimPhotos(allowed, chapters.map((c, i) => (c.kind === 'story' ? i : -1)).filter((i) => i >= 0));
 for (let ci = 0; ci < chapters.length; ci++) {
   const c = chapters[ci]; const ss = sents.filter((x) => x.ci === ci);
   // 10/23: 검은 '날짜+판 이름' 첫 화면은 레퍼런스 꼴이고 지수판 머리와 겹친다(agy·Claude) — 첫 문장부터 지수판.
-  if (c.kind === 'market') { segs.push({ ci, card: 'board', sents: ss }); continue; }
+  if (c.kind === 'market') { segs.push({ ci, card: 'board', sents: ss.slice(0, 2) }); segs.push(...await facts(ci, ss.slice(2))); continue; }
   if (c.kind === 'calendar') { segs.push({ ci, card: 'calendar', sents: ss }); continue; }
   // 그 장이 인용한 기사의 사진만 쓴다. 10/22 첫 렌더: 남의 장 사진으로 채웠더니 '메타' 장에 스페이스X 로켓이 떴다(쇼츠 V5 재사용과 같은 결함).
-  //   사진이 없는 장은 큰 제목 카드(레퍼런스의 검은 제목 화면) — 틀린 사진보다 낫다.
-  const own = mine.get(ci) ?? [];
-  if (!own.length) { segs.push({ ci, card: 'head', sents: ss }); continue; }
+    const own = mine.get(ci) ?? [];
+  if (!own.length) { segs.push(...await facts(ci, ss)); continue; }
   for (let k = 0; k < ss.length; k += 2) {
     const pool = own.length > 1 ? own.filter((m) => m !== last) : own;
     const m = pool.sort((a, b) => (useCount.get(a) ?? 0) - (useCount.get(b) ?? 0))[0];
@@ -361,7 +370,7 @@ for (let ci = 0; ci < chapters.length; ci++) {
     segs.push({ ci, card: 'photo', img: m, first: k === 0, sents: ss.slice(k, k + 2) });
   }
 }
-log(`[화면] 조각 ${segs.length}개 — 사진 ${segs.filter((s) => s.card === 'photo').length} · 제목 카드 ${segs.filter((s) => s.card === 'head').length} · 지수판 ${segs.filter((s) => s.card === 'board').length} · 일정 ${segs.filter((s) => s.card === 'calendar').length}`);
+log(`[화면] 조각 ${segs.length}개 — 사진 ${segs.filter((s) => s.card === 'photo').length} · 문장 카드 ${segs.filter((s) => s.card === 'fact').length}(그래프 ${segs.filter((s) => s.chart).length}) · 지수판 ${segs.filter((s) => s.card === 'board').length} · 일정 ${segs.filter((s) => s.card === 'calendar').length}`);
 
 // ── 8. 카드·겹침 그리기 ─────────────────────────────────────────────────────────
 const FONT = "'Apple SD Gothic Neo',sans-serif";
@@ -390,8 +399,6 @@ h1{font-size:54px;font-weight:800;color:#cbd5e1;margin-bottom:34px}.r{display:fl
 const OV_CSS = `${BASE}body{background:transparent}.tag{position:absolute;left:56px;top:48px;font-size:34px;font-weight:800;color:#fff;background:rgba(6,9,15,.78);padding:12px 22px;border-radius:12px}
 .cr{position:absolute;right:40px;bottom:200px;font-size:22px;color:rgba(255,255,255,.85);text-shadow:0 0 6px #000}.shade{position:absolute;left:0;right:0;bottom:0;height:300px;background:linear-gradient(0deg,rgba(0,0,0,.7),rgba(0,0,0,0))}`;
 const ovHtml = (s) => `<!doctype html><meta charset="utf-8"><style>${OV_CSS}</style><div class="shade"></div><div class="tag">${esc(chapters[s.ci].heading)}</div>${s.img ? `<div class="cr">사진: ${esc(s.img.source)}</div>` : ''}`;
-const headHtml = (c) => `<!doctype html><meta charset="utf-8"><style>${BASE}body{background:#000;display:flex;flex-direction:column;justify-content:center;align-items:center;color:#fff;text-align:center}
-.d{font-size:52px;font-weight:700;color:#cbd5e1}.t{font-size:124px;font-weight:900;margin-top:22px;padding:0 80px}</style><div class="d">${esc(E.label)}</div><div class="t">${esc(c.heading)}</div>`;
 // 끝 카드 — 시계 시각 세 편 + 왜 설명란을 누르나(무료 AI 리포트). 3초(10/23 agy·Claude: 주소만 덩그러니·"개장 1시간 전" 계산은 불필요).
 const outroHtml = `<!doctype html><meta charset="utf-8"><style>${BASE}body{background:#0b1220;display:flex;flex-direction:column;justify-content:center;align-items:center;color:#fff;text-align:center}
 .top{position:absolute;left:0;right:0;top:0;height:14px;background:${BRAND}}.t{font-size:72px;font-weight:900;line-height:1.5}.t span{color:#FFD400}.s{font-size:44px;color:#cbd5e1;margin-top:40px;font-weight:700}</style>
@@ -400,7 +407,7 @@ const br = await chromium.launch({ headless: true });
 const pg = await br.newPage({ viewport: { width: 1920, height: 1080 } });
 const shot = async (html, f, transparent = false) => { await pg.setContent(html); await pg.waitForTimeout(120); await pg.screenshot({ path: f, omitBackground: transparent }); };
 await shot(boardHtml, join(OUT, 'c_board.png')); await shot(calHtml, join(OUT, 'c_cal.png')); await shot(outroHtml, join(OUT, 'c_outro.png'));
-for (const [k, s] of segs.entries()) { if (s.card === 'photo') await shot(ovHtml(s), join(OUT, `ov${k}.png`), true); if (s.card === 'head') await shot(headHtml(chapters[s.ci]), join(OUT, `h${k}.png`)); }
+for (const [k, s] of segs.entries()) { if (s.card === 'photo') await shot(ovHtml(s), join(OUT, `ov${k}.png`), true); if (s.card === 'fact') await shot(factHtml({ heading: chapters[s.ci].heading, sentence: s.sents[0].s, chart: s.chart, live: liveNow(s.chart), base: BASE, brand: BRAND }), join(OUT, `f${k}.png`)); }
 await br.close();
 
 // ── 9. 조각 합성 + 자막 + 배경음 + 음량 ─────────────────────────────────────────
@@ -411,7 +418,7 @@ for (const [k, s] of segs.entries()) {
   const wav = join(OUT, `a${k}.wav`);
   const filt = s.sents.map((_, i) => `[${i}:a]aresample=44100,aformat=channel_layouts=mono,apad=pad_dur=${GAP}[s${i}]`).join(';') + `;${s.sents.map((_, i) => `[s${i}]`).join('')}concat=n=${s.sents.length}:v=0:a=1[a]`;
   ff([...s.sents.flatMap((x) => ['-i', x.audio]), '-filter_complex', filt, '-map', '[a]', wav], `음성 이어붙이기 ${k}`);
-  let off = t; for (const x of s.sents) { cues.push(...cuesFromAlignment(x.alignment, { maxChars: 30, maxLines: 1, maxDur: 3.2, offset: off })); off += x.dur + GAP; }
+  let off = t; for (const x of s.sents) { if (s.card !== 'fact') cues.push(...cuesFromAlignment(x.alignment, { maxChars: 30, maxLines: 1, maxDur: 3.2, offset: off })); off += x.dur + GAP; }
   const d = probe(wav).dur; const out = join(OUT, `p${k}.mp4`);
   if (s.card === 'photo') {
     const dir = k % 2; const X = dir === 0 ? `(iw-1920)*t/${d.toFixed(2)}` : `(iw-1920)*(1-t/${d.toFixed(2)})`;
@@ -419,7 +426,7 @@ for (const [k, s] of segs.entries()) {
       `[0:v]scale=2150:1210:force_original_aspect_ratio=increase,crop=2150:1210,crop=1920:1080:x='${X}':y='(ih-1080)/2',fps=30[bg];[bg][1:v]overlay=0:0,format=yuv420p[v]`,
       '-map', '[v]', '-map', '2:a', '-t', d.toFixed(3), ...venc, out], `조각 ${k}`);
   } else {
-    const card = { board: 'c_board.png', calendar: 'c_cal.png', head: `h${k}.png` }[s.card];
+    const card = { board: 'c_board.png', calendar: 'c_cal.png', fact: `f${k}.png` }[s.card];
     ff(['-loop', '1', '-i', join(OUT, card), '-i', wav, '-vf', 'fps=30,format=yuv420p', '-map', '0:v', '-map', '1:a', '-t', d.toFixed(3), ...venc, out], `조각 ${k}`);
   }
   parts.push(out); t += probe(out).dur;
@@ -486,7 +493,7 @@ let drawThumb = null;
 .brand{position:absolute;left:52px;top:40px;font-size:30px;font-weight:900;color:${BRAND};letter-spacing:2px}
 .chip{position:absolute;left:44px;top:110px;padding:6px 30px 14px;border-radius:14px;color:#fff;font-size:116px;font-weight:900;white-space:nowrap;letter-spacing:-3px}
 .l{position:absolute;left:52px;font-size:112px;font-weight:900;white-space:nowrap;letter-spacing:-4px;text-shadow:0 4px 0 rgba(0,0,0,.35)}</style>
-${pic ? `<img class="ph" src="data:image/jpeg;base64,${readFileSync(pic.file).toString('base64')}">` : '<div class="nb"></div>'}
+${pic ? `<img class="ph" src="data:image/jpeg;base64,${readFileSync(pic.file).toString('base64')}">` : `<div class="nb">${moveDay ? `<div style="position:absolute;left:140px;top:210px">${lineSvg(moveDay, { w: 480, h: 380, stroke: 12 })}</div><div style="position:absolute;left:160px;top:70px;font-size:44px;font-weight:900;color:#cbd5e1;white-space:nowrap;line-height:1.35">${esc(moveQ.name)}<br>${esc(DAY.slice(5).replace(/^0/, '').replace('-', '/').replace('/0', '/'))} 하루 흐름</div>` : `<div style="position:absolute;left:190px;top:80px">${moversHtml(quotes)}</div>`}</div>`}
 <div class="pan"></div><div class="bar"></div><div class="brand">FLOWVIUM <span style="color:#cbd5e1">· ${esc(ED === 'us' ? '미국' : '한국')} ${esc(DAY.slice(5).replace('-', '/').replace(/^0/, '').replace('/0', '/'))} ${esc(editionTag(ED))}</span></div>
 ${MOVE ? `<div class="chip" style="background:${MOVE.up ? '#E5262B' : MOVE.pct < 0 ? '#1F5BFF' : '#475569'}">${esc(MOVE.chip)}</div>` : ''}
 <div class="l" style="top:${MOVE ? 300 : 200}px;color:#FFD400">${esc(lines[0] ?? '')}</div><div class="l" style="top:${MOVE ? 450 : 350}px;color:#fff">${esc(lines[1] ?? '')}</div>`);
