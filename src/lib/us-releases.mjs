@@ -23,3 +23,13 @@ export function nextThursday(today) {
   const t = Date.parse(`${today}T00:00:00Z`), add = ((4 - new Date(t).getUTCDay() + 7) % 7) || 7;
   return new Date(t + add * 86400_000).toISOString().slice(0, 10);
 }
+
+/**
+ * from~to 의 발표일. FRED 가 날짜를 낸 달은 FRED(미뤄진 발표를 안다), 안 낸 달은 공식 표.
+ * live 는 from 이 든 달 1일부터 to 가 든 달 말일까지 받아서 넘긴다 — 범위 밖으로 미뤄진 것을 알아야 옛 날짜를 안 낸다.
+ * @param {'jobs'|'cpi'|'ppi'|'pce'|'gdp'|'retail'} id @param {string[]} live @param {string} from @param {string} to @returns {string[]}
+ */
+export function releaseDatesBetween(id, live, from, to) {
+  const known = new Set(live.map((d) => d.slice(0, 7)));
+  return [...new Set([...live, ...releases2027(id).filter((d) => !known.has(d.slice(0, 7)))])].filter((d) => d >= from && d <= to).sort();
+}

@@ -13,6 +13,7 @@
 import { NextResponse } from 'next/server';
 import { createRedis } from '@/lib/redis';
 import { FOMC_DECISIONS, decisionUtcTime } from '@/lib/fomc-dates.mjs';
+import { releaseDatesBetween } from '@/lib/us-releases.mjs';
 import type { Redis } from '@upstash/redis';
 import { logger, loggedRedisSet } from '@/lib/logger';
 
@@ -67,12 +68,12 @@ async function fetchFredActualRate(): Promise<number | null> {
 // 2026-06-14: 각 release 의 *직전 실제값*(prev) 을 FRED series 에서 정확 단위로 조회(units 변환 — 서버계산).
 //   forward 컨센서스(estimate)는 무료 소스 부재(Finnhub econ-cal=premium)지만, 직전값+서프라이즈 방향으로
 //   "예상 대비" 비교 앵커 제공. unit 라벨로 % YoY / 연율 / MoM / K 명시(오해 방지).
-const FRED_RELEASES: Array<{ id: number; event: string; series?: string; units?: string; unit?: string }> = [
-  { id: 10, event: 'CPI (Consumer Price Index)', series: 'CPIAUCSL', units: 'pc1', unit: '% YoY' },
-  { id: 46, event: 'PPI (Producer Price Index)', series: 'PPIACO', units: 'pc1', unit: '% YoY' },
-  { id: 50, event: 'Employment Situation (Nonfarm Payrolls)', series: 'PAYEMS', units: 'chg', unit: 'K' },
-  { id: 53, event: 'GDP', series: 'A191RL1Q225SBEA', units: 'lin', unit: '% 연율' },
-  { id: 9, event: 'Advance Retail Sales', series: 'RSAFS', units: 'pch', unit: '% MoM' },
+const FRED_RELEASES: Array<{ id: number; key: 'cpi' | 'ppi' | 'jobs' | 'gdp' | 'retail'; event: string; series?: string; units?: string; unit?: string }> = [
+  { id: 10, key: 'cpi', event: 'CPI (Consumer Price Index)', series: 'CPIAUCSL', units: 'pc1', unit: '% YoY' },
+  { id: 46, key: 'ppi', event: 'PPI (Producer Price Index)', series: 'PPIACO', units: 'pc1', unit: '% YoY' },
+  { id: 50, key: 'jobs', event: 'Employment Situation (Nonfarm Payrolls)', series: 'PAYEMS', units: 'chg', unit: 'K' },
+  { id: 53, key: 'gdp', event: 'GDP', series: 'A191RL1Q225SBEA', units: 'lin', unit: '% 연율' },
+  { id: 9, key: 'retail', event: 'Advance Retail Sales', series: 'RSAFS', units: 'pch', unit: '% MoM' },
 ];
 // FRED series 최신 관측치(직전 실제값) — units 변환(pc1=YoY%, pch=MoM%, chg=증감)으로 헤드라인 단위.
 async function fetchFredLatest(series: string, units: string, fredKey: string): Promise<number | null> {
@@ -86,26 +87,33 @@ async function fetchFredLatest(series: string, units: string, fredKey: string): 
     return units === 'chg' ? Math.round(v) : Math.round(v * 10) / 10;  // K 는 정수, % 는 소수1
   } catch { return null; }
 }
-async function fetchFredReleaseEvents(from: string, to: string): Promise<EconCalEvent[]> {
+// 그 달들의 발표일(달 1일~말일). 못 받으면 빈 목록 — 부르는 쪽이 공식 표로 채운다.
+async function fetchFredReleaseDates(id: number, from: string, to: string, fredKey: string): Promise<string[]> {
+  const [y, m] = to.split('-').map(Number);
+  const monthEnd = new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10);
+  try {
+    const u = `https://api.stlouisfed.org/fred/release/dates?release_id=${id}&api_key=${fredKey}&file_type=json&include_release_dates_with_no_data=true&realtime_start=${from.slice(0, 7)}-01&realtime_end=${monthEnd}&sort_order=asc&limit=20`;
+    const res = await fetch(u, { cache: 'no-store', signal: AbortSignal.timeout(6000) });
+    if (!res.ok) { logger.warn('api.economic-calendar', `fred_release_${id}_${res.status}`); return []; }
+    const d = await res.json() as { release_dates?: Array<{ date: string }> };
+    return (d.release_dates ?? []).map((rd) => rd.date);
+  } catch (err) {
+    logger.warn('api.economic-calendar', `fred_release_${id}_failed`, { err: err instanceof Error ? err.name : 'unknown' });
+    return [];
+  }
+}
+// 2026-12-24: FRED 는 2027 일정을 아직 안 내서 1월 고용·물가가 통째로 빠졌다 → 비는 달은 공식 표(lib/us-releases).
+async function fetchReleaseEvents(from: string, to: string): Promise<EconCalEvent[]> {
   const fredKey = process.env.FRED_API_KEY?.trim();
-  if (!fredKey) return [];
-  const out: EconCalEvent[] = [];
-  await Promise.all(FRED_RELEASES.map(async ({ id, event, series, units, unit }) => {
-    try {
-      const u = `https://api.stlouisfed.org/fred/release/dates?release_id=${id}&api_key=${fredKey}&file_type=json&include_release_dates_with_no_data=true&realtime_start=${from}&realtime_end=${to}&sort_order=asc&limit=10`;
-      const res = await fetch(u, { cache: 'no-store', signal: AbortSignal.timeout(6000) });
-      if (!res.ok) return;
-      const d = await res.json() as { release_dates?: Array<{ date: string }> };
-      const upcoming = (d.release_dates ?? []).filter(rd => rd.date >= from && rd.date <= to);
-      if (!upcoming.length) return;
-      // 직전 실제값 1회 조회(release 당) → 같은 release 의 모든 upcoming 일정에 prev 로 부여
-      const prev = (series && units) ? await fetchFredLatest(series, units, fredKey) : null;
-      for (const rd of upcoming) {
-        out.push({ date: rd.date, time: null, country: 'US', event, impact: 'high', actual: null, estimate: null, prev, unit: unit ?? null });
-      }
-    } catch { /* 폴백 실패 — FOMC 주입만으로 진행 */ }
+  const perRelease = await Promise.all(FRED_RELEASES.map(async ({ id, key, event, series, units, unit }) => {
+    const live = fredKey ? await fetchFredReleaseDates(id, from, to, fredKey) : [];
+    const dates = releaseDatesBetween(key, live, from, to);
+    if (!dates.length) return [];
+    // 직전 실제값 1회 조회(release 당) → 같은 release 의 모든 upcoming 일정에 prev 로 부여
+    const prev = (fredKey && series && units) ? await fetchFredLatest(series, units, fredKey) : null;
+    return dates.map((date): EconCalEvent => ({ date, time: null, country: 'US', event, impact: 'high', actual: null, estimate: null, prev, unit: unit ?? null }));
   }));
-  return out;
+  return perRelease.flat().sort((a, b) => a.date.localeCompare(b.date));
 }
 
 function injectFomcEvents(events: EconCalEvent[], from: string, to: string, currentRate: number | null): EconCalEvent[] {
@@ -182,7 +190,7 @@ export async function GET(req: Request) {
 
   if (!apiKey) {
     logger.warn('api.economic-calendar', 'no_finnhub_key');
-    const fredEvents = await fetchFredReleaseEvents(from, to);
+    const fredEvents = await fetchReleaseEvents(from, to);
     const empty: EconCalResponse = {
       events: injectFomcEvents(fredEvents, from, to, currentRate), from, to, country, cached: false, source: 'empty',
       updatedAt: new Date().toISOString(),
@@ -202,7 +210,7 @@ export async function GET(req: Request) {
       // 2026-06-12: Finnhub 401(키 만료) 동안 캘린더 전체가 빈 화면이던 결함 — 에러 경로도
       //   FOMC 결정론 일정(+FRED 실금리)은 주입 (no-key 경로와 동일 graceful degradation).
       logger.warn('api.economic-calendar', `finnhub_error_${res.status}`);
-      const fredEvents = await fetchFredReleaseEvents(from, to);
+      const fredEvents = await fetchReleaseEvents(from, to);
       const empty: EconCalResponse = {
         events: injectFomcEvents(fredEvents, from, to, currentRate), from, to, country, cached: false, source: 'fred-schedule',
         updatedAt: new Date().toISOString(),

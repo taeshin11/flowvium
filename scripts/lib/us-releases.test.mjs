@@ -24,4 +24,14 @@ const block = src.slice(src.indexOf('const RELEASE_SCHEDULE'), src.indexOf('func
 const keys = ['cpi', 'ppi', 'retail', 'unrate', 'pce', 'gdp', 'nfp'];
 check(keys.every((k) => new RegExp(`\\b${k}: \\[[^\\]]*\\.\\.\\.releases2027\\('`).test(block)) && !/'2027-/.test(block.replace(/umcsent: \[[^\]]*\]/, '')), '[4] 거시 지표도 같은 표를 쓴다(손으로 적은 2027 날짜 없음)');
 check(m.nextThursday?.('2026-12-23') === '2026-12-24' && m.nextThursday?.('2026-12-24') === '2026-12-31', '[5] 실업수당 청구는 다음 목요일');
+// [6] 일정 API: FRED 가 아직 안 낸 달은 공식 표로 채운다(2026-12-24: 1월 고용·물가가 API 에서 통째로 빠졌다). FRED 가 낸 달은 FRED 를 따른다.
+{
+  const { releaseDatesBetween } = await import('../../src/lib/us-releases.mjs');
+  const eq = (a, b, m) => check(JSON.stringify(a) === JSON.stringify(b), `${m} — ${JSON.stringify(a)}`);
+  eq(releaseDatesBetween('jobs', [], '2026-12-24', '2027-01-23'), ['2027-01-08'], '[6] FRED 가 비면 표에서');
+  eq(releaseDatesBetween('cpi', ['2027-01-20'], '2027-01-01', '2027-02-28'), ['2027-01-20', '2027-02-11'], '[6] 미뤄진 달은 FRED, 나머지는 표');
+  eq(releaseDatesBetween('cpi', ['2027-01-20'], '2027-01-01', '2027-01-15'), [], '[6] 미뤄졌으면 옛 날짜를 내지 않는다');
+  eq(releaseDatesBetween('gdp', ['2026-12-23'], '2026-12-20', '2026-12-31'), ['2026-12-23'], '[6] 2026 은 FRED 그대로');
+}
+
 console.log(fail ? `\n${fail} FAIL` : '\nall PASS'); process.exit(fail ? 1 : 0);
