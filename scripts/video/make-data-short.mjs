@@ -13,7 +13,8 @@ import { buildStory } from '../lib/data-short.mjs';
 
 const arg = (n) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : null; };
 const kind = arg('--kind'), out = arg('--out') && resolve(arg('--out'));
-if (!['flow', 'drawdown'].includes(kind) || !out) { console.error('--kind flow|drawdown --out <폴더>'); process.exit(2); }
+const KINDS = ['flow', 'drawdown', 'inflation', 'jobs'];
+if (!KINDS.includes(kind) || !out) { console.error(`--kind ${KINDS.join('|')} --out <폴더>`); process.exit(2); }
 const die = (m) => { console.error(`❌ ${m}`); process.exit(3); };
 const get = async (u) => { const r = await fetch(u, { headers: { 'user-agent': 'Mozilla/5.0' }, signal: AbortSignal.timeout(20_000) }); if (!r.ok) die(`${new URL(u).host} HTTP ${r.status}`); return r.json(); };
 const num = (s) => Number(String(s).replace(/[,+]/g, ''));
@@ -32,6 +33,19 @@ if (kind === 'flow') {
     prev[t.ticker] = num(tr[1].closePrice); names[t.ticker] = (await get(`https://m.stock.naver.com/api/stock/${t.ticker}/basic`)).stockName; seen.push(t.ticker);
   }
   input = { flow, names, prev }; dataCheck = `네이버 투자자별 수량 ${seen.join('·')} 일치`;
+} else if (kind === 'inflation' || kind === 'jobs') {
+  // 두 공식 창구(FRED·미국 노동통계국)의 같은 계열을 맞춰 본다. 둘 다 원자료는 노동통계국이라, 옮겨 적기·시점 어긋남을 잡는 것이다.
+  const { loadEnvLocal } = await import('../lib/llm-config.mjs'); loadEnvLocal(); const key = String(process.env.FRED_API_KEY ?? '').trim(); if (!key) die('FRED 키 없음');
+  const fred = async (id, start) => (await get(`https://api.stlouisfed.org/fred/series/observations?series_id=${id}&api_key=${key}&file_type=json&observation_start=${start}`)).observations.filter((o) => o.value !== '.').map((o) => [o.date.slice(0, 7), Number(o.value)]);
+  const y = new Date().getUTCFullYear(); const bls = async (ids, from) => { const r = await fetch('https://api.bls.gov/publicAPI/v1/timeseries/data/', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ seriesid: ids, startyear: String(from), endyear: String(y) }), signal: AbortSignal.timeout(30_000) }); const j = await r.json(); if (j.status !== 'REQUEST_SUCCEEDED') die(`BLS ${j.status}`); return Object.fromEntries(j.Results.series.map((s) => [s.seriesID, new Map(s.data.filter((d) => /^M(0\d|1[0-2])$/.test(d.period)).map((d) => [`${d.year}-${d.period.slice(1)}`, Number(d.value)]))])); };
+  const same = (id, a, b) => { let n = 0; for (const [m, v] of a) { const w = b.get(m); if (w == null || Number.isNaN(w)) continue; n++; if (Math.abs(v - w) > 1e-6) die(`${id} ${m} 가 다르다: FRED ${v} · BLS ${w}`); } if (!b.has(a.at(-1)[0])) die(`${id} 최신 달(${a.at(-1)[0]})이 BLS 에 없다`); return n; };
+  if (kind === 'inflation') { const cpi = await fred('CPIAUCNS', '2020-01-01'); const n = same('CPIAUCNS', cpi, (await bls(['CUUR0000SA0'], 2020)).CUUR0000SA0); input = { cpi }; dataCheck = `노동통계국 물가지수 ${n}달 일치`; }
+  else {
+    const S = { PAYEMS: 'CES0000000001', UNRATE: 'LNS14000000', UNEMPLOY: 'LNS13000000', CE16OV: 'LNS12000000', CLF16OV: 'LNS11000000' }; const B = await bls(Object.values(S), y - 1), F = {}; let n = 0;
+    for (const [f, b] of Object.entries(S)) { F[f] = await fred(f, `${y - 1}-01-01`); n += same(f, F[f], B[b]); }
+    const month = F.PAYEMS.at(-1)[0], prevMonth = F.PAYEMS.at(-2)[0]; if (!Object.values(F).every((x) => x.at(-1)[0] === month && x.at(-2)[0] === prevMonth)) die('계열마다 최신 달이 다르다');
+    const ch = (k) => Math.round(F[k].at(-1)[1] - F[k].at(-2)[1]); input = { month, prevMonth, payChg: ch('PAYEMS'), u: F.UNRATE.at(-1)[1], uPrev: F.UNRATE.at(-2)[1], unemp: ch('UNEMPLOY'), emp: ch('CE16OV'), labor: ch('CLF16OV') }; dataCheck = `노동통계국 다섯 계열 ${n}개 값 일치`;
+  }
 } else {
   const pages = await Promise.all([1, 2, 3].map((p) => get(`https://m.stock.naver.com/api/index/KOSPI/price?pageSize=60&page=${p}`)));
   const closes = pages.flat().map((r) => [r.localTradedAt, num(r.closePrice)]).sort((a, b) => a[0].localeCompare(b[0])).slice(-130);

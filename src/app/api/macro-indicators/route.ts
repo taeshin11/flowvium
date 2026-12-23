@@ -17,6 +17,7 @@ import { NextResponse } from 'next/server';
 import { createRedis } from '@/lib/redis';
 import type { Redis } from '@upstash/redis';
 import { parseFredCsv } from '@/lib/fred-csv';
+import { yoyPair } from '@/lib/yoy.mjs';
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
 
@@ -145,24 +146,10 @@ async function fetchLatest(series: string, monthsBack: number = 3): Promise<{ va
 }
 
 // YoY % change (index-based series like CPI, PCE, PPI)
+//   1년 전 같은 달이 없는 달(2025-10 처럼 발표되지 않은 달)은 견주지 않는다 — lib/yoy(2026-12-23).
 async function fetchYoY(series: string): Promise<{ value: number; previous: number; date: string } | null> {
-  const rows = await fetchFREDCsv(series, 15);
-  if (rows.length < 13) return null;
-  const last = rows[rows.length - 1];
-  const prev1 = rows[rows.length - 2];
-  // Find ~12 months ago
-  const targetYear = parseInt(last.date.slice(0, 4)) - 1;
-  const targetMonth = last.date.slice(5, 7);
-  const yearAgoIdx = rows.findIndex(r => r.date.startsWith(`${targetYear}-${targetMonth}`));
-  const yearAgo = yearAgoIdx >= 0 ? rows[yearAgoIdx] : rows[rows.length - 13];
-  if (!yearAgo || yearAgo.value === 0) return null;
-  const yoy = parseFloat(((last.value - yearAgo.value) / yearAgo.value * 100).toFixed(2));
-  // Previous month's YoY
-  const prevYearAgo = yearAgoIdx > 0 ? rows[yearAgoIdx - 1] : rows[rows.length - 14];
-  const prevYoY = prevYearAgo && prevYearAgo.value !== 0
-    ? parseFloat(((prev1.value - prevYearAgo.value) / prevYearAgo.value * 100).toFixed(2))
-    : yoy;
-  return { value: yoy, previous: prevYoY, date: last.date };
+  const r = yoyPair(await fetchFREDCsv(series, 20));
+  return r ? { value: r.value, previous: r.previous ?? r.value, date: r.date } : null;
 }
 
 // MoM absolute change (for NFP: thousands of jobs)

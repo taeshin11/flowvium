@@ -4,7 +4,7 @@
  *   대본은 받은 숫자로 틀에 넣어 만든다(모델이 숫자를 지어낼 자리가 없다). 숫자가 이야기와 안 맞으면 그 편을 만들지 않는다.
  *   수급은 대형주 스무 종목 합계다 — '시장 전체' 라고 하지 않는다. 금액은 순매수 수량 × 종가라 '약' 을 붙인다.
  */
-import { flowStory, drawdownStory, eok, numRo } from './data-short.mjs';
+import { flowStory, drawdownStory, inflationStory, jobsStory, eok, numRo } from './data-short.mjs';
 import { hookLines } from './shorts-layout.mjs';
 let fail = 0; const check = (c, m) => { console.log(`  ${c ? 'PASS' : 'FAIL'}  ${m}`); if (!c) fail++; };
 const flow = { tradingDay: '2026-12-22', totalTickers: 20, foreignNet: -861768481400, topForeignSell: [
@@ -29,7 +29,22 @@ check(/12월 22일 5,173으로 마쳤/.test(ds) && !/지금/.test(ds), '[6c] 오
 check(/6월 22일/.test(ds) && /11월 25일/.test(ds), '[6] 날짜');
 check(drawdownStory([['2026-06-01', 100], ['2026-12-22', 95]]) === null, '[7] 15% 넘게 안 빠졌으면 안 만든다');
 { const L = d.scenes.map((s) => s.say.length), tot = L.reduce((a, b) => a + b, 0), at = (tot - L[3]) / tot; check(at >= 0.6 && at <= 0.8, `[7b] 답(76%)은 60~80% 지점(${(at * 100).toFixed(0)}%)`); }
-for (const it of [f, d]) {
+// 물가: 상승률은 내렸는데 값은? · 일자리: 줄었는데 실업률이 내린 까닭
+// 2020-01 부터 다달이. 2022-06 이 가장 높고, 2025-10 은 비어 있다(실제로 공식 값이 없다 — 한 달 밀린 비교를 하면 안 된다).
+const cpi = []; for (let y = 2020; y <= 2026; y++) for (let m = 1; m <= 12; m++) { const d = `${y}-${String(m).padStart(2, '0')}`; if (d === '2025-10' || d > '2026-11') continue; const k = (y - 2020) * 12 + m - 1; cpi.push([d, k < 17 ? 257.971 + k * 0.66 : k < 30 ? 271.696 + (k - 17) * 1.9 : 296.311 + (k - 29) * 0.75]); }
+const put = (d, v) => { cpi.find((x) => x[0] === d)[1] = v; }; put('2021-06', 271.696); put('2022-06', 296.311); put('2025-11', 324.122); put('2026-10', 337.511); put('2026-11', 336.04);
+const inf = inflationStory({ cpi }); const is = inf.scenes.map((s) => s.say).join(' ');
+check(/2022년 6월 9\.1%/.test(is) && /3\.7%/.test(is) && /130달러/.test(is) && /23%/.test(is) && /133달러/.test(is), `[16] 9.1 → 3.7 · 130달러 · 되돌리려면 23%`);
+check(!/10월/.test(is), '[16] 1년 전 값이 없는 달로는 견주지 않는다');
+check(inflationStory({ cpi: cpi.map(([d, v]) => [d, d === '2026-11' ? 360 : v]) }) === null, '[16] 고점의 절반 아래로 안 내렸으면 안 만든다');
+check(inflationStory({ cpi: cpi.filter(([d]) => d !== '2025-11') }) === null, '[16] 이번 달의 1년 전 값이 없으면 안 만든다');
+const J = { month: '2026-11', prevMonth: '2026-10', payChg: -6, u: 4.0, uPrev: 4.1, unemp: -200, emp: 22, labor: -178 };
+const jobs = jobsStory(J); const js = jobs.scenes.map((s) => s.say).join(' ');
+check(/6천 개/.test(js) && /4\.1%에서 4\.0%로/.test(js) && /20만 명/.test(js) && /2만 2천 명/.test(js) && /17만 8천 명/.test(js), '[17] 일자리·실업률·나뉜 수');
+check(!/포기|단념|구직을 접/.test(js), '[17] 왜 빠졌는지는 자료에 없다 — 짐작하지 않는다');
+check(jobsStory({ ...J, payChg: 50 }) === null && jobsStory({ ...J, u: 4.2 }) === null && jobsStory({ ...J, labor: 10, emp: 210 }) === null, '[17] 엇갈리지 않으면 안 만든다');
+const ALL = [f, d, inf, jobs];
+for (const it of ALL) {
   check(it.scenes.length === 4 && it.scenes.every((s) => s.hook.length <= 13), `[8] ${it.id} 장면 넷·훅 한 줄`);
   check(!/사세요|파세요|매수하|매도하세요/.test(it.scenes.map((s) => s.say).join('')) && it.title.length <= 38, `[9] ${it.id} 권유 없음·제목 길이`);
   check(it.scenes.map((s) => s.say).join('').length >= 130, `[10] ${it.id} 분량`);
@@ -37,7 +52,7 @@ for (const it of [f, d]) {
 // [15] 12/23 지적: 화면의 9,114−7,397 은 1,717 인데 1,716 이라고 했다(반올림 전 값으로 뺐다) → 시청자가 보는 숫자끼리 맞아야 한다.
 {
   const { assertSums } = await import('./data-short.mjs');
-  for (const it of [f, d]) { check(it.sums?.length >= 4, `[15] ${it.id} 셈 ${it.sums?.length}개를 적어 둔다`); let e = ''; try { assertSums(it); } catch (x) { e = x.message; } check(!e, `[15] ${it.id} 보이는 숫자끼리 맞는다 ${e}`); }
+  for (const it of ALL) { check(it.sums?.length >= 4, `[15] ${it.id} 셈 ${it.sums?.length}개를 적어 둔다`); let e = ''; try { assertSums(it); } catch (x) { e = x.message; } check(!e, `[15] ${it.id} 보이는 숫자끼리 맞는다 ${e}`); }
   const broke = (it, from, to) => { try { assertSums({ ...it, scenes: it.scenes.map((s) => ({ ...s, say: s.say.replace(from, to) })) }); return false; } catch { return true; } };
   check(broke(d, '1,717', '1,716') && broke(f, '7,313억', '7,314억'), '[15] 틀린 셈이면 만들지 않는다');
   // 여러 값으로: 어떤 종가에서도 맞아야 한다
@@ -53,7 +68,7 @@ for (const it of [f, d]) {
   if (!chromium) console.log('  SKIP  [11] 브라우저 없음(CI)');
   else {
     const b = await chromium.launch(); const page = await b.newPage({ viewport: { width: 1080, height: 830 } });
-    for (const it of [f, d]) for (const [i, s] of it.scenes.entries()) {
+    for (const it of ALL) for (const [i, s] of it.scenes.entries()) {
       const D = s.say.length * 0.15; const T = sentenceStarts(A(s.say)); await page.setContent(s.chart(T, D));
       let prev0 = '', still = 0, worst = 0; for (let t = 0; t < D; t += 0.5) { await page.evaluate((x) => window.setT(x), t); const h = createHash('md5').update(await page.screenshot()).digest('hex'); still = h === prev0 ? still + 0.5 : 0; worst = Math.max(worst, still); prev0 = h; }
       const out = await page.evaluate(() => { const bad = []; for (const e of document.querySelectorAll('text,.num,#note,#ask,#k,.src')) { if (getComputedStyle(e).opacity === '0' || e.closest('#flash') || !e.textContent) continue; const r = document.createRange(); r.selectNodeContents(e); const q = e.tagName === 'text' ? e.getBoundingClientRect() : r.getBoundingClientRect(); if (q.left < 88 || q.right > 932 || q.top < 0 || q.bottom > 830) bad.push(`${e.textContent.slice(0, 14)} ${Math.round(q.left)}~${Math.round(q.right)} ${Math.round(q.bottom)}`); } return bad; });

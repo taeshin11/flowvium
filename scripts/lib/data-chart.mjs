@@ -20,7 +20,7 @@ const thin = (vals, keep) => vals.map((v, i) => [i, v]).filter(([i]) => i % 1 ==
  * 꺾은선 위를 표시가 걸어간다. stops = [{i, at, label, color}] — at 초에 i 번째 값에 닿는다. 첫 stop 의 at 은 0.
  * counter: 'value'(지금 값) | 'pct'(고점 대비 %). flash = {from,to,big,sub} 그 사이 밝은 큰 숫자. ask = {at,text} 뒤에 뜨는 큰 글.
  */
-export function walkHtml({ vals, stops, counter = 'value', base = null, flash = null, ask = null, src }) {
+export function walkHtml({ vals, stops, counter = 'value', unit = '', base = null, flash = null, ask = null, src }) {
   const L = 100, W = 810, T0 = 320, H = 410; const lo = Math.min(...vals), hi = Math.max(...vals);
   const P = thin(vals, stops.map((s) => s.i)).map(([i, v]) => [L + i / (vals.length - 1) * W, T0 + (hi - v) / (hi - lo) * H]);
   return shell(`<div class="num" id="n" style="position:absolute;left:90px;top:24px;font-size:176px;line-height:1;letter-spacing:-6px"></div>
@@ -36,7 +36,7 @@ window.setT=(t)=>{let k=0;while(k<K.length-1&&t>=K[k+1].at)k++;const a=K[k],b=K[
  const px=P[i][0]+(P[j][0]-P[i][0])*f,py=P[i][1]+(P[j][1]-P[i][1])*f,v=V[i]+(V[j]-V[i])*f;
  $('cr').setAttribute('width',px);for(const c of['d','r']){$(c).setAttribute('cx',px);$(c).setAttribute('cy',py)}
  const w=(t%1.1)/1.1;$('r').setAttribute('r',19+46*w);$('r').setAttribute('opacity',0.8*(1-w));
- const n=$('n');${counter === 'pct' ? `const p=(v/base-1)*100;n.textContent=(p<-0.5?'-':'')+F(Math.abs(p))+'%';n.style.color='${BLUE}'` : `n.textContent=F(Math.floor(v));n.style.color='#fff'`};
+ const n=$('n');${counter === 'pct' ? `const p=(v/base-1)*100;n.textContent=(p<-0.5?'-':'')+F(Math.abs(p))+'%';n.style.color='${BLUE}'` : `n.textContent=F(${counter === 'round' ? 'Math.round(v)' : 'Math.floor(v)'})+'${unit}';n.style.color='#fff'`};
  $('m').innerHTML=K.map((s,u)=>{if(!s.label||t<s.at)return'';const X=P[s.i][0],Y=P[s.i][1],an=X<260?'start':X>760?'end':'middle';return '<circle cx="'+X+'" cy="'+Y+'" r="15" fill="'+s.color+'"/><text x="'+X+'" y="'+(s.below?Y+74:Y-34)+'" font-size="66" text-anchor="'+an+'" fill="'+s.color+'">'+s.label+'</text>'}).join('');
  if(ask){$('ask').style.opacity=E((t-ask.at)/0.4);$('ask').style.transform='scale('+(1+0.05*Math.sin(Math.max(0,t-ask.at)*3))+')'}
  $('flash').style.display=fl&&t>=fl.from&&t<fl.to?'flex':'none';}`, src);
@@ -56,12 +56,15 @@ window.setT=(t)=>{const q=S((t-a.grow[0])/(a.grow[1]-a.grow[0])),v=A+(B-A)*q;$('
 
 /** 큰 막대들. rows = [{label, value, text:[앞,뒤], digits, color, at:[시작,끝]}] — 숫자가 막대와 같이 센다. note = {at,text} 마지막에 뜨는 말. */
 export function barsHtml({ rows, note = null, flash = null, max: M = null, src }) {
-  const max = M ?? Math.max(...rows.map((r) => Math.abs(r.value))); const h = rows.length === 1 ? 210 : 150;
-  return shell(`<div style="position:absolute;left:90px;top:${rows.length === 1 ? 40 : 34}px;width:840px">${rows.map((r, i) => `<div style="margin-bottom:${rows.length > 1 ? 30 : 0}px"><div style="display:flex;${rows.length === 1 ? 'flex-direction:column;align-items:flex-start' : 'justify-content:space-between;align-items:flex-end'};gap:16px"><span style="font-size:${r.label.length > 9 ? 56 : 68}px;white-space:nowrap;padding-bottom:12px">${r.label}</span><span class="num" id="t${i}" style="font-size:${rows.length === 1 ? 180 : 136}px;line-height:1;color:${r.color};letter-spacing:-5px"></span></div><div style="position:relative;height:${h}px;margin-top:10px"><div id="b${i}" style="height:100%;border-radius:14px;background:${r.color}"></div></div></div>`).join('')}</div>
+  // 숫자 글씨는 이름 옆 남는 폭에 맞춘다(한글 0.93em · 숫자 0.56em 어림, 시험이 실제 폭을 잰다)
+  const em = (t) => [...t].reduce((n, c) => n + (/[가-힣]/.test(c) ? 0.93 : c === ' ' ? 0.25 : /[,.]/.test(c) ? 0.28 : 0.58), 0); const labPx = (r) => (r.label.length > 9 ? 56 : 68);
+  const fit = (r, base) => { const shown = `${r.text[0]}${r.end ?? Number(r.count ?? Math.abs(r.value)).toLocaleString('en-US')}${r.text[1]}`; return Math.min(base, Math.floor((rows.length === 1 ? 830 : 830 - 24 - em(r.label) * labPx(r)) / em(shown))); };
+  const max = M ?? Math.max(...rows.map((r) => Math.abs(r.value))); const h = rows.length === 1 ? 210 : rows.length === 3 ? 84 : 150;
+  return shell(`<div style="position:absolute;left:90px;top:${rows.length === 1 ? 40 : 34}px;width:840px">${rows.map((r, i) => `<div style="margin-bottom:${rows.length > 1 ? 30 : 0}px"><div style="display:flex;${rows.length === 1 ? 'flex-direction:column;align-items:flex-start' : 'justify-content:space-between;align-items:flex-end'};gap:16px"><span style="font-size:${r.label.length > 9 ? 56 : 68}px;white-space:nowrap;padding-bottom:12px">${r.label}</span><span class="num" id="t${i}" style="font-size:${fit(r, rows.length === 1 ? 180 : rows.length === 3 ? 104 : 136)}px;line-height:1;color:${r.color};letter-spacing:-5px"></span></div><div style="position:relative;height:${h}px;margin-top:10px"><div id="b${i}" style="height:100%;border-radius:14px;background:${r.color}"></div></div></div>`).join('')}</div>
 ${note ? `<div id="note" style="position:absolute;left:90px;width:840px;top:${rows.length === 1 ? 620 : 660}px;font-size:84px;color:${YEL};text-align:center;white-space:nowrap">${note.text}</div>` : ''}
 <div id="flash"><div class="num" style="font-size:220px;line-height:1;letter-spacing:-8px;white-space:nowrap">${flash?.big ?? ''}</div><div style="font-size:84px;margin-top:16px">${flash?.sub ?? ''}</div></div>`,
-  `const R=${JSON.stringify(rows.map((r) => ({ v: Math.abs(r.value) / max * 100, n: r.count ?? Math.abs(r.value), pre: r.text[0], post: r.text[1], at: r.at })))},no=${JSON.stringify(note && { at: note.at })},fl=${JSON.stringify(flash && { from: flash.from, to: flash.to })},$=(i)=>document.getElementById(i);
-window.setT=(t)=>{R.forEach((r,i)=>{const q=S((t-r.at[0])/(r.at[1]-r.at[0]));$('b'+i).style.width=Math.max(1.5,r.v*q)+'%';$('t'+i).textContent=r.pre+F(r.n*q)+r.post;$('t'+i).style.opacity=t>=r.at[0]?1:0;const on=q>=1;$('b'+i).style.filter=on?'brightness('+(1+0.12*Math.sin((t-r.at[1])*4))+')':'none'});
+  `const R=${JSON.stringify(rows.map((r) => ({ v: Math.abs(r.value) / max * 100, n: r.count ?? Math.abs(r.value), pre: r.text[0], post: r.text[1], at: r.at, dp: r.dp ?? 0, end: r.end ?? null })))},no=${JSON.stringify(note && { at: note.at })},fl=${JSON.stringify(flash && { from: flash.from, to: flash.to })},$=(i)=>document.getElementById(i);
+window.setT=(t)=>{R.forEach((r,i)=>{const q=S((t-r.at[0])/(r.at[1]-r.at[0]));$('b'+i).style.width=Math.max(1.5,r.v*q)+'%';$('t'+i).textContent=r.pre+(q>=1&&r.end?r.end:F(r.n*q,r.dp))+r.post;$('t'+i).style.opacity=t>=r.at[0]?1:0;const on=q>=1;$('b'+i).style.filter=on?'brightness('+(1+0.12*Math.sin((t-r.at[1])*4))+')':'none'});
  if(no){$('note').style.opacity=E((t-no.at)/0.4);$('note').style.transform='scale('+(1+0.04*Math.sin(Math.max(0,t-no.at)*4))+')'}
  $('flash').style.display=fl&&t>=fl.from&&t<fl.to?'flex':'none';}`, src);
 }

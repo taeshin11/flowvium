@@ -15,4 +15,13 @@ check(missingNumbers('43% 빠지고 43% 오르면', '43% 빠지고 오르면').l
 check(missingNumbers('4,697에서 9,114', '9114에서 4697').length === 1, '[5] 순서가 바뀌면 잡는다');
 check(missingNumbers('10% 올라', '110% 올라').length === 1 && missingNumbers('6% 내려', '16% 내려').length === 1, '[6] 더 큰 수의 일부로 들린 것은 아니다');
 check(extraNumbers('76%가 올라야', '76, 7%가 올라야').join() === '7' && extraNumbers(say, '6월 22일 9114이던 지수는 4697까지 43% 오르면 7397입니다').length === 0, '[7] 대본에 없는 숫자가 더 들려도 잡는다(12/23: 칠십육 칠 퍼센트)');
+// [8] 12/23: 소리는 맞았는데 '2만 2천' 과 '22,000' 을 다르다고 세 번 버렸다 — 묶인 수는 한 덩이로, 값으로 견준다.
+{
+  const t = '6천 개 줄었고 2만 2천 명 늘었고 17만 8천 명 빠져 20만 명';
+  check(missingNumbers(t, '6,000개 줄었고 22,000명 늘었고 178,000명 빠져 200,000명').length === 0 && extraNumbers(t, '6,000개 줄었고 22,000명 늘었고 178,000명 빠져 200,000명').length === 0, '[8] 2만 2천 = 22,000');
+  check(missingNumbers(t, '6천 개 줄었고 2만 2천 명 늘었고 17만 8천 명 빠져 20만 명').length === 0 && extraNumbers(t, '6천개 줄었고 2만 2천명 늘었고 17만8천명 빠져 20만명').length === 0, '[8] 같은 표기');
+  check(JSON.stringify(missingNumbers(t, '6천 개 줄었고 2만 3천 명 늘었고 17만 8천 명 빠져 20만 명')) === '["2만 2천"]', '[8] 묶인 수의 한 자리만 틀려도 잡는다');
+  check(extraNumbers(t, '6천 개 줄었고 2만 2천 명 늘었고 17만 8천 명 빠져 20만 7 명').join() === '7', '[8] 덧붙은 숫자');
+}
+check(missingNumbers('내렸지만 2020년 값', '내렸지만 2020년 값').length === 0 && missingNumbers('천천히 10% 억지로 5명', '천천히 10% 억지로 5명').length === 0, '[9] 낱말 끝의 만·천·억을 숫자에 붙이지 않는다');
 console.log(fail ? `\n${fail} FAIL` : '\nall PASS'); process.exit(fail ? 1 : 0);
