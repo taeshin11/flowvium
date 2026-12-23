@@ -91,5 +91,12 @@ const bad = (m) => { console.log(`  FAIL  ${m}`); fail++; };
     : bad(`[9] withCta=${endWith} (기대 ${want}), noCta=${endNo}`);
 }
 
+// [10] 12/22 결말 경고 셋 중 둘은 구독 권유 자막을, 하나는 문장 끝 토막("전합니다.")을 결말로 봤다 — 어느 순간·무슨 말인지 알려 준다.
+{
+  const a = storyArc([{ hookType: '인지충돌', dur: 10, say: '첫 장면.' }, { dur: 10, say: '가운데.' }, { dur: 10, endingType: '미러링', say: '다시 처음으로 돌아갑니다. 구독해 두세요.' }], { cta: '구독해 두세요.' });
+  const e = a.expect.at(-1), t = a.at.at(-1);
+  (e.includes(`${t}초`) && e.includes('다시 처음으로 돌아갑니다.') && !/「[^」]*구독해 두세요/.test(e) && /구독 권유 자막은 결말이 아니다/.test(e) && /보이는가/.test(e))
+    ? ok('[10] 결말은 그 시각의 프레임과 그때 대사로 판단') : bad(`[10] ${e}`);
+}
 console.log(fail ? `\n❌ ${fail}건 실패` : '\n✅ 전부 통과');
 process.exit(fail ? 1 : 0);

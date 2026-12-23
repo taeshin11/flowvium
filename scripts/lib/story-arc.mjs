@@ -44,7 +44,6 @@ export function storyArc(scenes, { brief = false, cta = null } = {}) {
   const expect = [
     `첫 3초 훅(${hook})이 화면에 실제로 보이는가`,
     ...(brief ? [] : [`${twistSec == null ? '반전 장면' : `${Math.round(twistSec)}초 무렵 반전`}이 화면에 실제로 보이는가`]),
-    `결말(${ending})이 화면에 실제로 보이는가`,
   ];
   const last = talk.at(-1);
   const lastStart = starts.at(-1) ?? 0;
@@ -54,6 +53,9 @@ export function storyArc(scenes, { brief = false, cta = null } = {}) {
     ? lastStart + (Number(last?.dur) || 0) * (ctaIdx / lastSay.length) * 0.6
     : t - 2;
   const at = [1.5, brief || twistSec == null ? null : r1(twistSec + 1), r1(Math.max(0, lastStart, endSec))].filter((x) => x != null);
+  // 자막은 낱말 몇 개씩만 뜬다 — 그 순간의 대사 전체를 같이 준다. 뒤에 붙는 구독 권유는 결말이 아니다(12/22 경고 셋의 원인).
+  const closing = (ctaIdx >= 0 ? lastSay.slice(0, ctaIdx) : lastSay).trim().slice(-160);
+  expect.push(`결말(${ending})이 ${at.at(-1)}초 프레임 언저리에 보이는가${closing ? ` — 그때 대사는 「${closing}」이고 자막엔 그 일부만 뜬다. 대사와 화면이 함께 결말 구실을 하면 된다. 그 뒤 구독 권유 자막은 결말이 아니다` : ''}`);
   return { hook, ending, twistIdx, twistSec, line, expect, at };
 }
 
