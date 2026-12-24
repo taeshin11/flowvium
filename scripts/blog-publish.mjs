@@ -12,12 +12,14 @@
  * 사용: node scripts/blog-publish.mjs [--file <md>] [--draft] [--blog <id>]
  */
 import { readFileSync, writeFileSync, existsSync, readdirSync } from 'fs';
+import { setDefaultAutoSelectFamilyAttemptTimeout } from 'net';
 import { isPublished, markSkipped } from './lib/publish-queue.mjs';
 import { resolve, join, basename } from 'path';
 import { ROOT } from './lib/project-root.mjs';
 import { loadEnvLocal } from './lib/llm-config.mjs';
 import { mdToHtml, extractTitle, stripFrontComment } from './lib/blog-html.mjs';
 import { withBlogAd, adVersionFor } from './lib/ad-line.mjs';
+setDefaultAutoSelectFamilyAttemptTimeout(3000);   // 2026-12-24: 주소마다 0.25초만 기다려 우리 사이트 그림 확인이 두 번 실패했다(보고서는 run-report.sh 가 같은 값)
 import { insertPost, updatePost, listBlogs, tokenPresent } from './lib/blogger.mjs';
 import { checkQuality } from './lib/blog-quality.mjs';
 import { prepareCardImages } from './lib/blog-cards.mjs';
