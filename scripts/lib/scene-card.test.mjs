@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /** scene-card.test.mjs — 사진 없는 장면에 빈 배경 대신 말하는 문장을 적는다. 2026-12-24(I1PqaZK0CYo 26~35초 빈 파란 배경). */
-import { readFileSync } from 'fs';
+import { existsSync, readFileSync } from 'fs';
 import { chromium } from 'playwright';
 import { cardPoints, sceneCardHtml } from './scene-card.mjs';
 let fail = 0; const check = (c, m) => { console.log(`  ${c ? 'PASS' : 'FAIL'}  ${m}`); if (!c) fail++; };
@@ -12,6 +12,9 @@ check(cardPoints({ say: '금리가 3.75%에서 4.0%로 올랐습니다.', hook: 
 check(cardPoints({ say: '한 줄뿐', hook: '한 줄뿐' }).length === 1, '[3] 훅과 같은 말뿐이면 그거라도 적는다');
 check(sceneCardHtml(cardPoints({ say: '', hook: 'x' }), { w: 1080, h: 600 }) === null, '[4] 적을 말이 없으면 null(호출부가 거른다)');
 check(!sceneCardHtml(['<b>&'], { w: 9, h: 9 }).includes('<b>&'), '[5] 글자를 그대로 적는다');
+const ms = readFileSync(new URL('../video/make-shorts.mjs', import.meta.url), 'utf8');
+check(!/\.media \?\? `\$\{WORK\}\/card\.png`\);\n\s+const isVid/.test(ms) && /sceneCardHtml\(cardPoints\(/.test(ms), '[7] 장면에 글자 없는 배경을 쓰지 않는다');
+if (!existsSync(chromium.executablePath())) { console.log('  SKIP  [6] 브라우저 없음(CI) — 칸 넘침은 맥에서 잰다'); process.exit(fail ? 1 : 0); }
 const b = await chromium.launch(); const pg = await b.newPage({ viewport: { width: 1080, height: 600 } });
 for (const [n, pts] of [['짧은', p], ['긴', Array(3).fill('정부가 추진하는 공공기관 지방 이전 대상에서 한국은행을 빼자는 법안을 두고 여야가 서로 다른 주장을 이어가고 있습니다')]]) {
   await pg.setContent(sceneCardHtml(pts, { w: 1080, h: 600 }));
@@ -19,6 +22,4 @@ for (const [n, pts] of [['짧은', p], ['긴', Array(3).fill('정부가 추진�
   check(r.h <= 600 && r.w <= 1080, `[6] ${n} 글이 칸 안에 든다 (${r.h}px · 글자 ${r.f})`);
 }
 await b.close();
-const ms = readFileSync(new URL('../video/make-shorts.mjs', import.meta.url), 'utf8');
-check(!/\.media \?\? `\$\{WORK\}\/card\.png`\);\n\s+const isVid/.test(ms) && /sceneCardHtml\(cardPoints\(/.test(ms), '[7] 장면에 글자 없는 배경을 쓰지 않는다');
 process.exit(fail ? 1 : 0);
