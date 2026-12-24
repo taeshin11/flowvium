@@ -62,6 +62,11 @@ async function redisCmd(cmd) {
   return (await res.json()).result;
 }
 
+// 2026-12-24: 지난 회차를 고쳐 올릴 때 '마지막 정상본(stale)' 까지 옛 회차로 덮으면, 장애 때 옛 보고서가 최신인 척 나간다.
+const staleKey = keys[2][0]; const staleRaw = await redisCmd(['GET', staleKey]);
+let staleAt = ''; try { staleAt = JSON.parse(staleRaw)?.generatedAt ?? ''; } catch { /* 없거나 못 읽으면 새로 쓴다 */ }
+if (staleAt > report.generatedAt) { keys.splice(2, 1); console.log(`  · 마지막 정상본은 더 새 회차(${staleAt}) — 그대로 둔다`); }
+
 for (const [k, ex] of keys) {
   const r = await redisCmd(['SET', k, JSON.stringify(report), 'EX', String(ex)]);
   console.log(r === 'OK' ? `  ✅ ${k.slice(0, 62)}` : `  ❌ ${k.slice(0, 62)} — ${JSON.stringify(r)}`);
