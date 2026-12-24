@@ -38,6 +38,23 @@ export function staleTickers(dateMap) {
   return { asOf, stale };
 }
 
+/**
+ * 두 출처의 원시 종가로 같은 기간 수익률을 재어 maxGap(%p) 넘게 다른 기간을 돌려준다 — [{ days, a, b }], 같으면 [].
+ * 둘 다 가진 마지막 날까지만 견준다(한쪽이 하루 늦어도 거짓 경보가 없다). 한 기간도 못 견주면 null = 확인 못 함.
+ * 각자 자기 봉으로 기준일을 찾으므로 틀린 종가뿐 아니라 빠진 기준일 봉도 드러난다.
+ * 두 출처(Yahoo·Nasdaq) 종가는 6개월 실측에서 0.006% 안으로 같았다(2026-12-24, 15종목).
+ */
+export function returnConflicts(a, b, days, maxGap = 0.5) {
+  if (!a?.dates?.length || !b?.dates?.length) return null;
+  const inB = new Set(b.dates);
+  const last = a.dates.findLast((d) => inB.has(d));
+  if (!last) return null;
+  const upTo = (s) => { const n = s.dates.lastIndexOf(last) + 1; return [s.closes.slice(0, n), s.dates.slice(0, n)]; };
+  const [ac, ad] = upTo(a), [bc, bd] = upTo(b);
+  const pairs = days.map((n) => ({ days: n, a: calendarReturn(ac, ad, n), b: calendarReturn(bc, bd, n) })).filter((p) => p.a != null && p.b != null);
+  return pairs.length ? pairs.filter((p) => Math.abs(p.a - p.b) > maxGap) : null;
+}
+
 const NASDAQ_MONTHS = {
   Jan: '01', Feb: '02', Mar: '03', Apr: '04', May: '05', Jun: '06',
   Jul: '07', Aug: '08', Sep: '09', Oct: '10', Nov: '11', Dec: '12',

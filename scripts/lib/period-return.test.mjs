@@ -2,7 +2,7 @@
 // 사건: 추수감사절 주간에 5봉 전이 11/20(10일 전 저점)이라 EWY '1주' +17.4%.
 //       Nasdaq 일봉에 11/27 봉이 늦게 들어와 11/28~12/1 정오 리포트가 11/25 종가로 '1주 -5.5%'.
 import assert from 'node:assert/strict';
-import { calendarReturn, lastBarDate, staleTickers, parseNasdaqClose, appendClose, detectLastBarDistribution, isMissingBarArtifact, distributionFactorsFromEvents, applyDistributions, yahooTail } from '../../src/lib/period-return.mjs';
+import { calendarReturn, lastBarDate, staleTickers, parseNasdaqClose, appendClose, detectLastBarDistribution, isMissingBarArtifact, distributionFactorsFromEvents, applyDistributions, yahooTail, returnConflicts } from '../../src/lib/period-return.mjs';
 
 // EWY 실측 종가(Nasdaq historical, 2026-12-01 조회)
 const dates = ['2026-11-16', '2026-11-17', '2026-11-18', '2026-11-19', '2026-11-20', '2026-11-23', '2026-11-24', '2026-11-25', '2026-11-27', '2026-11-30'];
@@ -286,4 +286,30 @@ t('yahooTail: 마지막 칸 날짜가 meta 날짜와 다르면 undefined', () =>
   const ts = [Date.parse('2026-12-11T14:30:00Z') / 1000, Date.parse('2026-12-14T14:30:00Z') / 1000];
   assert.equal(yahooTail(ts, [142.39, 139.47], ewyExMeta), undefined);
 });
+// 2026-12-24: 수익률은 다른 출처의 종가로도 잰다. 크게 다르면 그 종목은 싣지 않는다.
+{
+  const D = ['2026-12-14', '2026-12-15', '2026-12-16', '2026-12-17', '2026-12-18', '2026-12-21', '2026-12-22', '2026-12-23'];
+  const C = [100, 101, 102, 103, 104, 110, 107, 109];
+  const full = { closes: C, dates: D };
+  const drop = (s, d) => ({ closes: s.closes.filter((_, i) => s.dates[i] !== d), dates: s.dates.filter((x) => x !== d) });
+  t('returnConflicts: 같은 종가면 빈 배열, 견줄 자료가 없으면 null(확인 못 함)', () => {
+    assert.deepEqual(returnConflicts(full, full, [7]), []);
+    assert.equal(returnConflicts(full, null, [7]), null);
+    assert.equal(returnConflicts(full, { closes: [1, 2], dates: ['2026-01-02', '2026-01-05'] }, [7]), null);
+  });
+  t('returnConflicts: 기준일 종가가 틀리거나 기준일 봉이 빠져 다른 날로 재면 잡는다', () => {
+    const wrong = { closes: C.map((c, i) => (i === 2 ? 98 : c)), dates: D };
+    assert.deepEqual(returnConflicts(wrong, full, [7]).map((x) => x.days), [7]);
+    assert.deepEqual(returnConflicts(drop(full, '2026-12-16'), full, [7]).map((x) => x.days), [7]);
+  });
+  t('returnConflicts: 마지막 종가가 틀려도 잡는다', () => {
+    assert.equal(returnConflicts({ closes: [...C.slice(0, -1), 104], dates: D }, full, [7]).length, 1);
+  });
+  t('returnConflicts: 한쪽이 하루 늦으면 둘 다 있는 마지막 날까지만 견준다', () => {
+    assert.deepEqual(returnConflicts(full, drop(full, '2026-12-23'), [7]), []);
+  });
+  t('returnConflicts: 작은 차이(0.5%p 이내)는 넘긴다', () => {
+    assert.deepEqual(returnConflicts({ closes: C.map((c, i) => (i === 7 ? c * 1.002 : c)), dates: D }, full, [7]), []);
+  });
+}
 console.log('period-return: all pass');

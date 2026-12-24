@@ -2,7 +2,7 @@ import { logger, loggedRedisSet} from '@/lib/logger';
 import { YAHOO_HEADERS } from '@/lib/yahoo-finance';
 import { enoughAssets } from '@/lib/capital-save.mjs';
 import { logRotationSignals, getEffectiveThresholds } from '@/lib/signal-accuracy';
-import { calendarReturn, staleTickers, lastBarDate, parseNasdaqClose, appendClose, detectLastBarDistribution, isMissingBarArtifact, applyDistributions, distributionFactorsFromEvents, unixToExchangeDate, yahooTail, type YahooQuoteMeta } from '@/lib/period-return.mjs';
+import { calendarReturn, staleTickers, lastBarDate, parseNasdaqClose, appendClose, detectLastBarDistribution, isMissingBarArtifact, returnConflicts, applyDistributions, distributionFactorsFromEvents, unixToExchangeDate, yahooTail, type YahooQuoteMeta } from '@/lib/period-return.mjs';
 /**
  * /api/capital-flows
  *
@@ -364,6 +364,7 @@ async function applyAndPersistDistributions(
   redis: ReturnType<typeof createRedis>,
   storeChanged = false,
   readFailed = false,
+  other: Record<string, Series> = {},
 ): Promise<{ distributions: Record<string, string[]>; saved: boolean }> {
   const nowMs = Date.now();
   const nowIso = new Date(nowMs).toISOString();
@@ -395,7 +396,8 @@ async function applyAndPersistDistributions(
     const m = metaMap[t];
     const detected = m?.tail ? detectLastBarDistribution(m.tail, m) : null;
     // meta 감지(그날 Yahoo 등락률 = 배당·자본이득 합)가 기록 기반 항목보다 정확하다 — 같은 날 기록 항목은 덮는다.
-    if (detected && !existing.some((e) => e.date === detected.date && e.src === 'yahoo-meta')) {
+    // 다른 출처에서 '그 전날의 등락'과 같으면 빠진 봉이지 배당이 아니다.
+    if (detected && !isMissingBarArtifact(other[t] ?? { closes: [], dates: [] }, detected) && !existing.some((e) => e.date === detected.date && e.src === 'yahoo-meta')) {
       store[t] = [
         ...existing.filter((e) => e.date !== detected.date),
         { date: detected.date, factor: detected.factor, src: 'yahoo-meta', seenAt: nowIso },
@@ -526,17 +528,70 @@ async function topUpLatestClose(
   logger.info('capital-flows', 'close_topup', { date: targetDate, filled, of: targets.length });
 }
 
+// ── 다른 출처로 대조 (2026-12-24) ── 수익률을 Nasdaq 종가로도 재서 크게 다르면 그 종목을 뺀다.
+//   배당으로 적힌 것이 Nasdaq 에서 '그 전날의 등락'이면 가짜라 지운다(12/23 Yahoo 가 12/22 봉을 빼고 줘 12종목이 틀렸다).
+//   Nasdaq 이 답하지 않으면 값을 그대로 두고 '확인 못 함'으로 남긴다 — 대조 때문에 응답이 늦어지지 않게 시간을 묶는다.
+const CROSS_CHECK_BUDGET_MS = 12000;
+
+async function fetchCrossCheckSeries(tickers: string[]): Promise<Record<string, Series>> {
+  const out: Record<string, Series> = {};
+  const queue = [...tickers];
+  const worker = async () => {
+    for (let t = queue.shift(); t; t = queue.shift()) {
+      if (Date.now() >= deadline) return;
+      try { out[t] = await fetchPricesNasdaq(t); }
+      catch (e) { failed.push(t); lastError = e; }
+    }
+  };
+  const failed: string[] = [];
+  let lastError: unknown;
+  const deadline = Date.now() + CROSS_CHECK_BUDGET_MS;
+  const all = Promise.all(Array.from({ length: 5 }, worker));
+  await Promise.race([all, new Promise((res) => setTimeout(res, CROSS_CHECK_BUDGET_MS))]);
+  if (failed.length) logger.warn('capital-flows', 'cross_check_fetch_failed', { tickers: failed, error: lastError });
+  return { ...out };
+}
+
+/** 다른 출처와 수익률이 크게 다른 종목은 비우고(모든 계산에서 빠진다), 가짜 배당은 저장소에서 지운다. */
+function crossCheck(
+  priceMap: Record<string, number[]>,
+  dateMap: Record<string, string[]>,
+  other: Record<string, Series>,
+  store: DistributionStore,
+): { confirmed: string[]; conflicts: Record<string, { days: number; a: number; b: number }[]>; storeChanged: boolean } {
+  const confirmed: string[] = [];
+  const conflicts: Record<string, { days: number; a: number; b: number }[]> = {};
+  let storeChanged = false;
+  for (const [t, o] of Object.entries(other)) {
+    const real = store[t]?.filter((e) => e.src !== 'yahoo-meta' || !isMissingBarArtifact(o, e));
+    if (real && real.length !== store[t].length) {
+      logger.warn('capital-flows', 'false_distribution_removed', { ticker: t, removed: store[t].length - real.length });
+      if (real.length) store[t] = real; else delete store[t];
+      storeChanged = true;
+    }
+    const diff = returnConflicts({ closes: priceMap[t] ?? [], dates: dateMap[t] ?? [] }, o, [7, 28, 91]);
+    if (diff?.length) {
+      conflicts[t] = diff;
+      logger.warn('capital-flows', 'return_conflict_dropped', { ticker: t, diff });
+      priceMap[t] = [];
+      dateMap[t] = [];
+    } else if (diff) confirmed.push(t);
+  }
+  return { confirmed, conflicts, storeChanged };
+}
+
 // ── Batch fetch: split tickers into ≤20 chunks, fetch in parallel ─────────────
 async function fetchAllPrices(
   allTickers: string[],
   twelveKey: string | null,
   finnhubKey: string | null,
-): Promise<{ priceMap: Record<string, number[]>; dateMap: Record<string, string[]>; metaMap: Record<string, YahooQuoteMeta>; sourceCount: Record<string, number> }> {
+): Promise<{ priceMap: Record<string, number[]>; dateMap: Record<string, string[]>; metaMap: Record<string, YahooQuoteMeta>; sourceCount: Record<string, number>; fromNasdaq: Set<string> }> {
   const priceMap: Record<string, number[]> = {};
   const dateMap: Record<string, string[]> = {};
   const metaMap: Record<string, YahooQuoteMeta> = {};
   const put = (t: string, s: Series) => { priceMap[t] = s.closes; dateMap[t] = s.dates; };
   const sourceCount: Record<string, number> = {};
+  const fromNasdaq = new Set<string>();   // Nasdaq 종가를 Nasdaq 으로 대조하지 않게
 
   if (twelveKey) {
     // Twelve Data: individual fetches (no batch endpoint)
@@ -561,7 +616,7 @@ async function fetchAllPrices(
         catch { priceMap[t] = []; sourceCount['failed'] = (sourceCount['failed'] ?? 0) + 1; }
       }));
       await fetchMissingYahooMeta(allTickers, metaMap);   // 배당락 감지용 meta 만(종가는 Twelve 그대로)
-      return { priceMap, dateMap, metaMap, sourceCount };
+      return { priceMap, dateMap, metaMap, sourceCount, fromNasdaq };
     }
 
     // Twelve Data mostly failed (rate-limit / key exhausted) — fall through to Yahoo batch.
@@ -621,6 +676,7 @@ async function fetchAllPrices(
       for (const r of settled) {
         if (r.status === 'fulfilled' && r.value) {
           put(r.value.ticker, r.value.prices);
+          fromNasdaq.add(r.value.ticker);
           sourceCount['nasdaq'] = (sourceCount['nasdaq'] ?? 0) + 1;
         }
       }
@@ -655,7 +711,7 @@ async function fetchAllPrices(
   }
 
   await topUpLatestClose(priceMap, dateMap, allTickers);   // Yahoo 경로: meta 는 위 spark 묶음에서 이미 받았다(실패한 묶음을 또 부르지 않는다)
-  return { priceMap, dateMap, metaMap, sourceCount };
+  return { priceMap, dateMap, metaMap, sourceCount, fromNasdaq };
 }
 
 // ── Analytics ─────────────────────────────────────────────────────────────────
@@ -862,14 +918,18 @@ export async function GET(req: Request) {
     ...SECTORS.map((s) => s.ticker),
   ]));
 
-  const [{ priceMap, dateMap, metaMap, sourceCount }, { store: storedDist, ok: distReadOk }] = await Promise.all([
+  const [{ priceMap, dateMap, metaMap, sourceCount, fromNasdaq }, { store: storedDist, ok: distReadOk }] = await Promise.all([
     fetchAllPrices(allTickers, twelveKey, finnhubKey),
     readDistributions(redis),
   ]);
   const distRedis = distReadOk ? redis : null;   // 읽기 실패면 이번 요청은 Redis 에 쓰지 않는다
+  const toCheck = allTickers.filter((t) => priceMap[t]?.length && !fromNasdaq.has(t));
+  const other = await fetchCrossCheckSeries(toCheck);
+  const checked = crossCheck(priceMap, dateMap, other, storedDist);
+  logger.info('capital-flows', 'cross_check', { confirmed: checked.confirmed.length, dropped: Object.keys(checked.conflicts), of: allTickers.length });
   // 2026-12-16: 배당락 날 원시 종가 하락을 수익률로 읽었다(EWY 12/15 분배 ~$16 → 1주 -18.57%, 실제 -7.96%). 조정해서 잰다.
   const fromEvents = await backfillDistributionsFromEvents(allTickers, priceMap, dateMap, storedDist, distRedis);
-  const { distributions, saved: distSaved } = await applyAndPersistDistributions(allTickers, priceMap, dateMap, metaMap, storedDist, distRedis, fromEvents.added, !distReadOk);
+  const { distributions, saved: distSaved } = await applyAndPersistDistributions(allTickers, priceMap, dateMap, metaMap, storedDist, distRedis, fromEvents.added || checked.storeChanged, !distReadOk, other);
   if (distRedis && fromEvents.checked && distSaved) {
     try { await loggedRedisSet(distRedis, 'api.capital-flows', DIST_CHECKED_KEY, fromEvents.checked, {}); } catch { /* 다음 요청이 다시 본다 */ }
   }
@@ -1002,6 +1062,8 @@ export async function GET(req: Request) {
     staleTickers: freshness.stale,
     periodBasis: 'calendar' as const,
     distributions,
+    // 2026-12-24: 다른 출처(Nasdaq)와 수익률을 견준 결과 — 확인된 종목 수와 크게 달라 뺀 종목
+    crossCheck: { confirmed: checked.confirmed.length, of: allTickers.length, dropped: checked.conflicts },
     updatedAt: new Date().toISOString(),
   };
 

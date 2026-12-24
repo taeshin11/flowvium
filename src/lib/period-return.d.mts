@@ -51,3 +51,5 @@ export function applyDistributions(
 export function unixToExchangeDate(unixSec: number, timeZone?: string): string | null;
 export function yahooTail(stamps: (number | null | undefined)[], closes: (number | null | undefined)[], meta: YahooQuoteMeta | null | undefined): PriceSeries | undefined;
 export function isMissingBarArtifact(series: { closes: number[]; dates: string[] }, entry: { date: string; factor: number }): boolean;
+/** 두 출처의 기간 수익률이 maxGap(%p) 넘게 다른 기간. 못 견주면 null */
+export function returnConflicts(a: PriceSeries | null | undefined, b: PriceSeries | null | undefined, days: number[], maxGap?: number): { days: number; a: number; b: number }[] | null;
