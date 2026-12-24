@@ -1,10 +1,10 @@
 {
- "at": "2026-12-23T22:45:34.059Z",
+ "at": "2026-12-24T07:45:46.789Z",
  "protocol": "docs/prospective-study-protocol.md v0.3",
  "studyStartedAt": "2026-10-15T13:20:17.795Z",
- "ledgerLines": 327,
- "signals": 42536,
- "newSignals": 12594,
+ "ledgerLines": 328,
+ "signals": 42639,
+ "newSignals": 12597,
  "priceFetchFailed": 0,
  "note": "순초과 = 종목 - 기준지수 - 왕복비용(US 15bp·KR 40bp 가정). t 는 Newey-West(lag=h-1). 확증은 24주(20일) — 그 전 숫자는 방향만.",
  "byRoleMarketH": {
@@ -22,27 +22,27 @@
   },
   "pick|us|5": {
    "new": 162,
-   "ok": 154,
+   "ok": 156,
    "stale": 0,
    "mismatch": 1,
-   "pending": 7,
+   "pending": 5,
    "noData": 0,
-   "days": 50,
-   "meanNet": 0.00152,
-   "se": 0.00469,
-   "t": 0.32
+   "days": 51,
+   "meanNet": 0.00089,
+   "se": 0.00482,
+   "t": 0.18
   },
   "pick|us|20": {
    "new": 162,
-   "ok": 115,
+   "ok": 117,
    "stale": 0,
    "mismatch": 1,
-   "pending": 46,
+   "pending": 44,
    "noData": 0,
-   "days": 33,
-   "meanNet": 0.01014,
-   "se": 0.01157,
-   "t": 0.88
+   "days": 34,
+   "meanNet": 0.00949,
+   "se": 0.01097,
+   "t": 0.87
   },
   "pick|us|60": {
    "new": 162,
@@ -57,11 +57,11 @@
    "t": null
   },
   "cand_unpicked|us|1": {
-   "new": 205,
+   "new": 206,
    "ok": 202,
    "stale": 0,
    "mismatch": 2,
-   "pending": 1,
+   "pending": 2,
    "noData": 0,
    "days": 49,
    "meanNet": 0.00254,
@@ -69,35 +69,35 @@
    "t": 0.96
   },
   "cand_unpicked|us|5": {
-   "new": 205,
-   "ok": 197,
+   "new": 206,
+   "ok": 198,
    "stale": 0,
    "mismatch": 2,
    "pending": 6,
    "noData": 0,
-   "days": 45,
-   "meanNet": 0.00706,
-   "se": 0.00606,
-   "t": 1.16
+   "days": 46,
+   "meanNet": 0.00481,
+   "se": 0.00674,
+   "t": 0.71
   },
   "cand_unpicked|us|20": {
-   "new": 205,
+   "new": 206,
    "ok": 168,
    "stale": 0,
    "mismatch": 2,
-   "pending": 35,
+   "pending": 36,
    "noData": 0,
    "days": 32,
-   "meanNet": 0.00914,
+   "meanNet": 0.00917,
    "se": 0.00797,
    "t": 1.15
   },
   "cand_unpicked|us|60": {
-   "new": 205,
+   "new": 206,
    "ok": 0,
    "stale": 0,
    "mismatch": 2,
-   "pending": 203,
+   "pending": 204,
    "noData": 0,
    "days": 0,
    "meanNet": null,
@@ -118,27 +118,27 @@
   },
   "cand_picked|us|5": {
    "new": 148,
-   "ok": 140,
+   "ok": 142,
    "stale": 0,
    "mismatch": 1,
-   "pending": 7,
+   "pending": 5,
    "noData": 0,
-   "days": 43,
-   "meanNet": -0.00004,
-   "se": 0.00566,
-   "t": -0.01
+   "days": 44,
+   "meanNet": -0.00073,
+   "se": 0.00577,
+   "t": -0.13
   },
   "cand_picked|us|20": {
    "new": 148,
-   "ok": 104,
+   "ok": 105,
    "stale": 0,
    "mismatch": 1,
-   "pending": 43,
+   "pending": 42,
    "noData": 0,
-   "days": 29,
-   "meanNet": 0.00779,
-   "se": 0.01285,
-   "t": 0.61
+   "days": 30,
+   "meanNet": 0.00676,
+   "se": 0.01196,
+   "t": 0.57
   },
   "cand_picked|us|60": {
    "new": 148,
@@ -166,15 +166,15 @@
   },
   "cand_unpicked|kr|5": {
    "new": 33,
-   "ok": 27,
+   "ok": 33,
    "stale": 0,
    "mismatch": 0,
-   "pending": 6,
+   "pending": 0,
    "noData": 0,
-   "days": 12,
-   "meanNet": 0.05694,
-   "se": 0.02098,
-   "t": 2.71
+   "days": 13,
+   "meanNet": 0.05341,
+   "se": 0.01939,
+   "t": 2.75
   },
   "cand_unpicked|kr|20": {
    "new": 33,
@@ -220,9 +220,9 @@
    "pending": 0,
    "noData": 0,
    "days": 26,
-   "meanNet": -0.00293,
-   "se": 0.00912,
-   "t": -0.32
+   "meanNet": -0.00307,
+   "se": 0.00914,
+   "t": -0.34
   },
   "judge_veto|us|20": {
    "new": 41,
@@ -232,9 +232,9 @@
    "pending": 7,
    "noData": 0,
    "days": 20,
-   "meanNet": 0.0104,
-   "se": 0.00708,
-   "t": 1.47
+   "meanNet": 0.01063,
+   "se": 0.00705,
+   "t": 1.51
   },
   "judge_veto|us|60": {
    "new": 41,
@@ -256,33 +256,33 @@
    "pending": 1,
    "noData": 0,
    "days": 53,
-   "meanNet": 0.00153,
+   "meanNet": 0.00154,
    "se": 0.00189,
    "t": 0.81
   },
   "judge_pass|us|5": {
    "new": 156,
-   "ok": 148,
+   "ok": 150,
    "stale": 0,
    "mismatch": 1,
-   "pending": 7,
+   "pending": 5,
    "noData": 0,
-   "days": 49,
-   "meanNet": 0.00195,
-   "se": 0.0055,
-   "t": 0.36
+   "days": 50,
+   "meanNet": 0.0013,
+   "se": 0.00566,
+   "t": 0.23
   },
   "judge_pass|us|20": {
    "new": 156,
-   "ok": 109,
+   "ok": 112,
    "stale": 0,
    "mismatch": 1,
-   "pending": 46,
+   "pending": 43,
    "noData": 0,
-   "days": 33,
-   "meanNet": 0.01176,
-   "se": 0.01081,
-   "t": 1.09
+   "days": 34,
+   "meanNet": 0.01033,
+   "se": 0.01013,
+   "t": 1.02
   },
   "judge_pass|us|60": {
    "new": 156,
@@ -298,27 +298,27 @@
   },
   "judge_veto|kr|1": {
    "new": 37,
+   "ok": 37,
+   "stale": 0,
+   "mismatch": 0,
+   "pending": 0,
+   "noData": 0,
+   "days": 20,
+   "meanNet": -0.01443,
+   "se": 0.00842,
+   "t": -1.71
+  },
+  "judge_veto|kr|5": {
+   "new": 37,
    "ok": 33,
    "stale": 0,
    "mismatch": 0,
    "pending": 4,
    "noData": 0,
    "days": 18,
-   "meanNet": -0.01598,
-   "se": 0.00928,
-   "t": -1.72
-  },
-  "judge_veto|kr|5": {
-   "new": 37,
-   "ok": 29,
-   "stale": 0,
-   "mismatch": 0,
-   "pending": 8,
-   "noData": 0,
-   "days": 17,
-   "meanNet": -0.01876,
-   "se": 0.01311,
-   "t": -1.43
+   "meanNet": -0.02052,
+   "se": 0.01263,
+   "t": -1.62
   },
   "judge_veto|kr|20": {
    "new": 37,
@@ -364,9 +364,9 @@
    "pending": 3,
    "noData": 0,
    "days": 48,
-   "meanNet": -0.00595,
-   "se": 0.00525,
-   "t": -1.13
+   "meanNet": -0.00583,
+   "se": 0.0052,
+   "t": -1.12
   },
   "sell|us|20": {
    "new": 127,
@@ -376,9 +376,9 @@
    "pending": 31,
    "noData": 0,
    "days": 34,
-   "meanNet": 0.00472,
-   "se": 0.00442,
-   "t": 1.07
+   "meanNet": 0.00475,
+   "se": 0.00441,
+   "t": 1.08
   },
   "sell|us|60": {
    "new": 127,
@@ -400,33 +400,33 @@
    "pending": 144,
    "noData": 0,
    "days": 68,
-   "meanNet": -0.00047,
-   "se": 0.00065,
-   "t": -0.72
+   "meanNet": -0.00037,
+   "se": 0.00064,
+   "t": -0.58
   },
   "control|us|5": {
    "new": 6900,
-   "ok": 6138,
+   "ok": 6237,
    "stale": 0,
    "mismatch": 24,
-   "pending": 738,
+   "pending": 639,
    "noData": 0,
-   "days": 62,
-   "meanNet": 0.00578,
-   "se": 0.00292,
-   "t": 1.98
+   "days": 63,
+   "meanNet": 0.00563,
+   "se": 0.0029,
+   "t": 1.94
   },
   "control|us|20": {
    "new": 6900,
-   "ok": 4059,
+   "ok": 4158,
    "stale": 0,
    "mismatch": 24,
-   "pending": 2817,
+   "pending": 2718,
    "noData": 0,
-   "days": 41,
-   "meanNet": 0.02872,
-   "se": 0.00354,
-   "t": 8.11
+   "days": 42,
+   "meanNet": 0.02796,
+   "se": 0.0039,
+   "t": 7.17
   },
   "control|us|60": {
    "new": 6900,
@@ -442,39 +442,39 @@
   },
   "control|kr|1": {
    "new": 4140,
-   "ok": 3960,
+   "ok": 4140,
    "stale": 0,
    "mismatch": 0,
-   "pending": 180,
+   "pending": 0,
    "noData": 0,
-   "days": 66,
-   "meanNet": -0.00241,
-   "se": 0.00125,
-   "t": -1.93
+   "days": 69,
+   "meanNet": -0.00222,
+   "se": 0.0012,
+   "t": -1.85
   },
   "control|kr|5": {
    "new": 4140,
-   "ok": 3660,
+   "ok": 3840,
    "stale": 0,
    "mismatch": 0,
-   "pending": 480,
+   "pending": 300,
    "noData": 0,
-   "days": 61,
-   "meanNet": 0.00228,
-   "se": 0.0053,
-   "t": 0.43
+   "days": 64,
+   "meanNet": 0.00243,
+   "se": 0.00505,
+   "t": 0.48
   },
   "control|kr|20": {
    "new": 4140,
-   "ok": 2400,
+   "ok": 2640,
    "stale": 0,
    "mismatch": 0,
-   "pending": 1740,
+   "pending": 1500,
    "noData": 0,
-   "days": 40,
-   "meanNet": 0.0303,
-   "se": 0.01448,
-   "t": 2.09
+   "days": 44,
+   "meanNet": 0.03053,
+   "se": 0.01323,
+   "t": 2.31
   },
   "control|kr|60": {
    "new": 4140,
@@ -502,15 +502,15 @@
   },
   "pick|kr|5": {
    "new": 25,
-   "ok": 22,
+   "ok": 23,
    "stale": 0,
    "mismatch": 0,
-   "pending": 3,
+   "pending": 2,
    "noData": 0,
-   "days": 13,
-   "meanNet": 0.04195,
-   "se": 0.03937,
-   "t": 1.07
+   "days": 14,
+   "meanNet": 0.03533,
+   "se": 0.03477,
+   "t": 1.02
   },
   "pick|kr|20": {
    "new": 25,
@@ -598,15 +598,15 @@
   },
   "judge_pass|kr|5": {
    "new": 23,
-   "ok": 20,
+   "ok": 21,
    "stale": 0,
    "mismatch": 0,
-   "pending": 3,
+   "pending": 2,
    "noData": 0,
-   "days": 12,
-   "meanNet": 0.04461,
-   "se": 0.04183,
-   "t": 1.07
+   "days": 13,
+   "meanNet": 0.03727,
+   "se": 0.03672,
+   "t": 1.02
   },
   "judge_pass|kr|20": {
    "new": 23,
@@ -633,11 +633,11 @@
    "t": null
   },
   "judge_downgrade|us|1": {
-   "new": 31,
+   "new": 32,
    "ok": 31,
    "stale": 0,
    "mismatch": 0,
-   "pending": 0,
+   "pending": 1,
    "noData": 0,
    "days": 25,
    "meanNet": 0.00023,
@@ -645,35 +645,35 @@
    "t": 0.07
   },
   "judge_downgrade|us|5": {
-   "new": 31,
+   "new": 32,
    "ok": 31,
    "stale": 0,
    "mismatch": 0,
-   "pending": 0,
+   "pending": 1,
    "noData": 0,
    "days": 25,
-   "meanNet": -0.00295,
-   "se": 0.00813,
-   "t": -0.36
+   "meanNet": -0.00268,
+   "se": 0.00803,
+   "t": -0.33
   },
   "judge_downgrade|us|20": {
-   "new": 31,
-   "ok": 23,
+   "new": 32,
+   "ok": 24,
    "stale": 0,
    "mismatch": 0,
    "pending": 8,
    "noData": 0,
-   "days": 17,
-   "meanNet": 0.00239,
-   "se": 0.01077,
-   "t": 0.22
+   "days": 18,
+   "meanNet": -0.00042,
+   "se": 0.01092,
+   "t": -0.04
   },
   "judge_downgrade|us|60": {
-   "new": 31,
+   "new": 32,
    "ok": 0,
    "stale": 0,
    "mismatch": 0,
-   "pending": 31,
+   "pending": 32,
    "noData": 0,
    "days": 0,
    "meanNet": null,
@@ -681,11 +681,11 @@
    "t": null
   },
   "judge_downgraded|us|1": {
-   "new": 29,
+   "new": 30,
    "ok": 29,
    "stale": 0,
    "mismatch": 0,
-   "pending": 0,
+   "pending": 1,
    "noData": 0,
    "days": 24,
    "meanNet": 0.00113,
@@ -693,35 +693,35 @@
    "t": 0.34
   },
   "judge_downgraded|us|5": {
-   "new": 29,
+   "new": 30,
    "ok": 29,
    "stale": 0,
    "mismatch": 0,
-   "pending": 0,
+   "pending": 1,
    "noData": 0,
    "days": 24,
-   "meanNet": -0.00311,
-   "se": 0.00736,
-   "t": -0.42
+   "meanNet": -0.00283,
+   "se": 0.00723,
+   "t": -0.39
   },
   "judge_downgraded|us|20": {
-   "new": 29,
-   "ok": 22,
+   "new": 30,
+   "ok": 23,
    "stale": 0,
    "mismatch": 0,
    "pending": 7,
    "noData": 0,
-   "days": 17,
-   "meanNet": 0.00697,
-   "se": 0.01181,
-   "t": 0.59
+   "days": 18,
+   "meanNet": 0.0039,
+   "se": 0.01214,
+   "t": 0.32
   },
   "judge_downgraded|us|60": {
-   "new": 29,
+   "new": 30,
    "ok": 0,
    "stale": 0,
    "mismatch": 0,
-   "pending": 29,
+   "pending": 30,
    "noData": 0,
    "days": 0,
    "meanNet": null,
@@ -736,9 +736,9 @@
    "pending": 0,
    "noData": 0,
    "days": 14,
-   "meanNet": -0.00023,
+   "meanNet": -0.00033,
    "se": 0.00486,
-   "t": -0.05
+   "t": -0.07
   },
   "judge_unknown|us|5": {
    "new": 16,
@@ -928,33 +928,33 @@
    "pending": 0,
    "noData": 0,
    "days": 41,
-   "meanNet": 0.00311,
+   "meanNet": 0.00313,
    "se": 0.00249,
-   "t": 1.25
+   "t": 1.26
   },
   "funnel_veto_trend|us|5": {
    "new": 187,
-   "ok": 174,
+   "ok": 175,
    "stale": 0,
    "mismatch": 0,
-   "pending": 13,
+   "pending": 12,
    "noData": 0,
-   "days": 36,
-   "meanNet": -0.0056,
-   "se": 0.00804,
-   "t": -0.7
+   "days": 37,
+   "meanNet": -0.00427,
+   "se": 0.00765,
+   "t": -0.56
   },
   "funnel_veto_trend|us|20": {
    "new": 187,
-   "ok": 133,
+   "ok": 135,
    "stale": 0,
    "mismatch": 0,
-   "pending": 54,
+   "pending": 52,
    "noData": 0,
-   "days": 21,
-   "meanNet": 0.02609,
-   "se": 0.01255,
-   "t": 2.08
+   "days": 22,
+   "meanNet": 0.02459,
+   "se": 0.01106,
+   "t": 2.22
   },
   "funnel_veto_trend|us|60": {
    "new": 187,
@@ -982,15 +982,15 @@
   },
   "funnel_veto_other|us|5": {
    "new": 194,
-   "ok": 181,
+   "ok": 190,
    "stale": 0,
    "mismatch": 1,
-   "pending": 12,
+   "pending": 3,
    "noData": 0,
-   "days": 36,
-   "meanNet": -0.00614,
-   "se": 0.00768,
-   "t": -0.8
+   "days": 37,
+   "meanNet": -0.00548,
+   "se": 0.00739,
+   "t": -0.74
   },
   "funnel_veto_other|us|20": {
    "new": 194,
@@ -1000,9 +1000,9 @@
    "pending": 55,
    "noData": 0,
    "days": 23,
-   "meanNet": 0.02256,
-   "se": 0.01063,
-   "t": 2.12
+   "meanNet": 0.023,
+   "se": 0.01029,
+   "t": 2.24
   },
   "funnel_veto_other|us|60": {
    "new": 194,
@@ -1018,27 +1018,27 @@
   },
   "funnel_veto_trend|kr|1": {
    "new": 48,
-   "ok": 44,
+   "ok": 48,
    "stale": 0,
    "mismatch": 0,
-   "pending": 4,
+   "pending": 0,
    "noData": 0,
-   "days": 13,
-   "meanNet": 0.00887,
-   "se": 0.00734,
-   "t": 1.21
+   "days": 15,
+   "meanNet": 0.00641,
+   "se": 0.00657,
+   "t": 0.98
   },
   "funnel_veto_trend|kr|5": {
    "new": 48,
-   "ok": 41,
+   "ok": 43,
    "stale": 0,
    "mismatch": 0,
-   "pending": 7,
+   "pending": 5,
    "noData": 0,
-   "days": 10,
-   "meanNet": 0.03913,
-   "se": 0.00613,
-   "t": 6.38
+   "days": 12,
+   "meanNet": 0.02277,
+   "se": 0.01128,
+   "t": 2.02
   },
   "funnel_veto_trend|kr|20": {
    "new": 48,
@@ -1090,15 +1090,15 @@
   },
   "funnel_veto_other|kr|20": {
    "new": 51,
-   "ok": 42,
+   "ok": 45,
    "stale": 0,
    "mismatch": 0,
-   "pending": 9,
+   "pending": 6,
    "noData": 0,
-   "days": 10,
-   "meanNet": 0.02244,
-   "se": 0.02398,
-   "t": 0.94
+   "days": 13,
+   "meanNet": 0.03302,
+   "se": 0.018,
+   "t": 1.83
   },
   "funnel_veto_other|kr|60": {
    "new": 51,
@@ -1116,9 +1116,9 @@
  "contrasts": {
   "H1 pick-control|us|1": {
    "days": 54,
-   "mean": 0.003,
-   "se": 0.00239,
-   "t": 1.26
+   "mean": 0.00288,
+   "se": 0.00238,
+   "t": 1.21
   },
   "H2 pick-cand_unpicked|us|1": {
    "days": 45,
@@ -1134,9 +1134,9 @@
   },
   "H9 funnel_veto_trend-cand|us|1": {
    "days": 34,
-   "mean": 0.0033,
+   "mean": 0.00331,
    "se": 0.00377,
-   "t": 0.87
+   "t": 0.88
   },
   "H10 wide funnel_veto_trend-cand|us|1": {
    "days": 0,
@@ -1145,28 +1145,28 @@
    "t": null
   },
   "H1 pick-control|us|5": {
-   "days": 50,
-   "mean": -0.00554,
-   "se": 0.00468,
-   "t": -1.18
+   "days": 51,
+   "mean": -0.00596,
+   "se": 0.00466,
+   "t": -1.28
   },
   "H2 pick-cand_unpicked|us|5": {
-   "days": 41,
-   "mean": -0.00573,
-   "se": 0.00798,
-   "t": -0.72
+   "days": 42,
+   "mean": -0.00402,
+   "se": 0.00786,
+   "t": -0.51
   },
   "H5 judge_veto-judge_pass|us|5": {
    "days": 23,
-   "mean": -0.00809,
-   "se": 0.01466,
-   "t": -0.55
+   "mean": -0.00853,
+   "se": 0.01458,
+   "t": -0.58
   },
   "H9 funnel_veto_trend-cand|us|5": {
-   "days": 30,
-   "mean": 0.00507,
-   "se": 0.00547,
-   "t": 0.93
+   "days": 31,
+   "mean": 0.00804,
+   "se": 0.00598,
+   "t": 1.34
   },
   "H10 wide funnel_veto_trend-cand|us|5": {
    "days": 0,
@@ -1175,28 +1175,28 @@
    "t": null
   },
   "H1 pick-control|us|20": {
-   "days": 33,
-   "mean": -0.0196,
-   "se": 0.0151,
+   "days": 34,
+   "mean": -0.01927,
+   "se": 0.01481,
    "t": -1.3
   },
   "H2 pick-cand_unpicked|us|20": {
    "days": 29,
-   "mean": 0.00599,
-   "se": 0.01457,
+   "mean": 0.00597,
+   "se": 0.01455,
    "t": 0.41
   },
   "H5 judge_veto-judge_pass|us|20": {
    "days": 18,
-   "mean": 0.00031,
-   "se": 0.01378,
-   "t": 0.02
+   "mean": 0.00055,
+   "se": 0.01369,
+   "t": 0.04
   },
   "H9 funnel_veto_trend-cand|us|20": {
-   "days": 17,
-   "mean": 0.00859,
-   "se": 0.01455,
-   "t": 0.59
+   "days": 18,
+   "mean": 0.00898,
+   "se": 0.01399,
+   "t": 0.64
   },
   "H10 wide funnel_veto_trend-cand|us|20": {
    "days": 0,
@@ -1265,10 +1265,10 @@
    "t": null
   },
   "H1 pick-control|kr|5": {
-   "days": 13,
-   "mean": 0.04754,
-   "se": 0.0289,
-   "t": 1.65
+   "days": 14,
+   "mean": 0.03944,
+   "se": 0.02527,
+   "t": 1.56
   },
   "H2 pick-cand_unpicked|kr|5": {
    "days": 7,
@@ -1283,14 +1283,14 @@
    "t": null
   },
   "H9 funnel_veto_trend-cand|kr|5": {
-   "days": 3,
-   "mean": -0.01139,
+   "days": 4,
+   "mean": -0.00684,
    "se": null,
    "t": null
   },
   "H10 wide funnel_veto_trend-cand|kr|5": {
-   "days": 3,
-   "mean": -0.01139,
+   "days": 4,
+   "mean": -0.00684,
    "se": null,
    "t": null
   },
@@ -1360,9 +1360,9 @@
   "contrasts": {
    "H1 pick-control|us|1": {
     "days": 42,
-    "mean": 0.00215,
-    "se": 0.00267,
-    "t": 0.81
+    "mean": 0.002,
+    "se": 0.00266,
+    "t": 0.75
    },
    "H2 pick-cand_unpicked|us|1": {
     "days": 33,
@@ -1378,7 +1378,7 @@
    },
    "H9 funnel_veto_trend-cand|us|1": {
     "days": 35,
-    "mean": 0.00329,
+    "mean": 0.00331,
     "se": 0.0037,
     "t": 0.89
    },
@@ -1389,28 +1389,28 @@
     "t": null
    },
    "H1 pick-control|us|5": {
-    "days": 38,
-    "mean": -0.00756,
+    "days": 39,
+    "mean": -0.00806,
     "se": 0.00439,
-    "t": -1.72
+    "t": -1.84
    },
    "H2 pick-cand_unpicked|us|5": {
-    "days": 29,
-    "mean": 0.00273,
-    "se": 0.00637,
-    "t": 0.43
+    "days": 30,
+    "mean": 0.00483,
+    "se": 0.0061,
+    "t": 0.79
    },
    "H5 judge_veto-judge_pass|us|5": {
     "days": 19,
-    "mean": 0.00001,
-    "se": 0.01687,
-    "t": 0
+    "mean": -0.00052,
+    "se": 0.01682,
+    "t": -0.03
    },
    "H9 funnel_veto_trend-cand|us|5": {
-    "days": 31,
-    "mean": 0.00962,
-    "se": 0.0061,
-    "t": 1.58
+    "days": 32,
+    "mean": 0.01236,
+    "se": 0.00628,
+    "t": 1.97
    },
    "H10 wide funnel_veto_trend-cand|us|5": {
     "days": 0,
@@ -1419,28 +1419,28 @@
     "t": null
    },
    "H1 pick-control|us|20": {
-    "days": 21,
-    "mean": -0.01444,
-    "se": 0.00371,
+    "days": 22,
+    "mean": -0.01418,
+    "se": 0.00364,
     "t": -3.9
    },
    "H2 pick-cand_unpicked|us|20": {
     "days": 17,
-    "mean": 0.00782,
-    "se": 0.00513,
+    "mean": 0.00778,
+    "se": 0.00512,
     "t": 1.52
    },
    "H5 judge_veto-judge_pass|us|20": {
     "days": 14,
-    "mean": 0.01333,
-    "se": 0.01156,
-    "t": 1.15
+    "mean": 0.01363,
+    "se": 0.01162,
+    "t": 1.17
    },
    "H9 funnel_veto_trend-cand|us|20": {
-    "days": 18,
-    "mean": 0.0245,
-    "se": 0.01162,
-    "t": 2.11
+    "days": 19,
+    "mean": 0.02403,
+    "se": 0.01074,
+    "t": 2.24
    },
    "H10 wide funnel_veto_trend-cand|us|20": {
     "days": 0,
@@ -1509,8 +1509,8 @@
     "t": null
    },
    "H1 pick-control|kr|5": {
-    "days": 7,
-    "mean": 0.09356,
+    "days": 8,
+    "mean": 0.07363,
     "se": null,
     "t": null
    },
@@ -1527,14 +1527,14 @@
     "t": null
    },
    "H9 funnel_veto_trend-cand|kr|5": {
-    "days": 4,
-    "mean": -0.03662,
+    "days": 5,
+    "mean": -0.02794,
     "se": null,
     "t": null
    },
    "H10 wide funnel_veto_trend-cand|kr|5": {
-    "days": 4,
-    "mean": -0.03662,
+    "days": 5,
+    "mean": -0.02794,
     "se": null,
     "t": null
    },
