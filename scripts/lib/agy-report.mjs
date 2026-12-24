@@ -3,7 +3,7 @@ import path from 'path';
 import os from 'os';
 import { join } from 'path';
 import { runAgy, NO_SHELL_P } from './agy-run.mjs';
-import { claudeText, claudeLastWhy } from './claude-text.mjs';
+import { claudeTextAsync } from './claude-text.mjs';
 import { readFileSync, writeFileSync, mkdirSync } from 'fs';
 import { fileURLToPath } from 'url';
 
@@ -377,17 +377,29 @@ function jsonObjectOf(text) {
  *   기본은 끔: 그림을 봐야 하는 호출에 글만 보는 Claude 가 답하면 안 본 판정이 된다. AGY_CLAUDE_FALLBACK=0 이면 끔.
  *   스키마 호출은 JSON 객체를 꺼내 문자열로 돌려준다(agy 경로와 같은 모양). (agy-report-claude.test)
  */
-function claudeFallback(prompt, opt) {
+const CLAUDE_MAX = 3;   // 한 번에 띄우는 claude 수(메모리) — 보고서는 다섯~열 건을 함께 부른다
+let claudeNow = 0; const claudeWait = [];
+async function claudeSlot(fn) {
+  if (claudeNow >= CLAUDE_MAX) await new Promise((go) => claudeWait.push(go)); else claudeNow++;
+  try { return await fn(); } finally { const next = claudeWait.shift(); if (next) next(); else claudeNow--; }
+}
+
+async function claudeFallback(prompt, opt) {
   if (process.env.AGY_CLAUDE_FALLBACK === '0') return null;
-  const claude = opt.claudeImpl ?? claudeText;
   console.error(`[agy:${opt.label}] agy 사슬 실패 → Claude sonnet 이 대신 쓴다`);
   const p = opt.schema
     ? `${prompt}\n\n[출력 형식]${JSON_ONLY}\n아래 JSON 스키마를 따른다:\n${JSON.stringify(opt.schema)}`
     : prompt;
-  let out = null;
-  try { out = claude(p, { timeoutMs: opt.timeoutMs }); } catch (e) { out = null; }
-  const why = () => (opt.claudeImpl ? '답 없음' : (claudeLastWhy() ?? '답 없음'));
-  if (typeof out !== 'string' || !out.trim()) { console.error(`[agy:${opt.label}] Claude 도 실패: ${why()}`); return null; }
+  let out = null, why = '답 없음';
+  try {
+    out = await claudeSlot(async () => {
+      if (opt.claudeImpl) return opt.claudeImpl(p, { timeoutMs: opt.timeoutMs });
+      const r = await claudeTextAsync(p, { timeoutMs: opt.timeoutMs });
+      if (r.why) why = r.why;
+      return r.text ?? null;
+    });
+  } catch (e) { why = `예외 ${String(e?.message ?? e).slice(0, 80)}`; }
+  if (typeof out !== 'string' || !out.trim()) { console.error(`[agy:${opt.label}] Claude 도 실패: ${why}`); return null; }
   let res = out.trim();
   if (opt.schema) {
     const o = jsonObjectOf(res);

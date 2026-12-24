@@ -50,6 +50,16 @@ try {
       claudeImpl: () => { called++; return '{}'; } });
     (r === '{"chapters":[9]}' && called === 0) ? ok('[6] agy 성공 → Claude 안 부름') : bad(`[6] ${r} called=${called}`);
   }
+  { // [8] 2026-12-24: 보고서 다섯 회차 연속 실패 — 함께 부른 호출들이 서로를 막지 않고, 한 번에 셋까지만 돈다
+    resetAgyBreaker(); let now = 0, peak = 0;
+    const slow = async () => { now++; peak = Math.max(peak, now); await new Promise((r) => setTimeout(r, 40)); now--; return '{"chapters":[3]}'; };
+    const rs = await Promise.all(Array.from({ length: 7 }, (_, i) => agyReport('x', { label: `c8-${i}`, agyImpl: agyDead, schema: SCHEMA, claude: true, claudeImpl: slow })));
+    (rs.every((r) => r === '{"chapters":[3]}') && peak === 3) ? ok('[8] 동시 호출 7건 모두 답 · 한 번에 최대 3') : bad(`[8] ${rs[0]} peak=${peak}`);
+  }
+  { // [9] 보고서 글쓰기 호출은 Claude 대체를 켠다
+    const gen = readFileSync(new URL('../generate-report-local.mjs', import.meta.url), 'utf8');
+    /agyReport\(prompt, \{ label, schema, timeoutMs, claude: true/.test(gen) ? ok('[9] 보고서 호출에 claude: true') : bad('[9] 보고서 호출에 claude: true 없음 — agy 가 막히면 회차가 통째로 실패한다');
+  }
   { // [7] 대본 쓰는 호출은 Claude 대체를 켠다
     const brief = readFileSync(new URL('../video/make-market-brief.mjs', import.meta.url), 'utf8');
     const expl = readFileSync(new URL('../video/make-weekly-explainer.mjs', import.meta.url), 'utf8');

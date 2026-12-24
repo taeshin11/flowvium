@@ -7,7 +7,7 @@
  *   세션을 디스크에 남기지 않는다. 프롬프트는 stdin 으로(맨 앞 '-'·긴 글에서 인자 해석이 깨지지 않게).
  *   점수·관문 판정에는 쓰지 않는다 — 관문은 서로 다른 AI 계열 둘이 필요하다(Claude 하나로 통과 금지).
  */
-import { spawnSync } from 'child_process';
+import { spawn, spawnSync } from 'child_process';
 import { existsSync, mkdtempSync, rmSync } from 'fs';
 import { homedir, tmpdir } from 'os';
 import { join } from 'path';
@@ -62,4 +62,34 @@ export function claudeText(prompt, opt = {}) {
     _why = p.why; return null;
   } catch (e) { _why = `예외 ${one(e?.message, 80)}`; return null; }
   finally { if (dir) try { rmSync(dir, { recursive: true, force: true }); } catch { /* 비치명 */ } }
+}
+
+/**
+ * 기다리는 동안 프로세스를 멈추지 않는 판 — 보고서처럼 여러 호출이 함께 도는 곳용. 2026-12-24.
+ *   (claudeText 는 spawnSync 라 한 호출이 끝날 때까지 다른 호출의 시간 제한·연결까지 멈춘다.)
+ * @returns {Promise<{ text?: string, why?: string }>}
+ */
+export function claudeTextAsync(prompt, opt = {}) {
+  const exe = claudeBin();
+  if (!exe) return Promise.resolve({ why: 'claude 실행파일 없음' });
+  const t0 = Number(opt.timeoutMs);
+  const timeout = Number.isFinite(t0) && t0 > 0 ? Math.min(Math.ceil(t0), 0x7fffffff) : 240_000;
+  const env = { ...process.env }; delete env.CLAUDECODE; delete env.CLAUDE_CODE_ENTRYPOINT;
+  const dir = mkdtempSync(join(tmpdir(), 'claude-t-'));
+  return new Promise((done) => {
+    let stdout = '', stderr = '', timedOut = false, ended = false;
+    const end = (r) => {
+      if (ended) return; ended = true; clearTimeout(timer);
+      try { rmSync(dir, { recursive: true, force: true }); } catch { /* 비치명 */ }
+      done(parseClaudeRun(timedOut ? { error: { code: 'ETIMEDOUT' } } : { ...r, stdout, stderr }, timeout));
+    };
+    const p = spawn(exe, CLAUDE_TEXT_ARGS, { cwd: dir, env, stdio: ['pipe', 'pipe', 'pipe'] });
+    const timer = setTimeout(() => { timedOut = true; p.kill('SIGKILL'); }, timeout);
+    p.stdout.setEncoding('utf8').on('data', (d) => { stdout += d; });
+    p.stderr.setEncoding('utf8').on('data', (d) => { stderr += d; });
+    p.on('error', (error) => end({ error }));
+    p.on('close', (status, signal) => end({ status, signal }));
+    p.stdin.on('error', () => { /* 먼저 끝난 프로세스 — 이유는 close 가 준다 */ });
+    p.stdin.end(String(prompt));
+  });
 }

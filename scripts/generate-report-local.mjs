@@ -1436,7 +1436,7 @@ async function callOllama(prompt, model = modelArg, timeoutMs = 600000, label = 
   // 1. vLLM 우선 (VLLM_URL 설정된 경우만) — numPredict·schema 전달(2048 절단/스키마 유실 방지).
   if (process.env.REPORT_VIA_AGY === '1') {
     const t0Agy = Date.now();
-    const agyRes = await agyReport(prompt, { label, schema, timeoutMs, ...agyOpt });
+    const agyRes = await agyReport(prompt, { label, schema, timeoutMs, claude: true, ...agyOpt });
     if (agyRes) {
       agyCallCount++;
       console.log(`[agy:${label}] ${((Date.now() - t0Agy) / 1000).toFixed(1)}초`);
