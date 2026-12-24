@@ -50,3 +50,4 @@ export function applyDistributions(
 ): PriceSeries;
 export function unixToExchangeDate(unixSec: number, timeZone?: string): string | null;
 export function yahooTail(stamps: (number | null | undefined)[], closes: (number | null | undefined)[], meta: YahooQuoteMeta | null | undefined): PriceSeries | undefined;
+export function isMissingBarArtifact(series: { closes: number[]; dates: string[] }, entry: { date: string; factor: number }): boolean;

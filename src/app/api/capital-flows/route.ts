@@ -2,7 +2,7 @@ import { logger, loggedRedisSet} from '@/lib/logger';
 import { YAHOO_HEADERS } from '@/lib/yahoo-finance';
 import { enoughAssets } from '@/lib/capital-save.mjs';
 import { logRotationSignals, getEffectiveThresholds } from '@/lib/signal-accuracy';
-import { calendarReturn, staleTickers, lastBarDate, parseNasdaqClose, appendClose, detectLastBarDistribution, applyDistributions, distributionFactorsFromEvents, unixToExchangeDate, yahooTail, type YahooQuoteMeta } from '@/lib/period-return.mjs';
+import { calendarReturn, staleTickers, lastBarDate, parseNasdaqClose, appendClose, detectLastBarDistribution, isMissingBarArtifact, applyDistributions, distributionFactorsFromEvents, unixToExchangeDate, yahooTail, type YahooQuoteMeta } from '@/lib/period-return.mjs';
 /**
  * /api/capital-flows
  *
@@ -226,7 +226,7 @@ async function fetchPricesBatchYahoo(
 }
 
 // ── 배당락(ex-distribution) 감지·영속화 (2026-12-16) ─────────────────────────
-const DIST_KEY = 'flowvium:capital-flows:distributions:v2';   // v2(2026-12-24): v1 엔 빠진 봉을 배당락으로 잘못 적은 12/23 항목이 있다 — 배당 기록에서 새로 채운다
+const DIST_KEY = 'flowvium:capital-flows:distributions:v1';
 const DIST_RETENTION_DAYS = 200;
 
 type StoredDistribution = {
@@ -264,7 +264,7 @@ async function fetchMissingYahooMeta(
 
 // 배당락 날 meta 감지를 놓친 경우(장이 다음 날로 넘어간 뒤 첫 요청 등) — Yahoo 가 며칠 뒤 싣는 배당·자본이득 기록으로 채운다.
 //   요청마다 다 부르면 41회라, 하루 한 번·요청당 최대 8종목씩 돌아가며 본다(확인 시각은 Redis).
-const DIST_CHECKED_KEY = 'flowvium:capital-flows:dist-events-checked:v2';
+const DIST_CHECKED_KEY = 'flowvium:capital-flows:dist-events-checked:v1';
 const EVENTS_PER_REQUEST = 8;
 const EVENTS_RECHECK_MS = 20 * 3600 * 1000;
 
@@ -385,7 +385,13 @@ async function applyAndPersistDistributions(
     const dates = dateMap[t];
     if (!closes?.length || !dates?.length || closes.length !== dates.length) continue;
 
-    const existing = store[t] ?? [];
+    // 2026-12-24: 빠진 봉 때문에 잘못 적힌 항목은 봉이 채워진 뒤 지운다(lib/period-return isMissingBarArtifact).
+    const existing = (store[t] ?? []).filter((e) => e.src !== 'yahoo-meta' || !isMissingBarArtifact({ closes, dates }, e));
+    if (store[t] && existing.length !== store[t].length) {
+      logger.info('capital-flows', 'distribution_artifact_removed', { ticker: t, removed: store[t].length - existing.length });
+      if (existing.length) store[t] = existing; else delete store[t];
+      dirty = true;
+    }
     const m = metaMap[t];
     const detected = m?.tail ? detectLastBarDistribution(m.tail, m) : null;
     // meta 감지(그날 Yahoo 등락률 = 배당·자본이득 합)가 기록 기반 항목보다 정확하다 — 같은 날 기록 항목은 덮는다.

@@ -125,6 +125,17 @@ export function unixToExchangeDate(unixSec, timeZone) {
 }
 
 /**
+ * 적어 둔 배당락 항목이 '빠진 봉' 때문에 생긴 가짜인가. 봉이 빠진 채 견주면 배율이 **빠진 날의 등락**과 같아진다
+ *   (12/23 QQQ 0.987019 = 12/22 종가 ÷ 12/21 종가). 봉이 나중에 채워지면 이것으로 가려 지운다. 모르면 false.
+ */
+export function isMissingBarArtifact(series, entry) {
+  const i = series?.dates?.indexOf?.(entry?.date) ?? -1;
+  if (i < 2) return false;
+  const move = series.closes[i - 1] / series.closes[i - 2];
+  return Number.isFinite(move) && Math.abs(move - entry.factor) < 0.0005;
+}
+
+/**
  * Yahoo spark meta(당일 등락률·시각)와 원시 일봉 마지막 2개를 비교해 배당락(ex-distribution)을 감지한다.
  * 등락률로 설명되지 않는 0.5%~30% 하락(0.7 ≤ factor ≤ 0.995, 앞 봉 1~4일 전)일 때만 { date, factor } 반환.
  */

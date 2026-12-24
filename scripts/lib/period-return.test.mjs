@@ -2,7 +2,7 @@
 // 사건: 추수감사절 주간에 5봉 전이 11/20(10일 전 저점)이라 EWY '1주' +17.4%.
 //       Nasdaq 일봉에 11/27 봉이 늦게 들어와 11/28~12/1 정오 리포트가 11/25 종가로 '1주 -5.5%'.
 import assert from 'node:assert/strict';
-import { calendarReturn, lastBarDate, staleTickers, parseNasdaqClose, appendClose, detectLastBarDistribution, distributionFactorsFromEvents, applyDistributions, yahooTail } from '../../src/lib/period-return.mjs';
+import { calendarReturn, lastBarDate, staleTickers, parseNasdaqClose, appendClose, detectLastBarDistribution, isMissingBarArtifact, distributionFactorsFromEvents, applyDistributions, yahooTail } from '../../src/lib/period-return.mjs';
 
 // EWY 실측 종가(Nasdaq historical, 2026-12-01 조회)
 const dates = ['2026-11-16', '2026-11-17', '2026-11-18', '2026-11-19', '2026-11-20', '2026-11-23', '2026-11-24', '2026-11-25', '2026-11-27', '2026-11-30'];
@@ -260,6 +260,13 @@ t('detectLastBarDistribution: 평일 봉이 하나 빠지면(12/21 → 12/23) nu
   // 2026-12-23 실측 EWY: 12/21 127.41 · (12/22 봉 없음, 124.61) · 12/23 127.34, 등락률 2.191%
   assert.equal(detectLastBarDistribution({ closes: [127.41, 127.34], dates: ['2026-12-21', '2026-12-23'] }, { regularMarketPrice: 127.34, regularMarketChangePercent: 2.191, regularMarketTime: at('2026-12-23') }), null);
   assert.equal(detectLastBarDistribution({ closes: [100, 97], dates: ['2026-12-18', '2026-12-21'] }, { regularMarketPrice: 97, regularMarketChangePercent: 0, regularMarketTime: at('2026-12-21') })?.factor, 0.97);
+});
+t('isMissingBarArtifact: 빠진 날의 등락과 같은 배율만 가짜(12/23 QQQ), 진짜 분배(12/21 UUP)는 남긴다', () => {
+  const q = { dates: ['2026-12-18', '2026-12-21', '2026-12-22', '2026-12-23'], closes: [677.9, 677.99, 669.19, 677.26] };
+  assert.equal(isMissingBarArtifact(q, { date: '2026-12-23', factor: 0.987019 }), true);
+  const u = { dates: ['2026-12-17', '2026-12-18', '2026-12-21', '2026-12-22'], closes: [30.34, 30.49, 29.69, 29.68] };
+  assert.equal(isMissingBarArtifact(u, { date: '2026-12-21', factor: 0.976609 }), false);
+  assert.equal(isMissingBarArtifact(u, { date: '2026-12-30', factor: 0.97 }), false);
 });
 t('detectLastBarDistribution: 앞 봉이 4일 넘게 떨어져 있으면(빠진 봉) null', () => {
   const s = { closes: [142.39, 119.32], dates: ['2026-12-08', '2026-12-15'] };
