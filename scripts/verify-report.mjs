@@ -339,7 +339,8 @@ export async function verifyReport(file, { silent = false } = {}) {
       // (b3++) 2026-07-04 afternoon 재생성 실증: KR claim 이 '순매수'인데 서사가 "외국인 매도세 지속" —
       //   EWY *가격* 하락을 수급 매도로 둔갑(수익률→flow 의 방향 변형). 결정론 모순 게이트.
       const krClaim = (fe?.allClaims ?? []).find((c) => c.id === 'kr_smart_flow');
-      if (krClaim && /순매수/.test(String(krClaim.text)) && /(외국인|기관)[^.]{0,14}(매도세|순매도)[^.]{0,8}(지속|확대|이어)/.test(narrText)) {
+      // 2026-12-24: 방향은 공용 함수로 — '외국인 순매도 …, 기관 순매수 …' 에서 기관 쪽 '순매수' 를 읽어 맞는 서술을 막았다.
+      if (krClaim && measuredDirection(String(krClaim.text)) === 'buy' && /(외국인|기관)[^.]{0,14}(매도세|순매도)[^.]{0,8}(지속|확대|이어)/.test(narrText)) {
         log('  ❌ KR 수급 방향 모순 (실측 순매수인데 "매도세 지속" 서술)');
         defects.push({ ticker: 'NARRATIVE', defect_type: 'kr_flow_direction_contradiction', llm_value: (narrText.match(/(외국인|기관)[^.]{0,25}/) ?? [''])[0], correct_value: `실측: ${String(krClaim.text).slice(0, 60)} — 가격 하락(EWY 등)을 수급 매도로 바꿔 쓰지 말 것`, severity: 'high' });
       }

@@ -255,6 +255,12 @@ t('detectLastBarDistribution: 3:2 분할급(factor 0.667)도 분배로 보지 �
   const s = { closes: [150, 100], dates: ['2026-12-14', '2026-12-15'] };
   assert.equal(detectLastBarDistribution(s, { regularMarketPrice: 100, regularMarketChangePercent: 0, regularMarketTime: ewyExTime }), null);
 });
+t('detectLastBarDistribution: 평일 봉이 하나 빠지면(12/21 → 12/23) null, 금 → 월은 그대로 본다', () => {
+  const at = (d) => Date.parse(`${d}T21:00:00Z`) / 1000;
+  // 2026-12-23 실측 EWY: 12/21 127.41 · (12/22 봉 없음, 124.61) · 12/23 127.34, 등락률 2.191%
+  assert.equal(detectLastBarDistribution({ closes: [127.41, 127.34], dates: ['2026-12-21', '2026-12-23'] }, { regularMarketPrice: 127.34, regularMarketChangePercent: 2.191, regularMarketTime: at('2026-12-23') }), null);
+  assert.equal(detectLastBarDistribution({ closes: [100, 97], dates: ['2026-12-18', '2026-12-21'] }, { regularMarketPrice: 97, regularMarketChangePercent: 0, regularMarketTime: at('2026-12-21') })?.factor, 0.97);
+});
 t('detectLastBarDistribution: 앞 봉이 4일 넘게 떨어져 있으면(빠진 봉) null', () => {
   const s = { closes: [142.39, 119.32], dates: ['2026-12-08', '2026-12-15'] };
   assert.equal(detectLastBarDistribution(s, ewyExMeta), null);

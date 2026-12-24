@@ -72,3 +72,10 @@ test('날짜가 없으면 날짜를 지어내지 않는다', () => {
   const c = buildKrFlowClaim({ foreignNet: -9.42e11 }, { now: new Date('2026-10-15T07:00:00Z') });
   assert.doesNotMatch(c.text, /\d+\/\d+/);
 });
+// 2026-12-24: 검사기가 "외국인 순매도 …, 기관 순매수 …" 에서 기관의 순매수를 외국인 방향으로 읽어 맞는 서술을 막았다.
+test('검사기는 KR 수급 방향을 공용 함수로 읽는다', async () => {
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync(new URL('../verify-report.mjs', import.meta.url), 'utf8');
+  assert.doesNotMatch(src, /krClaim && \/순매수\//);
+  assert.match(src, /krClaim && measuredDirection\(/);
+});

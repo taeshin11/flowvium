@@ -169,6 +169,12 @@ export function detectLastBarDistribution(series, meta) {
   // 앞 봉이 바로 전 거래일이어야 한다(주말·휴일 포함 4일 이내) — 빠진 봉 사이의 움직임을 분배로 읽지 않는다.
   const gapDays = (Date.parse(`${lastDate}T00:00:00Z`) - Date.parse(`${series.dates[n - 2]}T00:00:00Z`)) / 86400000;
   if (!(gapDays >= 1 && gapDays <= 4)) return null;
+  // 사이에 평일이 끼면 그날 봉이 빠졌거나 휴장이다 — 둘을 가르지 않고 읽지 않는다(진짜 분배는 뒤에 배당 기록으로 채워진다).
+  //   2026-12-23: Yahoo 가 12/22 봉을 빼고 줘서 이틀 움직임을 하루 등락률과 견줬고, 배당 없는 은(SLV)까지 13종목을 배당락으로 적었다.
+  for (let d = Date.parse(`${series.dates[n - 2]}T00:00:00Z`) + 86400000; d < Date.parse(`${lastDate}T00:00:00Z`); d += 86400000) {
+    const wd = new Date(d).getUTCDay();
+    if (wd !== 0 && wd !== 6) return null;
+  }
 
   if (Math.abs(lastClose - price) / price > 0.005) return null;
 
