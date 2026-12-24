@@ -36,7 +36,7 @@ import { topDistinctIssues } from '../lib/issue-cluster.mjs';
 import { fitScript } from '../lib/script-budget.mjs';
 import { bestQuote } from '../lib/quote-card.mjs';
 import { searchCcVideos, downloadCcClip, ccDownloadReady, ccBudgetLeft } from '../lib/youtube-cc.mjs';
-import { measure as measureLoudness, normalize as normalizeLoudness } from '../lib/loudness.mjs';
+import { matchTail, measure as measureLoudness, normalize as normalizeLoudness } from '../lib/loudness.mjs';
 import { mixBgm, cardTailSec } from '../lib/bgm-mix.mjs';
 import { licensedBeds } from '../lib/bgm-beds.mjs';
 import { tagBriefScenes, briefMeta, leadStory, thumbHeadline, footageFloor, sceneHeadlines } from '../lib/brief-scenes.mjs';
@@ -47,6 +47,7 @@ import { SHORTS as G, shortsOverlayHtml, mediaFilter, tightenNumbers, audioArgs,
 const LAYOUT_IS_ZOOM = LAYOUT === 'zoom';   // 이미 줌 배치면 첫 화면 미리 매기기의 줌 판은 같은 그림이라 건너뛴다
 import { isProudHeadline } from '../lib/video-meta.mjs';
 import { fillMediaGaps, leadName } from '../lib/face-check.mjs';
+import { cardPoints, sceneCardHtml } from '../lib/scene-card.mjs';
 import { isCoherentIssue, isSameStory, hasParticle, isTopicKeyword, itemsOnTopic, isPromotional } from '../lib/issue-coherence.mjs';
 import { attributionIssues } from '../lib/attribution.mjs';
 import { resolveMediaRoot } from '../lib/media-root.mjs';
@@ -2370,6 +2371,16 @@ body{background:radial-gradient(760px 560px at 50% 45%,#25406e 0%,rgba(0,0,0,0) 
   text-indent:.32em;text-align:center}
 </style><div class="k">FLOWVIUM</div>`);
 await page.screenshot({ path: `${WORK}/card.png` });
+// 2026-12-24 사진 없는 장면은 그 장면에서 말하는 문장을 적은 카드로 — 빈 파란 배경이 9초 나갔다(lib/scene-card 머리말).
+for (const [i, sc] of scenes.entries()) {
+  if (sc.isOutro || sc.media) continue;
+  const html = sceneCardHtml(cardPoints({ say: sc.say, hook: sc.hook, cta: SUB_CTA_TEXT }), { w: G.W, h: G.media.height });
+  if (!html) { console.error(`❌ ${i + 1}번 장면에 사진도 적을 문장도 없다 — 빈 화면이 된다. 이번 회차를 거른다.`); process.exit(3); }
+  await page.setContent(html);
+  sc.cardPng = `${WORK}/scenecard${i}.png`;
+  await page.screenshot({ path: sc.cardPng });
+  log(`[화면] ${i + 1} 사진 없음 — 말하는 문장을 적은 카드로 간다`);
+}
 
 // ── 세로 썸네일 (2026-09-18) ────────────────────────────────────────────────
 //
@@ -2429,7 +2440,7 @@ log(`[저장] ${OUT_DIR}`);
 // 장면마다 따로 만들고 이어 붙인다 — 한 체인으로 묶으면 필터가 길어져 디버깅이 불가능해진다.
 const parts = [];
 for (let i = 0; i < scenes.length; i++) {
-  const src = scenes[i].isOutro ? `${WORK}/outro.png` : (scenes[i].media ?? `${WORK}/card.png`);
+  const src = scenes[i].isOutro ? `${WORK}/outro.png` : (scenes[i].media ?? scenes[i].cardPng);
   const isVid = /\.mp4$/i.test(src);
   const dur = scenes[i].dur;
   const part = `${WORK}/p${i}.mp4`;
@@ -2495,9 +2506,19 @@ let AD_VERSION_USED = null;   // 2026-10-28 aisvi 끝 카드 판(a|b|c) — 메�
   const promo = pick.path ?? (process.env.SHORTS_PROMO === 'none' ? null : resolve(ROOT, 'assets/outro/aisvi-card.mp4'));
   // 2026-09-17: 광고만 따로 재면 -17.3 LUFS 라 본편(-22)보다 크게 튈 줄 알았다. 실제 쇼츠를 재 보니
   //   안에 든 광고는 -23.0 · 본편 -22.5 로 차이 0.5dB — 뒤의 배경음 단계(amix)가 둘을 같이 낮춘다.
-  //   파일 하나만 잰 오판이었다. 그래서 여기서 크기를 따로 맞추지 않는다(맨 끝의 최종 음량만 맞춘다).
-  if (promo && existsSync(promo)) { parts.push(promo); const ct = cardTailSec(promo); PROMO_SEC = ct.sec; if (ct.reason) log(`[음악] ⚠ ${ct.reason}`); log(`[화면] ${PROMO_SEC ? `${PROMO_SEC.toFixed(1)}초 ` : ''}광고 카드를 끝에 붙인다 (${PROMO_USED === 'flowvium' ? 'flowvium.net' : 'aisviagent.com'}${pick.fallback ? ' — 원한 카드가 없어 대신' : ''})`); }
-  else if (!promo) { log('[화면] 끝 광고 카드 없음(SHORTS_PROMO=none)'); }
+  //   파일 하나만 잰 오판이었다. 그래서 크기를 따로 맞추지 않았다.
+  // 2026-12-24: 광고 파일·본편 크기가 회차마다 달라 다시 벌어졌다(2.9dB). 붙이기 전에 본편에 맞춘다(lib/loudness matchTail).
+  if (promo && existsSync(promo)) {
+    const ct = cardTailSec(promo); PROMO_SEC = ct.sec; if (ct.reason) log(`[음악] ⚠ ${ct.reason}`);
+    let clip = promo;
+    if (PROMO_SEC) {   // 자기 소리가 있는 카드만 — 광고가 앞말보다 튀지 않게(lib/loudness matchTail)
+      const m = matchTail({ body: [...parts], tail: promo, out: `${WORK}/promo-level.mp4`, workDir: WORK, extraOut: audioArgs() });
+      if (m.ok) { clip = `${WORK}/promo-level.mp4`; log(`[소리] 끝 광고를 본편에 맞춘다: 본편 ${m.bodyI.toFixed(1)} · 광고 ${m.tailI.toFixed(1)} LUFS → ${m.gain >= 0 ? '+' : ''}${m.gain.toFixed(1)}dB`); }
+      else log(`[소리] ⚠ 끝 광고 크기를 못 맞췄다 — 원래 크기로 간다: ${m.reason}`);
+    }
+    parts.push(clip);
+    log(`[화면] ${PROMO_SEC ? `${PROMO_SEC.toFixed(1)}초 ` : ''}광고 카드를 끝에 붙인다 (${PROMO_USED === 'flowvium' ? 'flowvium.net' : 'aisviagent.com'}${pick.fallback ? ' — 원한 카드가 없어 대신' : ''})`);
+  } else if (!promo) { log('[화면] 끝 광고 카드 없음(SHORTS_PROMO=none)'); }
   else { PROMO_USED = null; log('[화면] 광고 카드가 없다 — 없이 간다 (node scripts/video/make-outro-clip.mjs --card [--brand flowvium] 로 만든다)'); }
 }
 writeFileSync(`${WORK}/list.txt`, parts.map((p) => `file '${p}'`).join('\n'));

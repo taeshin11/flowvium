@@ -321,6 +321,7 @@ if (USE_EXISTING) {
       }
       if (!sp) { log(`예비 없음 — ${why}`); return false; }
       const r = promoteSpare(sp, STAGE, LOCALE);
+      log(`끝 카드: ${r.promo ?? '없음'}`);
       log(`예비로 올린다 — ${why} · 예비 "${r.keyword}" (${Math.round((Date.now() - sp.createdAt) / 60000)}분 전에 만든 것)`);
       return true;
     } catch (e) { log(`예비를 못 썼다: ${String(e?.message ?? e).slice(0, 80)}`); return false; }

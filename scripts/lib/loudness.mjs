@@ -16,7 +16,8 @@
  * 맞췄다고 믿지 않는다 — 호출부가 다시 잴 수 있게 measure 를 따로 둔다.
  */
 import { spawnSync } from 'child_process';
-import { existsSync } from 'fs';
+import { existsSync, writeFileSync } from 'fs';
+import { join } from 'path';
 import ffmpegPath from 'ffmpeg-static';
 
 export const TP = -1.5;
@@ -45,6 +46,24 @@ export function linearFilter(m, target) {
   return `loudnorm=I=${target}:TP=${TP}:LRA=${LRA}`
     + `:measured_I=${m.I}:measured_TP=${m.TP}:measured_LRA=${m.LRA}`
     + `:measured_thresh=${m.thresh}:offset=${m.offset}:linear=true:print_format=json`;
+}
+
+/**
+ * 끝 카드(tail)의 소리 크기를 본편 말소리에 맞춰 out 에 쓴다(영상은 복사). 2026-12-24.
+ *   맨 끝 최종 음량은 조각들의 크기 차이를 없애 주지 못한다 — 광고가 앞말보다 2.9dB 크게 나갔다(I1PqaZK0CYo).
+ *   늘 같은 배수(이득 하나)라 광고 안의 강약은 그대로다. 키울 때는 피크가 TP 를 넘지 않는 데까지만.
+ * @param {object} o  body: 본편 조각 파일들 · extraOut: 소리 코덱 인자(본편 조각과 같은 규격)
+ */
+export function matchTail({ body, tail, out, workDir, extraOut = [], ff = ffmpegPath, timeoutMs = 120_000 }) {
+  const list = join(workDir, 'body-list.txt');
+  writeFileSync(list, body.map((p) => `file '${p}'`).join('\n'));
+  const b = measure(['-f', 'concat', '-safe', '0', '-i', list], { ff });
+  const t = measure(['-i', tail], { ff });
+  if (!b || !t || ![b.I, t.I, t.TP].every(Number.isFinite) || b.I < -70 || t.I < -70) return { ok: false, reason: `소리를 못 쟀거나 무음(본편 ${b?.I} · 끝 ${t?.I})` };
+  const gain = Math.min(b.I - t.I, Math.max(0, TP - t.TP));
+  const r = spawnSync(ff, ['-y', '-v', 'error', '-i', tail, '-map', '0:v:0', '-map', '0:a:0', '-c:v', 'copy', '-af', `volume=${gain.toFixed(2)}dB`, ...extraOut, out], { encoding: 'utf8', timeout: timeoutMs });
+  if (r.status !== 0 || !existsSync(out)) return { ok: false, reason: `적용 실패: ${String(r.stderr ?? '').slice(0, 120)}` };
+  return { ok: true, gain, bodyI: b.I, tailI: t.I };
 }
 
 /**
