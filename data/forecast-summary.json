@@ -1,7 +1,7 @@
 {
- "at": "2026-12-24T07:20:00.180Z",
- "recorded": 196,
- "scored": 194,
+ "at": "2026-12-24T22:20:00.176Z",
+ "recorded": 198,
+ "scored": 196,
  "contaminated": {
   "n": 4,
   "ids": [
@@ -16,15 +16,15 @@
  },
  "coverage": {
   "kr": {
-   "sessions": 50,
-   "recorded": 49,
+   "sessions": 49,
+   "recorded": 48,
    "missing": [
     "2026-11-24"
    ]
   },
   "us": {
-   "sessions": 49,
-   "recorded": 48,
+   "sessions": 50,
+   "recorded": 49,
    "missing": [
     "2026-11-23"
    ]
@@ -32,33 +32,33 @@
  },
  "overall": {
   "us": {
-   "n": 94,
+   "n": 96,
    "report": {
-    "calls": 50,
-    "hits": 22,
+    "calls": 52,
+    "hits": 24,
     "abstain": 44,
-    "hitRate": 0.44
+    "hitRate": 0.46153846153846156
    },
    "base": {
-    "brier": 0.2525119676942162,
+    "brier": 0.25149377424410585,
     "calibration": [
      {
       "bin": "0.4-0.5",
-      "n": 94,
-      "meanP": 0.4511351248893217,
-      "observed": 0.5
+      "n": 96,
+      "meanP": 0.45113748043386703,
+      "observed": 0.4895833333333333
      }
     ],
     "skill": 0
    },
    "clim": {
-    "brier": 0.2525119676942162,
+    "brier": 0.25149377424410585,
     "calibration": [
      {
       "bin": "0.4-0.5",
-      "n": 94,
-      "meanP": 0.4511351248893217,
-      "observed": 0.5
+      "n": 96,
+      "meanP": 0.45113748043386703,
+      "observed": 0.4895833333333333
      }
     ],
     "skill": 0
@@ -1054,33 +1054,33 @@
     }
    },
    "us": {
-    "n": 6,
+    "n": 8,
     "report": {
-     "calls": 4,
-     "hits": 2,
+     "calls": 6,
+     "hits": 4,
      "abstain": 2,
-     "hitRate": 0.5
+     "hitRate": 0.6666666666666666
     },
     "base": {
-     "brier": 0.23616030932607432,
+     "brier": 0.22802990251678595,
      "calibration": [
       {
        "bin": "0.4-0.5",
-       "n": 6,
-       "meanP": 0.451257770069803,
-       "observed": 0.3333333333333333
+       "n": 8,
+       "meanP": 0.4512553753092263,
+       "observed": 0.25
       }
      ],
      "skill": 0
     },
     "clim": {
-     "brier": 0.23616030932607432,
+     "brier": 0.22802990251678595,
      "calibration": [
       {
        "bin": "0.4-0.5",
-       "n": 6,
-       "meanP": 0.451257770069803,
-       "observed": 0.3333333333333333
+       "n": 8,
+       "meanP": 0.4512553753092263,
+       "observed": 0.25
       }
      ],
      "skill": 0
