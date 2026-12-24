@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-12-23T22:32:13.636Z",
+  "generatedAt": "2026-12-24T07:30:04.696Z",
   "scanned": 465,
-  "withFilings": 409,
+  "withFilings": 410,
   "recentDays": 60,
   "count": 60,
-  "totalRecent": 976,
+  "totalRecent": 1006,
   "feed": [
     {
       "ticker": "029530.KS",
@@ -997,6 +997,24 @@
       "filingUrl": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261218000274"
     },
     {
+      "ticker": "005930.KS",
+      "name": "삼성전자",
+      "rceptNo": "20261218000460",
+      "filedAt": "2026-12-18",
+      "kind": "major",
+      "reporter": "삼성물산",
+      "role": "일반",
+      "title": null,
+      "relation": null,
+      "sharesAfter": 1151226885,
+      "sharesDelta": 69457,
+      "ratioAfter": 19.69,
+      "ratioDelta": 0,
+      "direction": "buy",
+      "reason": "- 보유주식수 변동 · - 보유주식등에 관한 계약의 변경",
+      "filingUrl": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261218000460"
+    },
+    {
       "ticker": "003230.KS",
       "name": "삼양식품",
       "rceptNo": "20261218000363",
@@ -1067,24 +1085,6 @@
       "direction": "sell",
       "reason": null,
       "filingUrl": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261218000056"
-    },
-    {
-      "ticker": "003490.KS",
-      "name": "대한항공",
-      "rceptNo": "20261218000076",
-      "filedAt": "2026-12-18",
-      "kind": "insider",
-      "reporter": "이석우",
-      "role": "비등기임원",
-      "title": "상무",
-      "relation": null,
-      "sharesAfter": 0,
-      "sharesDelta": -6814,
-      "ratioAfter": 0,
-      "ratioDelta": 0,
-      "direction": "sell",
-      "reason": null,
-      "filingUrl": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261218000076"
     }
   ]
 }
