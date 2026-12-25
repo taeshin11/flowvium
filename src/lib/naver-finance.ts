@@ -31,13 +31,13 @@ const NAVER_HEADERS = {
   'Accept': 'application/json',
 };
 
-async function fetchNaverBatch(codes: string): Promise<Array<{ itemCode: string; closePrice?: string; fluctuationsRatio?: string; marketValueFullRaw?: string | number }>> {
+export async function fetchNaverBatch(codes: string): Promise<Array<{ itemCode: string; closePrice?: string; compareToPreviousClosePrice?: string; fluctuationsRatio?: string; marketValueFullRaw?: string | number }>> {
   const res = await fetch(
     `https://polling.finance.naver.com/api/realtime/domestic/stock/${codes}`,
     { headers: NAVER_HEADERS, signal: AbortSignal.timeout(8000), cache: 'no-store' },
   );
   if (!res.ok) throw new Error(`Naver HTTP ${res.status}`);
-  const data = await res.json() as { datas?: Array<{ itemCode: string; closePrice?: string; fluctuationsRatio?: string; marketValueFullRaw?: string | number }> };
+  const data = await res.json() as { datas?: Array<{ itemCode: string; closePrice?: string; compareToPreviousClosePrice?: string; fluctuationsRatio?: string; marketValueFullRaw?: string | number }> };
   return data.datas ?? [];
 }
 

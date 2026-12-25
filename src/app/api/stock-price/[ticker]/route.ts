@@ -4,6 +4,8 @@ import { createRedis } from '@/lib/redis';
 import type { Redis } from '@upstash/redis';
 import { logger, loggedRedisSet } from '@/lib/logger';
 import { YAHOO_HEADERS } from '@/lib/yahoo-finance';
+import { fetchNaverBatch } from '@/lib/naver-finance';
+import { krDayChange } from '@/lib/kr-day-change.mjs';
 
 const CACHE_TTL_MS = 15 * 60 * 1000; // 15 min memory
 const REDIS_TTL = 60 * 60;            // 1h Redis
@@ -79,13 +81,12 @@ async function fetchPriceNaver(sym: string): Promise<{ price: number; prevClose:
   }
   if (rows.length === 0 || !(rows[rows.length - 1].close > 0)) return null;
   const last = rows[rows.length - 1];
-  const prev = rows.length >= 2 ? rows[rows.length - 2] : null;
-  const change = prev ? parseFloat((last.close - prev.close).toFixed(2)) : null;
-  const changePct = prev && prev.close > 0 ? parseFloat(((last.close - prev.close) / prev.close * 100).toFixed(2)) : null;
+  // 등락은 거래소 기준가로 셈한 값을 쓴다. 못 받으면 비워 둔다 — 일별 시세의 전날 값으로 셈하면 틀린다(lib/kr-day-change).
+  const day = krDayChange((await fetchNaverBatch(code).catch(() => []))[0]);
   const highs = rows.map(r => r.high).filter(n => n > 0);
   const lows = rows.map(r => r.low).filter(n => n > 0);
   return {
-    price: last.close, prevClose: prev?.close ?? null, change, changePct,
+    price: day?.price ?? last.close, prevClose: day?.prevClose ?? null, change: day?.change ?? null, changePct: day?.changePct ?? null,
     volume: last.vol || null, dayHigh: last.high || null, dayLow: last.low || null,
     week52High: highs.length ? Math.max(...highs) : null,
     week52Low: lows.length ? Math.min(...lows) : null,
@@ -106,7 +107,7 @@ export async function GET(_req: Request, { params }: { params: { ticker: string 
 
   if (redis) {
     try {
-      const redisCached = await redis.get(`flowvium:stock-price:v1:${sym}`);
+      const redisCached = await redis.get(`flowvium:stock-price:v2:${sym}`);
       if (redisCached) {
         mem.set(sym, redisCached as object);
         return NextResponse.json({ ...(redisCached as object), cached: true }, { headers: CDN_HEADERS });
@@ -126,7 +127,7 @@ export async function GET(_req: Request, { params }: { params: { ticker: string 
         };
         mem.set(sym, result);
         if (redis) {
-          await loggedRedisSet(redis, 'stock-price', `flowvium:stock-price:v1:${sym}`, result, { ex: REDIS_TTL });
+          await loggedRedisSet(redis, 'stock-price', `flowvium:stock-price:v2:${sym}`, result, { ex: REDIS_TTL });
           await loggedRedisSet(redis, 'stock-price', staleKey(sym), result, {});
         }
         return NextResponse.json(result, { headers: CDN_HEADERS });
@@ -183,7 +184,7 @@ export async function GET(_req: Request, { params }: { params: { ticker: string 
 
     mem.set(sym, result);
     if (redis) {
-      await loggedRedisSet(redis, 'stock-price', `flowvium:stock-price:v1:${sym}`, result, { ex: REDIS_TTL });
+      await loggedRedisSet(redis, 'stock-price', `flowvium:stock-price:v2:${sym}`, result, { ex: REDIS_TTL });
       await loggedRedisSet(redis, 'stock-price', staleKey(sym), result, {});
     }
     return NextResponse.json(result, { headers: CDN_HEADERS });
@@ -211,7 +212,7 @@ export async function GET(_req: Request, { params }: { params: { ticker: string 
         };
         mem.set(sym, result);
         if (redis) {
-          await loggedRedisSet(redis, 'stock-price', `flowvium:stock-price:v1:${sym}`, result, { ex: REDIS_TTL });
+          await loggedRedisSet(redis, 'stock-price', `flowvium:stock-price:v2:${sym}`, result, { ex: REDIS_TTL });
           await loggedRedisSet(redis, 'stock-price', staleKey(sym), result, {});
         }
         return NextResponse.json(result, { headers: CDN_HEADERS });
@@ -229,7 +230,7 @@ export async function GET(_req: Request, { params }: { params: { ticker: string 
         };
         mem.set(sym, result);
         if (redis) {
-          await loggedRedisSet(redis, 'stock-price', `flowvium:stock-price:v1:${sym}`, result, { ex: REDIS_TTL });
+          await loggedRedisSet(redis, 'stock-price', `flowvium:stock-price:v2:${sym}`, result, { ex: REDIS_TTL });
           await loggedRedisSet(redis, 'stock-price', staleKey(sym), result, {});
         }
         return NextResponse.json(result, { headers: CDN_HEADERS });
