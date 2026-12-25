@@ -44,7 +44,7 @@ function canon(s) {
   return speakNumbers(speakLatin(String(s ?? ''))).replace(/륙/g, '육').replace(/[^가-힣]/g, '');
 }
 
-function editDistance(a, b) {
+export function editDistance(a, b) {
   const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
   for (let j = 1; j <= b.length; j++) d[0][j] = j;
   for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) {

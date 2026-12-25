@@ -38,7 +38,7 @@ export function flowStory(flow, { names, prev }) {
   const move = (t) => `${josa(t.n, '은', '는')} ${pct(t.ch)} ${t.ch < 0 ? '내렸' : '올랐'}`;
   const won = (label, v, color, at) => ({ label, value: Math.abs(v), text: [v < 0 ? '-' : '+', '억'], color, at }); const W = (v) => eok(v * EOK);
   return {
-    id: `flow-${flow.tradingDay}`, title: `외국인이 판 ${a.n}, 누가 받았을까?`,
+    id: `flow-${flow.tradingDay}`, title: `외국인이 판 ${a.n}, 누가 받았을까?`, names: [a.n, b.n],
     note: '그래프는 공개된 투자자별 순매수 수량에 종가를 곱해 계산했습니다. 대형주 스무 종목 기준이며 시장 전체 수치가 아닙니다. 특정 종목의 매수·매도를 권하는 내용이 아닙니다.',
     scenes: [
       { hook: '외국인이 던졌다', hookType: '호기심 갭', say: `외국인이 던진 주식, 누가 받았을까요? ${day}일 대형주 20종목에서 외국인이 약 ${W(all)} 원을 순매도했습니다.`,

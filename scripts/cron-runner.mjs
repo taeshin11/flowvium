@@ -14,6 +14,8 @@
  */
 import cron from 'node-cron';
 import { isOverdue } from './lib/cron-slot.mjs';
+import { pickHeal, noteRun } from './lib/heal-pick.mjs';
+const healFails = new Map();   // 계속 실패하는 잡은 다시 돌리는 간격을 벌린다(lib/heal-pick)
 import { readFileSync, existsSync, writeFileSync, statSync, readdirSync } from 'fs';
 import { resolve } from 'path';
 import { execFile } from 'child_process';
@@ -408,8 +410,8 @@ async function runMonitor() {
       // 2026-09-20: 종전에는 **목록 첫 번째**를 골랐다. 슬롯 기준으로 바꾸니 자주 도는 잡이
       //   먼저 걸리는 일이 생기고, 그러면 하루 한 번짜리(blog-post)는 영영 차례가 안 온다.
       //   가장 오래 굶은 것부터 먹인다 — 사이클당 하나라는 제한은 그대로다(폭주 방지).
-      staleLabels.sort((a, b) => b.lateMin - a.lateMin);
-      const j = MAINT_JOBS.find((x) => x.label === staleLabels[0].label);
+      const pick = pickHeal(staleLabels, healFails);
+      const j = MAINT_JOBS.find((x) => x.label === pick);
       if (j) {
         log(`[auto-monitor/self-heal] stale 잡 즉석 소급: ${j.label}`);
         void runMaintenance(j.label, j.script, j.timeoutMs, j.commitPaths, j);
@@ -570,7 +572,7 @@ async function runMaintenance(label, script, timeoutMs, commitPaths = [], opts =
     } catch { /* 기록 실패 비치명 */ }
     // 2026-06-17 (전수조사 #6): 잡 실행 heartbeat — 데이터 변경 여부와 무관하게 '돌았다'를 기록.
     //   runMonitor 의 freshness 검사가 이 타임스탬프로 silent 미실행을 감지.
-    writeHeartbeat(label);
+    writeHeartbeat(label); noteRun(healFails, label, true);
     // 2026-06-13: 산출물이 tracked 파일이면 자동 커밋+푸시 — 매일 02:05 갱신분이 미커밋으로 남아
     //   wipe-risk 경보 + run-report checkout revert 위험이 반복되던 것 (수동 커밋 toil 제거).
     // 2026-10-15: 아직 없는 산출물은 빼고 add 한다 — 하나라도 없으면 git add 가 통째로 실패해 나머지도 커밋 못 했다
@@ -589,7 +591,7 @@ async function runMaintenance(label, script, timeoutMs, commitPaths = [], opts =
         }
       } catch (e) { log(`[${label}] 자동 커밋 실패(수동 필요): ${String(e?.message).slice(0, 60)}`); }
     }
-  } catch (e) { log(`[${label}] 실패: ${e.signal === 'SIGTERM' ? 'timeout' : String(e.message).slice(0, 80)}`); }
+  } catch (e) { noteRun(healFails, label, false); log(`[${label}] 실패: ${e.signal === 'SIGTERM' ? 'timeout' : String(e.message).slice(0, 80)}`); }
 }
 // 2026-07-02: 유지보수 잡 테이블화 — 스케줄 등록·모니터 freshness(HB_MAX)·시작시 catchup 3소비처가
 //   같은 정의를 공유(중복 나열 drift 방지). maxAgeH = runMonitor 기대주기(초과=미실행 의심/catchup 대상).

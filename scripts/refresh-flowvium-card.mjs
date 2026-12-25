@@ -10,10 +10,13 @@ import { existsSync, renameSync, rmSync } from 'fs';
 import { resolve } from 'path';
 import ffmpegPath from 'ffmpeg-static';
 import { ROOT } from './lib/project-root.mjs';
+import { brandCardOnly } from './lib/live-switch.mjs';
 
 const OUT = resolve(ROOT, 'assets/outro/flowvium-card.mp4');
 const TMP = resolve(ROOT, 'assets/outro/.flowvium-card.tmp.mp4');
 const log = (...a) => console.log(new Date().toLocaleString('sv-SE', { timeZone: 'Asia/Seoul' }).slice(0, 19), '[flowvium-card]', ...a);
+// 2026-12-25: 수치 없는 카드만 쓰는 동안엔 이 카드가 아무 데도 안 붙는다. 그런데도 만들다 실패하고 20분마다 되풀이해 목소리 하루 한도를 썼다(12/24 58번).
+if (brandCardOnly()) { log('수치 없는 카드만 쓴다 — 만들지 않는다'); process.exit(0); }
 rmSync(TMP, { force: true });
 // 카드 띠: 추천 기록의 **실제** 최고 적중(앞뒤가 맞는 기록만, lib/best-hit). 없으면 사이트 화면으로.
 let HIT = null;

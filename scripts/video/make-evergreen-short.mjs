@@ -28,7 +28,7 @@ import { join, resolve } from 'path';
 import { ROOT } from '../lib/project-root.mjs';
 import { ffmpegOpts } from '../lib/ffmpeg-timeout.mjs';
 import { loadEnvLocal } from '../lib/llm-config.mjs';
-import { measure as measureLoudness, normalize as normalizeLoudness } from '../lib/loudness.mjs';
+import { matchTail, measure as measureLoudness, normalize as normalizeLoudness } from '../lib/loudness.mjs';
 import { mixBgm, cardTailSec, durationOf } from '../lib/bgm-mix.mjs';
 import { bedCredit } from '../lib/music-credit.mjs';
 import { musicOk, checkSpareVideo, BGM_DIR } from '../lib/spare-music.mjs';
@@ -157,6 +157,15 @@ export async function render(item, { drawCharts = null } = {}) {
     await page.screenshot({ path: `${WORK}/thumb.png` });
   } finally { await browser.close(); }
 
+  // 말과 자막 확인(12/25, lib/spoken-check) — 숫자·이름·빠진 문장·자막 시각이 어긋나면 이 편은 넣지 않는다. 합성(오래 걸림) 전에 본다.
+  {
+    const { checkSpoken } = await import('../lib/spoken-check.mjs');
+    if (item.names) scenes.forEach((s) => { s.names = item.names; });
+    const c = checkSpoken(scenes);
+    if (c.bad.length) { log(`❌ ${item.id} 말·자막 확인 — ${c.bad.join(' / ')} · 들린 말: ${c.ears.map((e) => e.heard).join(' ').slice(0, 300)}`); return false; }
+    log(`  말·자막 확인 ✅ 숫자·문장 일치 · 자막 ${c.seen}/${c.total}개 견줌, 가운데 ${c.median.toFixed(2)}초 · 가장 큰 차이 ${c.max.toFixed(2)}초`);
+  }
+
   // ── 장면 합성 ── make-shorts 6절과 같다(정지 그림 + 큐 오버레이 + 소리)
   const parts = [];
   for (let i = 0; i < scenes.length; i++) {
@@ -184,7 +193,15 @@ export async function render(item, { drawCharts = null } = {}) {
   // 끝 카드 — 이 풀은 사이트(flowvium.net) 카드로 고정. 설명 영상 다음에 '전체 분석' 으로 이어진다.
   const pick = item.data ? { name: null, path: null } : (await import('../lib/promo-card.mjs')).promoPath('flowvium', ROOT);
   let cardSec = 0;   // 끝 카드 구간엔 채널 배경음을 깔지 않는다(make-shorts 와 같은 규칙)
-  if (pick.path && existsSync(pick.path)) { parts.push(pick.path); const ct = cardTailSec(pick.path); cardSec = ct.sec; if (ct.reason) log(`  ⚠ ${ct.reason}`); }
+  if (pick.path && existsSync(pick.path)) {
+    const ct = cardTailSec(pick.path); cardSec = ct.sec; if (ct.reason) log(`  ⚠ ${ct.reason}`);
+    let clip = pick.path;
+    if (cardSec) {   // 끝 카드가 본편 말소리보다 튀지 않게(make-shorts 와 같다, lib/loudness matchTail)
+      const m = matchTail({ body: [...parts], tail: pick.path, out: `${WORK}/promo-level.mp4`, workDir: WORK, extraOut: audioArgs() });
+      if (m.ok) clip = `${WORK}/promo-level.mp4`; else log(`  ⚠ 끝 카드 크기를 못 맞췄다: ${m.reason}`);
+    }
+    parts.push(clip);
+  }
   const OUT = `${WORK}/shorts-ko.mp4`;
   writeFileSync(`${WORK}/list.txt`, parts.map((p) => `file '${p}'`).join('\n'));
   // 소리 규격이 어긋나도 copy 이어붙이기는 exit 0 이다(make-shorts 2026-09-14) — 처음부터 소리만 다시 인코딩한다.
@@ -221,7 +238,7 @@ export async function render(item, { drawCharts = null } = {}) {
   }
 
   {
-    const p = checkSpareVideo(OUT, { sec: totalSec + (pick.path ? durationOf(pick.path) : 0), credit: musicBed ? bedCredit(join(BGM_DIR, musicBed)) : '' });
+    const p = checkSpareVideo(OUT, { bodySec: totalSec, sec: totalSec + (pick.path ? durationOf(pick.path) : 0), credit: musicBed ? bedCredit(join(BGM_DIR, musicBed)) : '' });
     if (p.length) { log(`❌ ${item.id} 완성본 확인 — ${p.join(' / ')}`); return false; }
   }
 
@@ -402,7 +419,9 @@ if (FILL > 0) {
   const REBAKES_PER_RUN = Number(process.env.EVERGREEN_REBAKES || 1);
   const rebakes = staleRebakes(listSpares(POOL).filter((x) => !x.dir.endsWith('.part')), DATA.items, { hasCache, canDraw: canDrawNow(), musicOk });
   if (rebakes.length) log(`다시 만들 편 ${rebakes.length}편 — 이번엔 ${Math.min(REBAKES_PER_RUN, rebakes.length)}편`);
-  const rebakeRes = await runRebakes(rebakes.slice(0, REBAKES_PER_RUN), {
+  const { usedToday, spareAllowed } = await import('../lib/tts-budget.mjs'); const used = usedToday();
+  const room = spareAllowed({ used }); if (rebakes.length && !room) log(`목소리를 오늘 ${used}번 썼다 — 뉴스·시장 요약 몫을 남기고 다음 차례에`);
+  const rebakeRes = await runRebakes(rebakes.slice(0, room ? REBAKES_PER_RUN : 0), {
     spawn: (id, env) => spawnSync(process.execPath, [scriptPath, '--id', id], { stdio: 'inherit', timeout: 2 * 3600e3, env }),
     exists: existsSync,
     waitReport,

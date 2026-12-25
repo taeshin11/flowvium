@@ -45,7 +45,7 @@ if (!process.argv.includes('--pool')) {
     if (r.status !== 0) { console.error(`⚠ ${s.meta.id}: ${String(r.stderr).slice(0, 160)}`); continue; }
     // 광고 소리는 본편(이미 −14)에 그냥 붙이면 튄다 — 뉴스 쇼츠처럼 붙인 뒤 전체 음량을 다시 맞추고 잰다.
     if (AD) { const lo = join(T, 'l.mp4'); const n = normalize(out, lo, -14, { extraOut: ['-map', '0:v:0', '-map', '0:a:0', '-c:v', 'copy', ...audioArgs()] }); const m = n.ok ? measure(['-i', lo]) : null; if (!m || Math.abs(m.I + 14) > 1.5) { console.error(`⚠ ${s.meta.id}: 음량 ${n.reason ?? m?.I}`); continue; } renameSync(lo, out); }
-    const bad = checkSpareVideo(out, { sec: cut + info(card).sec, credit: s.meta.music ? bedCredit(join(BGM_DIR, s.meta.music)) : '', lufs: AD ? -14 : null });
+    const bad = checkSpareVideo(out, { bodySec: cut, sec: cut + info(card).sec, credit: s.meta.music ? bedCredit(join(BGM_DIR, s.meta.music)) : '', lufs: AD ? -14 : null });
     if (bad.length) { console.error(`⚠ ${s.meta.id}: ${bad.join(' / ')}`); continue; }
     spawnSync('/bin/cp', [out, join(s.dir, `${OUTV}.tmp`)]); renameSync(join(s.dir, `${OUTV}.tmp`), join(s.dir, OUTV)); n++;
   }

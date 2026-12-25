@@ -10,6 +10,7 @@ import { geminiTtsBody, parseGeminiAudio, geminiError, takeSlot, GEMINI_TTS_MODE
 import { isQuotaError, alertLine, appendAlert, stopFlagState, sharedDir } from '../lib/tts-guard.mjs';
 import { resolve, dirname } from 'path';
 import { fileURLToPath } from 'url';
+import { noteCall } from '../lib/tts-budget.mjs';
 // 분당 한도(10/23 실측 10회, 프로젝트·모델당)를 쇼츠·롱폼·광고가 같이 쓴다 — 호출 기록을 파일 하나로 같이 센다.
 const CALLS = process.env.TTS_GUARD_CALLS || resolve(dirname(fileURLToPath(import.meta.url)), '../../logs/gemini-tts-calls.json');
 
@@ -47,6 +48,7 @@ async function one(text) {
   for (let t = 0; ; t++) {
     guardBeforeCall();
     await takeSlot(CALLS, { log: (m) => console.error(`  [gemini-tts] ${m}`) });
+    noteCall();   // 하루 한도 셈(lib/tts-budget)
     const r = await fetch(url, { method: 'POST', headers: { 'x-goog-api-key': key, 'content-type': 'application/json' },
       body: JSON.stringify(geminiTtsBody(text, GEMINI_TTS_VOICE, { notes: NOTES })), signal: AbortSignal.timeout(120_000) });
     const body = await r.text();

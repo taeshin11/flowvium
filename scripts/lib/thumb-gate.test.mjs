@@ -308,7 +308,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const src = (f) => rf(new URL(`../${f}`, import.meta.url), 'utf8');
   for (const f of ['video-publish.mjs', 'video/make-market-brief.mjs', 'video/make-shorts.mjs', 'video/make-evergreen-short.mjs'])
     assert.ok(/gateOn\(\)/.test(src(f)) && !/env\.THUMB_GATE [!=]==/.test(src(f)), `${f} 가 gateOn 으로 본다`);
-  assert.ok(/ok: gateOn\(\) \? coverPassed : undefined/.test(src('video-publish.mjs')), '꺼지면 상식 편은 표지 통과를 안 따진다');
+  assert.ok(/\(!gateOn\(\) \|\| coverPassed\(s\)\)/.test(src('video-publish.mjs')), '꺼지면 상식 편은 표지 통과를 안 따진다');
 }
 await sleep(0);
 console.log('thumb-gate.test: ✅ 전부 통과');

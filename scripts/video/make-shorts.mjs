@@ -1311,64 +1311,6 @@ if (SUB_CTA) {
   log(`[대본] 구독 권유: "${SUB_CTA_TEXT}"`);
 }
 
-// ── 3. 음성 ─────────────────────────────────────────────────────────────────────
-// 2026-09-13: 기본 엔진이 MeloTTS 가 됐다(사용자 비교 청취 "멜로가 낫다").
-//   실측 — 문장당 0.7~0.9초, 실시간 7배. 종전 Qwen3-TTS 는 문장당 15초(실시간 0.26배)라
-//   네 장면이면 1분 넘게 차이 난다. 엔진 선택은 synthesizeKoreanAuto 가 한 곳에서 한다
-//   (KO_TTS_ENGINE=qwen 으로 되돌릴 수 있다).
-//   그래도 마지막 그물은 남긴다 — 배치가 통째로 실패하면 Piper 로 한 문장씩 떨어진다.
-//   되돌아갈 때 조용히 넘기지 않는다: 목소리가 바뀐 것을 로그가 말해야 한다.
-{
-  const texts = scenes.map((s) => s.say);
-  let out = null;
-  try {
-    const t0 = Date.now();
-    out = synthesizeKoreanAuto(texts, { outPrefix: `${WORK}/q`, log });
-    log(`[음성] 배치 합성 ${((Date.now() - t0) / 1000).toFixed(0)}초 (${texts.length}문장)`);
-  } catch (e) {
-    log(`⚠ 배치 합성 실패 — Piper 로 진행한다 (목소리가 달라진다): ${String(e.message).slice(0, 120)}`);
-  }
-  for (let i = 0; i < scenes.length; i++) {
-    const r = out ? out[i] : synthesizeKorean(scenes[i].say, { outPath: `${WORK}/s${i}.wav` });
-    scenes[i].audio = r.path;
-    scenes[i].alignment = r.alignment;
-    scenes[i].dur = r.durationSec;
-    if (r.note) log(`  ⚠ ${i + 1} ${r.note}`);
-    log(`[음성] ${i + 1} ${r.durationSec.toFixed(1)}초`);
-  }
-}
-// 2026-12-19 사장님 지시 1·2(Mac mini2): 말 사이 0.35초 넘는 쉼을 0.18~0.30초로, 쉼마다 다르게(lib/vo-pause.test 머리말 — 0.6~0.9초 침묵이 늘어졌다).
-//   자막 시각도 같이 당긴다. 아래 잡음 관문이 줄인 뒤의 바로 그 파일을 잰다. SHORTS_PAUSE=0 으로 끔.
-if (process.env.SHORTS_PAUSE !== '0') {
-  const { tightenPauses } = await import('../lib/vo-pause.mjs');
-  let total = 0, n = 0;
-  for (let i = 0; i < scenes.length; i++) {
-    const r = tightenPauses(scenes[i].audio, scenes[i].alignment, { seed: `${issue?.keyword ?? ""}:${i}` });
-    if (r.removed) { scenes[i].alignment = r.alignment; scenes[i].dur = r.durationSec; total += r.removed; n += r.cuts; }
-  }
-  log(`[음성] 긴 쉼 ${n}곳을 0.18~0.30초로 — ${total.toFixed(2)}초 줄임`);
-}
-// 12/19 사장님 지시 2: 목소리 highpass 80Hz → 2:1 압축(lib/vo-polish.test). 더킹·loudnorm −14 는 뒤에 이미 있다. SHORTS_POLISH=0 으로 끔.
-if (process.env.SHORTS_POLISH !== '0') {
-  const { polishVoice } = await import('../lib/vo-polish.mjs');
-  for (const s of scenes) polishVoice(s.audio);
-}
-// 2026-10-17 사장님 "woosh 문제 없도록 다 방지" — 엔진 출구에서 잘라냈어도 여기서 한 번 더 잰다.
-//   이어붙일 바로 그 파일들이다. 잡음이 남았거나 자르다 말이 잘렸으면 이 회차는 내지 않는다(lib/vo-burst).
-{
-  const { assertNoVoBurst } = await import('../lib/vo-burst.mjs');
-  const bad = assertNoVoBurst(scenes.map((s) => ({ path: s.audio, alignment: s.alignment })));
-  if (bad.length) {
-    console.error(`❌ 대사 잡음 관문 — ${bad.map((b) => `${b.path.split('/').pop()}(${b.speechCut ? '말 잘림' : `앞 ${b.head}창·끝 ${b.tail?.len ?? 0}창`})`).join(', ')}`);
-    process.exit(1);
-  }
-  log(`[음성] 잡음 관문 통과 (${scenes.length}개)`);
-}
-const totalSec = scenes.reduce((n, s) => n + s.dur, 0);
-log(`[음성] 합계 ${totalSec.toFixed(1)}초`);
-const STORY = STORY_ON ? storyArc(scenes, { brief: !!BRIEF, cta: SUB_CTA_TEXT }) : null;   // 12/20 '훅:유형 · 결말:유형 · 반전:N초'(22:00 보고·눈검증 질문)
-if (STORY) log(`[구성] ${STORY.line}`);
-
 // ── 4. 소재 ─────────────────────────────────────────────────────────────────────
 // 상한 200MB. 60MB 로 뒀더니 Pexels 4K 클립(115MB)이 걸려 카드로 떨어졌다(실측).
 //   쇼츠는 컷이 5개뿐이라 한 장면을 카드로 잃는 손해가 크다. 내려받기는 몇 초면 끝난다.
@@ -2195,6 +2137,65 @@ try {
   });
   appendFileSync(resolve(ROOT, 'logs/footage-picks.jsonl'), line + '\n');
 } catch { /* 기록 실패가 발행을 막지는 않는다 */ }
+
+// ── 4b. 음성 ── 2026-12-25: 그림을 고른 뒤에 녹음한다. 전에는 먼저 녹음해서, 쓸 그림이 없어 버리는 회차마다 목소리 하루 한도를 썼다.
+//   그림 단계는 음성·길이를 쓰지 않는다. 빠진 장면은 읽지 않는다.
+// 2026-09-13: 기본 엔진이 MeloTTS 가 됐다(사용자 비교 청취 "멜로가 낫다").
+//   실측 — 문장당 0.7~0.9초, 실시간 7배. 종전 Qwen3-TTS 는 문장당 15초(실시간 0.26배)라
+//   네 장면이면 1분 넘게 차이 난다. 엔진 선택은 synthesizeKoreanAuto 가 한 곳에서 한다
+//   (KO_TTS_ENGINE=qwen 으로 되돌릴 수 있다).
+//   그래도 마지막 그물은 남긴다 — 배치가 통째로 실패하면 Piper 로 한 문장씩 떨어진다.
+//   되돌아갈 때 조용히 넘기지 않는다: 목소리가 바뀐 것을 로그가 말해야 한다.
+{
+  const texts = scenes.map((s) => s.say);
+  let out = null;
+  try {
+    const t0 = Date.now();
+    out = synthesizeKoreanAuto(texts, { outPrefix: `${WORK}/q`, log });
+    log(`[음성] 배치 합성 ${((Date.now() - t0) / 1000).toFixed(0)}초 (${texts.length}문장)`);
+  } catch (e) {
+    log(`⚠ 배치 합성 실패 — Piper 로 진행한다 (목소리가 달라진다): ${String(e.message).slice(0, 120)}`);
+  }
+  for (let i = 0; i < scenes.length; i++) {
+    const r = out ? out[i] : synthesizeKorean(scenes[i].say, { outPath: `${WORK}/s${i}.wav` });
+    scenes[i].audio = r.path;
+    scenes[i].alignment = r.alignment;
+    scenes[i].dur = r.durationSec;
+    if (r.note) log(`  ⚠ ${i + 1} ${r.note}`);
+    log(`[음성] ${i + 1} ${r.durationSec.toFixed(1)}초`);
+  }
+}
+// 2026-12-19 사장님 지시 1·2(Mac mini2): 말 사이 0.35초 넘는 쉼을 0.18~0.30초로, 쉼마다 다르게(lib/vo-pause.test 머리말 — 0.6~0.9초 침묵이 늘어졌다).
+//   자막 시각도 같이 당긴다. 아래 잡음 관문이 줄인 뒤의 바로 그 파일을 잰다. SHORTS_PAUSE=0 으로 끔.
+if (process.env.SHORTS_PAUSE !== '0') {
+  const { tightenPauses } = await import('../lib/vo-pause.mjs');
+  let total = 0, n = 0;
+  for (let i = 0; i < scenes.length; i++) {
+    const r = tightenPauses(scenes[i].audio, scenes[i].alignment, { seed: `${issue?.keyword ?? ""}:${i}` });
+    if (r.removed) { scenes[i].alignment = r.alignment; scenes[i].dur = r.durationSec; total += r.removed; n += r.cuts; }
+  }
+  log(`[음성] 긴 쉼 ${n}곳을 0.18~0.30초로 — ${total.toFixed(2)}초 줄임`);
+}
+// 12/19 사장님 지시 2: 목소리 highpass 80Hz → 2:1 압축(lib/vo-polish.test). 더킹·loudnorm −14 는 뒤에 이미 있다. SHORTS_POLISH=0 으로 끔.
+if (process.env.SHORTS_POLISH !== '0') {
+  const { polishVoice } = await import('../lib/vo-polish.mjs');
+  for (const s of scenes) polishVoice(s.audio);
+}
+// 2026-10-17 사장님 "woosh 문제 없도록 다 방지" — 엔진 출구에서 잘라냈어도 여기서 한 번 더 잰다.
+//   이어붙일 바로 그 파일들이다. 잡음이 남았거나 자르다 말이 잘렸으면 이 회차는 내지 않는다(lib/vo-burst).
+{
+  const { assertNoVoBurst } = await import('../lib/vo-burst.mjs');
+  const bad = assertNoVoBurst(scenes.map((s) => ({ path: s.audio, alignment: s.alignment })));
+  if (bad.length) {
+    console.error(`❌ 대사 잡음 관문 — ${bad.map((b) => `${b.path.split('/').pop()}(${b.speechCut ? '말 잘림' : `앞 ${b.head}창·끝 ${b.tail?.len ?? 0}창`})`).join(', ')}`);
+    process.exit(1);
+  }
+  log(`[음성] 잡음 관문 통과 (${scenes.length}개)`);
+}
+const totalSec = scenes.reduce((n, s) => n + s.dur, 0);
+log(`[음성] 합계 ${totalSec.toFixed(1)}초`);
+const STORY = STORY_ON ? storyArc(scenes, { brief: !!BRIEF, cta: SUB_CTA_TEXT }) : null;   // 12/20 '훅:유형 · 결말:유형 · 반전:N초'(22:00 보고·눈검증 질문)
+if (STORY) log(`[구성] ${STORY.line}`);
 
 // ── 4c. 첫 소리 0초 (2026-12-05 사장님 "첫 3초에 임팩트" — 소리는 0.0초부터, lib/vo-lead.test 머리말) ───────────
 //   Melo 가 문장 앞에 약 0.12초 무음을 둔다(12/4 5편 실측 0.13~0.15초 시작). 장면 자리 바꾸기(위 썸네일·얼굴)가 다 끝난

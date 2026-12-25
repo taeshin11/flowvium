@@ -27,6 +27,12 @@ try {
   assert.deepEqual(lv, [], '맞으면 문제 없음');
   assert.equal(checkSpareVideo(join(d, 'quiet.mp4'), { sec: 6, credit: '음악: x', lufs: -14 }).length, 2, '출처 없음 + 작은 소리');
   assert.equal(checkSpareVideo(join(d, 'ok.mp4'), { sec: 9, credit: '음악: x', lufs: null }).length, 1, '길이가 다르다');
+  // 끝 카드가 본편보다 크게 튀면 잡는다(12/25 실측: 예비 편의 끝 카드가 3.7dB 컸다)
+  const join2 = (f, db) => spawnSync(FF, ['-v', 'error', '-y', '-f', 'lavfi', '-i', 'color=c=gray:s=64x64:d=6', '-f', 'lavfi', '-i', 'sine=f=440:d=4,volume=0dB', '-f', 'lavfi', '-i', `sine=f=440:d=2,volume=${db}dB`, '-filter_complex', '[1:a][2:a]concat=n=2:v=0:a=1[a]', '-map', '0:v', '-map', '[a]', '-c:v', 'libx264', '-c:a', 'aac', '-metadata', 'comment=음악: x', join(d, f)]);
+  join2('even.mp4', 1); join2('loud.mp4', 6);
+  const J = { sec: 6, credit: '음악: x', lufs: null, bodySec: 4 };
+  assert.deepEqual(checkSpareVideo(join(d, 'even.mp4'), J), []);
+  assert.match(checkSpareVideo(join(d, 'loud.mp4'), J).join(), /끝 카드가 본편보다/);
   const pub = readFileSync(new URL('../video-publish.mjs', import.meta.url), 'utf8'), mkr = readFileSync(new URL('../video/make-evergreen-short.mjs', import.meta.url), 'utf8');
   assert.match(pub, /pickEvergreen\(\{[^\n]*musicOk\(s\.meta\)/, '발행이 곡을 본다');
   assert.match(mkr, /staleRebakes\([^\n]*musicOk/, '채우기가 옛 곡 편을 다시 만든다');
