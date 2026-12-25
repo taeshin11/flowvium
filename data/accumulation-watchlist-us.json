@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-12-25T03:03:10.261Z",
+  "generatedAt": "2026-12-25T13:01:20.778Z",
   "universe": "US",
   "scanned": 336,
-  "count": 17,
-  "strongCount": 4,
+  "count": 16,
+  "strongCount": 3,
   "watchCount": 13,
   "officialFewAccount": 0,
   "watchlist": [
@@ -22,23 +22,6 @@
       "runup20dPct": 11.1,
       "runup5dPct": 13.6,
       "medDollarVolUsd": 114908,
-      "smartAccum": false,
-      "official": null
-    },
-    {
-      "ticker": "MHF",
-      "name": "Western Asset Municipal High In",
-      "tier": "strong",
-      "score": 40,
-      "coFire": 3,
-      "lead": [
-        "거래량 추세 2.2× 상승(지속 매집)",
-        "변동성 수축(coiling) — 돌파 압축",
-        "흡수 매집봉 3개(대량거래·가격억제 — 세력 물량흡수)"
-      ],
-      "runup20dPct": -6.7,
-      "runup5dPct": 1.7,
-      "medDollarVolUsd": 866916,
       "smartAccum": false,
       "official": null
     },
@@ -90,6 +73,22 @@
       "runup20dPct": -7.2,
       "runup5dPct": -26.7,
       "medDollarVolUsd": 15588184,
+      "smartAccum": false,
+      "official": null
+    },
+    {
+      "ticker": "MHF",
+      "name": "Western Asset Municipal High In",
+      "tier": "watch",
+      "score": 30,
+      "coFire": 2,
+      "lead": [
+        "거래량 추세 2.2× 상승(지속 매집)",
+        "흡수 매집봉 3개(대량거래·가격억제 — 세력 물량흡수)"
+      ],
+      "runup20dPct": -6.7,
+      "runup5dPct": 1.7,
+      "medDollarVolUsd": 866916,
       "smartAccum": false,
       "official": null
     },
@@ -208,23 +207,6 @@
       "runup20dPct": -2.9,
       "runup5dPct": 1.1,
       "medDollarVolUsd": 3218952,
-      "smartAccum": false,
-      "official": null
-    },
-    {
-      "ticker": "IGD",
-      "name": "Voya Global Equity Dividend and",
-      "tier": "watch",
-      "score": 23,
-      "coFire": 2,
-      "lead": [
-        "거래량 추세 1.6× 상승",
-        "종가 일중 상단 60%",
-        "아래꼬리 매집 3개(저가 매수받침)"
-      ],
-      "runup20dPct": 2.2,
-      "runup5dPct": 6.7,
-      "medDollarVolUsd": 1432184,
       "smartAccum": false,
       "official": null
     },
