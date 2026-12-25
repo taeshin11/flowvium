@@ -8,8 +8,11 @@
   낱말 시각을 얻고 문자 단위로 편다. 실패하면 균등분배로 떨어지되 **note 로 알린다** —
   조용히 틀린 자막을 내보내지 않는다.
 """
+import difflib
 import os
 import sys
+
+EPS = 1e-6
 
 
 def post_process(path, tempo=1.0, trim=True):
@@ -122,8 +125,9 @@ def char_times(text, words, total):
 
     2026-10-27: 전에는 낱말 k 개를 글자 수로 k 등분해 얹었다 — 숫자(화면엔 짧고 읽으면 긴)가 있으면
     뒤 낱말이 1초씩 앞당겨졌다(lib/align-chars.test). 이제 '읽는 길이'로 잰다:
-      · 원문 낱말 수와 whisper 낱말 수가 같으면 낱말끼리 짝짓는다.
-      · 다르면 양쪽을 읽는 길이 누적 비율로 맞춘다(앞으로만 가는 대응).
+      · 똑같이 받아쓴 글자는 그 글자의 시각을 그대로 쓴다.
+      · 다르게 적힌 데만 앞뒤 못 사이를 읽는 길이 비율로 맞춘다(앞으로만 가는 대응).
+      낱말 수로 짝짓지 않는다 — 갈라진 곳과 붙은 곳이 하나씩이면 수가 같아도 한 칸씩 밀린다(12/25).
     """
     n = len(text)
     st = [0.0] * n
@@ -134,50 +138,54 @@ def char_times(text, words, total):
             en[i] = total * (i + 1) / max(1, n)
         return st, en, "정렬 실패 — 균등분배"
     wt = _weights(text)
-    # 원문 낱말(띄어쓰기) 칸
-    spans, i = [], 0
-    while i < n:
-        if text[i].isspace():
-            i += 1
-            continue
-        j = i
-        while j < n and not text[j].isspace():
-            j += 1
-        spans.append((i, j))
-        i = j
-    if len(spans) == len(words):
-        for (a, b), (_, ws, we) in zip(spans, words):
-            tot = sum(wt[a:b]) or float(b - a)
-            acc = 0.0
-            for k in range(a, b):
-                x = wt[k] if sum(wt[a:b]) else 1.0
-                st[k] = ws + (we - ws) * acc / tot
-                acc += x
-                en[k] = ws + (we - ws) * acc / tot
-    else:
-        # whisper 쪽 누적 읽는 길이 → 시각 꺾은선. 낱말 사이 쉼은 경계에 둔다.
-        pts = [(0.0, words[0][1])]
-        acc = 0.0
-        for w, ws, we in words:
-            ww = sum(_weights(w)) or float(len(w) or 1)
-            pts.append((acc, ws))
-            acc += ww
-            pts.append((acc, we))
-        wtot = acc
-        ttot = sum(wt) or float(n)
-
-        def at(f):  # f: 0~1 누적 비율 → 시각
-            x = f * wtot
-            for (x0, t0), (x1, t1) in zip(pts, pts[1:]):
-                if x <= x1:
-                    return t0 if x1 == x0 else t0 + (t1 - t0) * (x - x0) / (x1 - x0)
-            return pts[-1][1]
-        acc = 0.0
-        for k in range(n):
-            x = wt[k] if sum(wt) else 1.0
-            st[k] = at(acc / ttot)
+    # 받아쓴 글자를 읽는 길이로 편 시각 꺾은선. 낱말 사이 쉼은 경계에 둔다.
+    pts, acc, hc, hx = [], 0.0, [], []
+    for w, ws, we in words:
+        hw = _weights(w)
+        if not sum(hw):
+            hw = [1.0] * len(w)
+        pts.append((acc, ws))
+        for c, x in zip(w, hw):
+            if x:
+                hc.append(c.lower())
+                hx.append(acc)
             acc += x
-            en[k] = at(acc / ttot)
+        pts.append((acc, we))
+    wtot = acc
+    ti, tc, tx, tacc = [], [], [], 0.0
+    if not sum(wt):
+        wt = [1.0] * n
+    for k in range(n):
+        if wt[k]:
+            ti.append(k)
+            tc.append(text[k].lower())
+            tx.append(tacc)
+        tacc += wt[k]
+    # 원문과 똑같이 받아쓴 글자를 못으로 박고, 다르게 적힌 데만 읽는 길이 비율로 잇는다.
+    pins = [(0.0, 0.0)]
+    for a, b, m in difflib.SequenceMatcher(None, tc, hc, autojunk=False).get_matching_blocks():
+        if m >= 2:   # 한 글자짜리 우연한 짝은 버린다
+            for q in range(m):
+                pins.append((tx[a + q], hx[b + q]))
+            pins.append((tx[a + m - 1] + wt[ti[a + m - 1]], hx[b + m] if b + m < len(hx) else wtot))
+    pins.append((tacc, wtot))
+
+    def heard_x(x):
+        for (x0, y0), (x1, y1) in zip(pins, pins[1:]):
+            if x <= x1 + EPS:
+                return y0 if x1 - x0 < EPS else y0 + (y1 - y0) * min(1.0, (x - x0) / (x1 - x0))
+        return wtot
+
+    def at(x, start):   # 쉼 경계에서 시작은 쉼 뒤, 끝은 쉼 앞
+        for (x0, t0), (x1, t1) in zip(pts, pts[1:]):
+            if x < x1 - EPS or (not start and x <= x1 + EPS):
+                return t0 if x1 - x0 < EPS else t0 + (t1 - t0) * max(0.0, (x - x0) / (x1 - x0))
+        return pts[-1][1]
+    acc = 0.0
+    for k in range(n):
+        st[k] = at(heard_x(acc), bool(wt[k]))
+        acc += wt[k]
+        en[k] = at(heard_x(acc), False)
     # 띄어쓰기·문장부호(무게 0)는 앞 글자 끝에 붙는다. 시각은 앞으로만, 전체 길이 안에서.
     for k in range(n):
         if k:

@@ -9,7 +9,7 @@ import ffmpegPath from 'ffmpeg-static';
 import { join, resolve } from 'path';
 import { spawnSync } from 'child_process';
 import { ROOT } from '../lib/project-root.mjs';
-import { buildStory } from '../lib/data-short.mjs';
+import { buildStory, officialCloses } from '../lib/data-short.mjs';
 
 const arg = (n) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : null; };
 const kind = arg('--kind'), out = arg('--out') && resolve(arg('--out'));
@@ -30,9 +30,12 @@ if (kind === 'flow') {
     const close = num(tr[0].closePrice);
     for (const [k, q] of [['foreignerNetBuy', 'foreignerPureBuyQuant'], ['institutionNetBuy', 'organPureBuyQuant'], ['individualNetBuy', 'individualPureBuyQuant']])
       if (!near(t[k], num(tr[0][q]) * close, 0.01)) die(`${t.ticker} ${k} 가 네이버 수량×종가와 1% 넘게 다르다`);
-    prev[t.ticker] = num(tr[1].closePrice); names[t.ticker] = (await get(`https://m.stock.naver.com/api/stock/${t.ticker}/basic`)).stockName; seen.push(t.ticker);
+    const dm = await fetch(`https://finance.daum.net/api/quote/A${t.ticker}/days?symbolCode=A${t.ticker}&page=1&perPage=5`, { headers: { 'user-agent': 'Mozilla/5.0', referer: `https://finance.daum.net/quotes/A${t.ticker}` }, signal: AbortSignal.timeout(20_000) }); if (!dm.ok) die(`finance.daum.net HTTP ${dm.status}`);
+    const yr = (await get(`https://query1.finance.yahoo.com/v8/finance/chart/${t.ticker}.KS?range=1mo&interval=1d`)).chart.result[0];
+    const oc = officialCloses((await dm.json()).data, new Map(yr.timestamp.map((x, i) => [new Date(x * 1000 + 9 * 3600e3).toISOString().slice(0, 10), yr.indicators.quote[0].close[i]])), flow.tradingDay); if (!oc) die(`${t.ticker} 정규장 종가가 다음·야후에서 다르다`);
+    t.closePrice = oc.close; prev[t.ticker] = oc.prev; names[t.ticker] = (await get(`https://m.stock.naver.com/api/stock/${t.ticker}/basic`)).stockName; seen.push(t.ticker);
   }
-  input = { flow, names, prev }; dataCheck = `네이버 투자자별 수량 ${seen.join('·')} 일치`;
+  input = { flow, names, prev }; dataCheck = `네이버 투자자별 수량 ${seen.join('·')} · 정규장 종가 다음·야후 일치`;
 } else if (kind === 'inflation' || kind === 'jobs') {
   // 두 공식 창구(FRED·미국 노동통계국)의 같은 계열을 맞춰 본다. 둘 다 원자료는 노동통계국이라, 옮겨 적기·시점 어긋남을 잡는 것이다.
   const { loadEnvLocal } = await import('../lib/llm-config.mjs'); loadEnvLocal(); const key = String(process.env.FRED_API_KEY ?? '').trim(); if (!key) die('FRED 키 없음');

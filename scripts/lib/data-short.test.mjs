@@ -4,7 +4,7 @@
  *   대본은 받은 숫자로 틀에 넣어 만든다(모델이 숫자를 지어낼 자리가 없다). 숫자가 이야기와 안 맞으면 그 편을 만들지 않는다.
  *   수급은 대형주 스무 종목 합계다 — '시장 전체' 라고 하지 않는다. 금액은 순매수 수량 × 종가라 '약' 을 붙인다.
  */
-import { flowStory, drawdownStory, inflationStory, jobsStory, eok, numRo } from './data-short.mjs';
+import { flowStory, bothSoldStory, buildStory, drawdownStory, inflationStory, jobsStory, eok, numRo } from './data-short.mjs';
 import { hookLines } from './shorts-layout.mjs';
 let fail = 0; const check = (c, m) => { console.log(`  ${c ? 'PASS' : 'FAIL'}  ${m}`); if (!c) fail++; };
 const flow = { tradingDay: '2026-12-22', totalTickers: 20, foreignNet: -861768481400, topForeignSell: [
@@ -46,7 +46,18 @@ check(/6천 개/.test(js) && /4\.1%에서 4\.0%로/.test(js) && /20만 명/.test
 check(/미국/.test(jobs.title) && /^미국/.test(jobs.scenes[0].say) && /경제활동에서 빠졌/.test(js) && !/밖으로/.test(js), '[17b] 미국 · 경제활동에서 빠졌다');
 check(!/포기|단념|구직을 접/.test(js), '[17] 왜 빠졌는지는 자료에 없다 — 짐작하지 않는다');
 check(jobsStory({ ...J, payChg: 50 }) === null && jobsStory({ ...J, u: 4.2 }) === null && jobsStory({ ...J, labor: 10, emp: 210 }) === null, '[17] 엇갈리지 않으면 안 만든다');
-const ALL = [f, d, inf, jobs];
+// [18] 12/24: 외국인도 개인도 팔고 기관이 받은 날. 값은 그날 실제 값(정규장 종가는 야후·다음 일치).
+const both = { tradingDay: '2026-12-24', totalTickers: 20, foreignNet: -339200000000, topForeignSell: [
+  { ticker: '000660', foreignerNetBuy: -147496575000, institutionNetBuy: 454514675000, individualNetBuy: -300725975000, closePrice: 1178000 },
+  { ticker: '005930', foreignerNetBuy: -95714433000, institutionNetBuy: 552612327900, individualNetBuy: -463690977000, closePrice: 183700 }] };
+const bIn = { flow: both, names, prev: { '005930': 180800, '000660': 1177000 } };
+const bs = buildStory('flow', bIn); const bt = bs?.scenes.map((x) => x.say).join(' ') ?? '';
+check(/1조 76억/.test(bt) && /7,644억/.test(bt) && /2,432억/.test(bt) && /1조 71억/.test(bt), '[18] 판 돈 합 · 개인 · 외국인 · 기관');
+check(/삼성전자는 1\.6% 올랐고, SK하이닉스는 0\.1% 올랐습니다/.test(bt), '[18] 등락은 정규장 종가로');
+check(bothSoldStory({ ...both, topForeignSell: both.topForeignSell.map((x) => ({ ...x, institutionNetBuy: 1e11 })) }, bIn) === null, '[18] 기관이 거의 다 받지 않았으면 안 만든다');
+check(bothSoldStory(flow, { names, prev }) === null && buildStory('flow', { flow, names, prev }).id === f.id, '[18] 개인이 받은 날은 앞 이야기 그대로');
+check(/못|내렸/.test(bothSoldStory(both, { ...bIn, prev: { '005930': 190000, '000660': 1177000 } }).scenes[2].say), '[18] 내린 종목은 내렸다고 말한다');
+const ALL = [f, d, inf, jobs, ...(bs ? [bs] : [])];
 for (const it of ALL) {
   check(it.scenes.length === 4 && it.scenes.every((s) => s.hook.length <= 13), `[8] ${it.id} 장면 넷·훅 한 줄`);
   check(!/사세요|파세요|매수하|매도하세요/.test(it.scenes.map((s) => s.say).join('')) && it.title.length <= 38, `[9] ${it.id} 권유 없음·제목 길이`);
@@ -88,6 +99,12 @@ for (const it of ALL) {
     }
     await b.close();
   }
+}
+{
+  const { officialCloses } = await import('./data-short.mjs');
+  const dm = [{ date: '2026-12-24 00:00:00', tradePrice: 1178000, prevClosingPrice: 1177000 }], yh = new Map([['2026-12-23', 1177000], ['2026-12-24', 1178000]]);
+  const oc = officialCloses(dm, yh, '2026-12-24'); check(oc?.close === 1178000 && oc?.prev === 1177000, '[19] 두 곳이 같은 정규장 종가만 쓴다');
+  check(officialCloses(dm, new Map([['2026-12-23', 1187000], ['2026-12-24', 1175000]]), '2026-12-24') === null, '[19] 시간외가 섞인 종가(네이버 12/24)와 다르면 안 만든다');
 }
 {
   const { readFileSync } = await import('fs'); const ev = readFileSync(new URL('../video/make-evergreen-short.mjs', import.meta.url), 'utf8');

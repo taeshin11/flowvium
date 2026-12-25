@@ -19,4 +19,12 @@ assert.equal(nameHeard('SK하이닉스', 'SK 하이닉스가 올랐다'), true);
 assert.deepEqual(missingSentences('배당은 나눠 주는 돈입니다. 끝입니다.', '배당은 나눠주는 돈입니다 끝입니다'), []);
 const mk = readFileSync(new URL('../video/make-evergreen-short.mjs', import.meta.url), 'utf8');
 assert.match(mk, /checkSpoken\(scenes\)/, '예비 편이 이 확인을 지난다');
+// 12/25: '순매수했습니다' 가 '순매도 했습니다' 로 들렸는데 통과했다 — 뜻이 뒤집히는 말은 따로 본다
+{
+  const { flipped } = await import('./spoken-check.mjs');
+  assert.deepEqual(flipped('기관이 약 1조 71억 원 순매수했습니다.', '기관이 약 1조 71억 원 순매도 했습니다.'), ['매수→매도']);
+  assert.deepEqual(flipped('삼성전자는 1.6% 올랐습니다.', '삼성전자는 1.6% 내렸습니다.'), ['올랐→내렸']);
+  assert.deepEqual(flipped('외국인이 순매도하고 기관이 순매수했습니다.', '외국인이 순매도하고 기관이 순매수했습니다.'), []);
+  assert.deepEqual(flipped('순매수했습니다.', '순매소했습니다.'), []);   // 받아쓰기 표기 차이
+}
 console.log('✅ spoken-check 전부 통과');

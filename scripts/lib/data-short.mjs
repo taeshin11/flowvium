@@ -20,6 +20,8 @@ export const numRo = (t) => `${t}${/[036]$/.test(t) ? '으로' : '로'}`;
 const N = (x) => Math.floor(x).toLocaleString('en-US');
 const span = (T, k, D, f = 0.8) => { const a = T[k] ?? D * 0.5, b = T[k + 1] ?? D; return [a, a + Math.max(0.6, (b - a) * f)]; };   // k 번째 문장 동안
 
+const part = (T, k, D, f) => { const a = T[k] ?? D * 0.4, b = T[k + 1] ?? D; return a + (b - a) * f; };   // k 번째 문장의 f 지점 — 숫자는 말하기 전에 다 올라와 있어야 한다
+
 /**
  * 외국인이 판 날 — 거의 다 개인이 받았다. flow = /api/korea-flow, names = 종목코드→한글, prev = 종목코드→전날 종가.
  * 외국인 순매도가 두 종목에 절반 넘게 몰렸고 그 80% 이상을 개인이 샀을 때만. 아니면 null.
@@ -54,6 +56,45 @@ export function flowStory(flow, { names, prev }) {
       { what: '두 종목 합', calc: E8(a.foreignerNetBuy) + E8(b.foreignerNetBuy), n: sold, shown: W(sold), screen: 2 }, { what: '두 종목 비중', calc: Math.round(sold / all * 100), n: share, shown: `${share}%`, where: 'hook' },
       { what: '기관 합', calc: E8(a.institutionNetBuy) + E8(b.institutionNetBuy), n: inst, shown: W(inst), screen: 2 }, { what: '개인 합', calc: E8(a.individualNetBuy) + E8(b.individualNetBuy), n: got, shown: W(got), screen: 3 },
       { what: '개인 비율', calc: Math.round(got / -sold * 100), n: took, shown: `${took}%`, screen: 3 },
+    ],
+  };
+}
+
+/** 정규장 종가 — 다음과 야후가 같은 값일 때만. 네이버 종목 '종가' 는 시간외 거래가 섞여 오른 날이 내린 날로 바뀐다(12/24 SK하이닉스). */
+export function officialCloses(daum, yahoo, day) {
+  const r = daum.find((x) => String(x.date).slice(0, 10) === day); if (!r) return null;
+  const before = [...yahoo.keys()].filter((d) => d < day && yahoo.get(d) != null).sort().at(-1);
+  return r.tradePrice === yahoo.get(day) && r.prevClosingPrice === yahoo.get(before) ? { close: r.tradePrice, prev: r.prevClosingPrice } : null;
+}
+
+/** 외국인도 개인도 판 날 — 기관이 거의 다 받았다. 입력은 flowStory 와 같다. 두 종목 모두 둘이 팔고, 기관이 산 돈이 판 돈의 95~105% 일 때만. */
+export function bothSoldStory(flow, { names, prev }) {
+  const two = (flow.topForeignSell ?? []).slice(0, 2); if (flow.totalTickers !== 20 || two.length < 2) return null;
+  if (!two.every((t) => t.foreignerNetBuy < 0 && t.individualNetBuy < 0 && t.institutionNetBuy > 0 && names[t.ticker] && prev[t.ticker] > 0)) return null;
+  const E8 = (w) => Math.round(Math.abs(w) / EOK), sum = (k) => two.reduce((x, t) => x + E8(t[k]), 0);
+  const F = sum('foreignerNetBuy'), P = sum('individualNetBuy'), G = sum('institutionNetBuy'), sold = F + P; if (Math.abs(G / sold - 1) > 0.05) return null;
+  const [a, b] = two.map((t) => ({ n: names[t.ticker], sold: E8(t.foreignerNetBuy) + E8(t.individualNetBuy), ch: Number(((t.closePrice / prev[t.ticker] - 1) * 100).toFixed(1)) })).sort((x, y) => y.sold - x.sold);
+  const W = (v) => eok(v * EOK), day = Number(flow.tradingDay.slice(8, 10)), src = `${md(flow.tradingDay)} · 순매수 수량×종가 · Flowvium`;
+  const row = (label, v, sign, color, at) => ({ label, value: v, eok: true, text: [sign, ''], color, at });
+  const [hi, lo] = P >= F ? [['개인', P], ['외국인', F]] : [['외국인', F], ['개인', P]];
+  const mv = (t, end) => `${josa(t.n, '은', '는')} ${t.ch === 0 ? (end ? '그대로였습니다' : '그대로였고') : `${pct(t.ch)} ${t.ch > 0 ? '올랐' : '내렸'}${end ? '습니다' : '고'}`}`;
+  const chRow = (t, at) => ({ label: t.n, value: Math.abs(t.ch), dp: 1, text: [t.ch < 0 ? '-' : t.ch > 0 ? '+' : '', '%'], color: t.ch < 0 ? BLUE : RED, at }); const up = a.ch > 0 && b.ch > 0;
+  return {
+    id: `flow-${flow.tradingDay}`, title: `외국인도 개인도 판 ${a.n}, 누가 샀을까?`, names: [a.n, b.n],
+    note: '금액은 공개된 투자자별 순매수 수량에 종가를 곱해 계산했습니다. 특정 종목의 매수·매도를 권하는 내용이 아닙니다.',
+    scenes: [
+      { hook: '둘 다 팔았다', hookType: '호기심 갭', say: `외국인도 개인도 팔았습니다. 누가 샀을까요? ${day}일 ${josa(a.n, '과', '와')} ${b.n}에서 둘이 순매도한 돈은 약 ${W(sold)} 원입니다.`,
+        chart: (T, D) => barsHtml({ rows: [row('외국인+개인', sold, '-', BLUE, [0, 1.0])], flash: { from: 1.1, to: 2.2, big: `-${W(sold)}`, sub: '누가 샀을까?' }, note: { at: T[2] ?? D * 0.4, text: '두 종목 순매도' }, src }) },
+      { hook: `${hi[0]}이 더 팔았다`, say: `더 많이 판 쪽은 ${hi[0]}입니다. ${hi[0]}이 약 ${W(hi[1])} 원, ${lo[0]}이 약 ${W(lo[1])} 원입니다.`,
+        chart: (T, D) => barsHtml({ rows: [row(hi[0], hi[1], '-', BLUE, [0.1, part(T, 1, D, 0.2)]), row(lo[0], lo[1], '-', BLUE, [part(T, 1, D, 0.4), part(T, 1, D, 0.65)])], src }) },
+      { hook: up ? '그런데 올랐다' : '주가는 어땠을까', say: `${up ? '그런데 주가는 올랐습니다' : '그럼 주가는 어땠을까요'}${up ? '.' : '?'} ${mv(a)}, ${mv(b, true)}.`,
+        chart: (T, D) => barsHtml({ rows: [chRow(a, [0.1, (T[1] ?? D * 0.4) + 0.8]), chRow(b, [part(T, 1, D, 0.45), part(T, 1, D, 0.7)])], src: `${md(flow.tradingDay)} 정규장 종가 · 전날보다 · Flowvium` }) },
+      { hook: '기관이 샀다', twist: true, endingType: '카타르시스', say: `산 쪽은 기관이었습니다. 기관이 두 종목을 약 ${W(G)} 원 순매수했습니다. 둘이 판 돈과 거의 같습니다.`,
+        chart: (T, D) => barsHtml({ rows: [row('외국인+개인', sold, '-', BLUE, [0, 0.8]), row('기관', G, '+', RED, [0.8, part(T, 1, D, 0.4)])], note: { at: T[2] ?? D * 0.7, text: '판 만큼 기관이 샀다' }, src }) },
+    ],
+    sums: [
+      { what: '둘이 판 합', calc: a.sold + b.sold, n: F + P, shown: W(sold), screen: 0 }, { what: '더 판 쪽', calc: sold - lo[1], n: hi[1], shown: W(hi[1]), screen: 1 },
+      { what: '덜 판 쪽', calc: sold - hi[1], n: lo[1], shown: W(lo[1]), screen: 1 }, { what: '기관 합', calc: two.reduce((x, t) => x + E8(t.institutionNetBuy), 0), n: G, shown: W(G), screen: 3 },
     ],
   };
 }
@@ -160,7 +201,7 @@ export function assertSums(story) {
 
 /** 종류별 이야기. input 은 make-data-short 가 다른 출처와 맞춰 본 숫자. */
 export function buildStory(kind, input) {
-  const st = kind === 'flow' ? flowStory(input.flow, input) : kind === 'drawdown' ? drawdownStory(input.closes, input) : kind === 'inflation' ? inflationStory(input) : kind === 'jobs' ? jobsStory(input) : undefined;
+  const st = kind === 'flow' ? flowStory(input.flow, input) ?? bothSoldStory(input.flow, input) : kind === 'drawdown' ? drawdownStory(input.closes, input) : kind === 'inflation' ? inflationStory(input) : kind === 'jobs' ? jobsStory(input) : undefined;
   if (st !== undefined) return st && assertSums(st);
   throw new Error(`모르는 종류 ${kind}`);
 }

@@ -32,6 +32,14 @@ export function missingSentences(say, heard) {
   });
 }
 
+const OPPOSITE = [['매수', '매도'], ['올랐', '내렸'], ['상승', '하락'], ['늘었', '줄었'], ['흑자', '적자']];
+/** 뜻이 반대로 들린 말 — 대본의 말이 줄고 반대말이 늘었을 때만. */
+export function flipped(say, heard) {
+  const n = (t, w) => flat(t).split(w).length - 1, out = [];
+  for (const p of OPPOSITE) for (const [a, b] of [p, [...p].reverse()]) if (n(heard, a) < n(say, a) && n(heard, b) > n(say, b)) out.push(`${a}→${b}`);
+  return out;
+}
+
 /** 들은 결과로 어긋난 것들을 돌려준다(없으면 []). items: [{ say, names? }], ears: ear_words.py 출력. */
 export function judgeSpoken(items, ears) {
   const bad = [], gaps = []; let seen = 0, total = 0;
@@ -41,6 +49,7 @@ export function judgeSpoken(items, ears) {
     const sc = sentenceScore(it.say, e.heard); if (sc < SENTENCE_MIN) bad.push(`${at} 대본과 다르게 들림(${sc.toFixed(2)})`);
     const miss = missingNumbers(it.say, e.heard), extra = extraNumbers(it.say, e.heard);
     if (miss.length) bad.push(`${at} 숫자 안 들림 ${miss.join('·')}`); if (extra.length) bad.push(`${at} 숫자 더 들림 ${extra.join('·')}`);
+    for (const f of flipped(it.say, e.heard)) bad.push(`${at} 반대말로 들림 ${f}`);
     for (const n of it.names ?? []) if (it.say.includes(n) && !nameHeard(n, e.heard)) bad.push(`${at} 이름 안 들림 ${n}`);
     for (const c of e.cues) { total++; if (c.heardAt == null) continue; seen++; const d = c.start - c.heardAt; gaps.push(d); if (Math.abs(d) > CAPTION_MAX_SEC) bad.push(`${at} 자막 "${c.text.slice(0, 12)}" ${d > 0 ? '늦음' : '이름'} ${Math.abs(d).toFixed(2)}초`); }
   });
