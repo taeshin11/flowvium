@@ -16,6 +16,7 @@ import { join } from 'path';
 import ffmpegPath from 'ffmpeg-static';
 import { measure } from './loudness.mjs';
 import { audioArgs } from './shorts-layout.mjs';
+import { bedCredit } from './music-credit.mjs';
 import { ffmpegOpts, describeFfmpegResult } from './ffmpeg-timeout.mjs';
 
 // 목표는 **섞은 뒤 잰 간격**이다(2026-10-18). loudnorm 에 내레이션−20 을 넣으면 EQ·더킹·페이드가 곡과
@@ -81,13 +82,14 @@ export function mixBgm({ input, bed, output, workDir, target = BGM_GAP_DB, tailS
   if (!(durSec > 0)) return { ok: false, reason: '영상 길이를 못 읽었다' };
   const bedOut = join(workDir, 'bgm-bed-only.wav');
   // 섞고 → 섞인 배경을 재고 → 목표와 어긋난 만큼 곡 음량을 고쳐 다시 섞는다(최대 3번).
+  const credit = bedCredit(bed);
   let pre = target, g = null, b = null, passes = 0;
   while (passes < MAX_PASSES) {
     passes++;
     const r = spawnSync(ffmpegPath, [
       '-v', 'error', '-i', input, '-stream_loop', '-1', '-i', bed,   // 영상 길이만큼 곡을 반복
       '-filter_complex', bgmFilter({ voiceI: v.I, durSec, gapDb: pre, tailSec }),
-      '-map', '0:v?', '-map', '[a]', '-c:v', 'copy', ...audioArgs(), '-shortest', '-y', output,
+      '-map', '0:v?', '-map', '[a]', '-c:v', 'copy', ...audioArgs(), '-shortest', ...(credit ? ['-metadata', `comment=${credit}`] : []), '-y', output,
       '-map', '[bedonly]', '-y', bedOut,
     ], ffmpegOpts({ stdio: ['ignore', 'ignore', 'pipe'] }));
     if (r.status !== 0 || !existsSync(output)) return { ok: false, reason: describeFfmpegResult(r) ?? '사유 불명', voiceI: v.I, passes };

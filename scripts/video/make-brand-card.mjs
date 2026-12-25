@@ -14,6 +14,8 @@ import ffmpegPath from 'ffmpeg-static';
 import { ROOT } from '../lib/project-root.mjs';
 import { BRAND_CARD, AISVI_SHORT_AD } from '../lib/promo-card.mjs';
 import { measure, normalize } from '../lib/loudness.mjs';
+import { bedCredit } from '../lib/music-credit.mjs';
+import { musicOk, checkSpareVideo, BGM_DIR } from '../lib/spare-music.mjs';
 import { listSpares, evergreenDir, BRAND_VIDEO, AISVI_VIDEO } from '../lib/shorts-spare.mjs';
 import { SAFE, audioArgs } from '../lib/shorts-layout.mjs';
 
@@ -33,9 +35,9 @@ if (!process.argv.includes('--pool')) {
   spawnSync('/bin/cp', [tmp, `${card}.tmp`]); renameSync(`${card}.tmp`, card); console.log('✅', BRAND_CARD, JSON.stringify(c));
   delete env.AISVI_END_PHOTO; run([resolve(ROOT, 'scripts/video/make-brief-ads.mjs'), '--brand', 'flowvium'], '긴 영상 광고'); console.log('✅ brief-ad-flowvium-brand', JSON.stringify(info(resolve(ROOT, 'assets/outro/brief-ad-flowvium-brand.mp4'))));
 } else {
-  if (!existsSync(card)) die('브랜드 카드부터 만든다'); const old = info(resolve(ROOT, 'assets/outro/flowvium-card.mp4')).sec; let n = 0;
-  for (const s of listSpares(evergreenDir()).filter((x) => !x.dir.endsWith('.part') && x.meta.promo === 'flowvium' && x.meta.card !== 'brand' && !existsSync(join(x.dir, OUTV)))) {
-    const v = join(s.dir, 'shorts-ko.mp4'), I = info(v); const body = I.sec - old;
+  if (!existsSync(card)) die('브랜드 카드부터 만든다'); let n = 0;
+  for (const s of listSpares(evergreenDir()).filter((x) => !x.dir.endsWith('.part') && x.meta.promo === 'flowvium' && (AD ? musicOk(x.meta) : x.meta.card !== 'brand') && !existsSync(join(x.dir, OUTV)))) {
+    const v = join(s.dir, 'shorts-ko.mp4'), I = info(v), old = info(resolve(ROOT, s.meta.card === 'brand' ? BRAND_CARD : 'assets/outro/flowvium-card.mp4')).sec; const body = I.sec - old;
     // 본편 길이는 메타 seconds 로 확인한다 — 카드 자리를 짐작으로 자르지 않는다.
     if (Math.abs(body - s.meta.seconds) > 0.35) { console.error(`⚠ ${s.meta.id}: 전체 ${I.sec} − 카드 ${old} ≠ 본편 ${s.meta.seconds} — 건너뛴다`); continue; }
     const out = join(T, 'v.mp4'), cut = s.meta.seconds;
@@ -43,7 +45,8 @@ if (!process.argv.includes('--pool')) {
     if (r.status !== 0) { console.error(`⚠ ${s.meta.id}: ${String(r.stderr).slice(0, 160)}`); continue; }
     // 광고 소리는 본편(이미 −14)에 그냥 붙이면 튄다 — 뉴스 쇼츠처럼 붙인 뒤 전체 음량을 다시 맞추고 잰다.
     if (AD) { const lo = join(T, 'l.mp4'); const n = normalize(out, lo, -14, { extraOut: ['-map', '0:v:0', '-map', '0:a:0', '-c:v', 'copy', ...audioArgs()] }); const m = n.ok ? measure(['-i', lo]) : null; if (!m || Math.abs(m.I + 14) > 1.5) { console.error(`⚠ ${s.meta.id}: 음량 ${n.reason ?? m?.I}`); continue; } renameSync(lo, out); }
-    if (Math.abs(info(out).sec - (cut + info(card).sec)) > 0.4) { console.error(`⚠ ${s.meta.id}: 길이가 달라졌다`); continue; }
+    const bad = checkSpareVideo(out, { sec: cut + info(card).sec, credit: s.meta.music ? bedCredit(join(BGM_DIR, s.meta.music)) : '', lufs: AD ? -14 : null });
+    if (bad.length) { console.error(`⚠ ${s.meta.id}: ${bad.join(' / ')}`); continue; }
     spawnSync('/bin/cp', [out, join(s.dir, `${OUTV}.tmp`)]); renameSync(join(s.dir, `${OUTV}.tmp`), join(s.dir, OUTV)); n++;
   }
   console.log(`✅ 사본 ${n}편`);

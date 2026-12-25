@@ -77,12 +77,12 @@ export function isStale(meta, item) {
  * 그림이 캐시에 있으면 그림 창이 아니어도 된다(음성·합성만). 원래 고른 배치·움직임을 그대로 돌려준다.
  * @returns {{item:object, dir:string, layout:string|undefined, motion:string|undefined}[]}
  */
-export function staleRebakes(spares, items, { hasCache, canDraw }) {
+export function staleRebakes(spares, items, { hasCache, canDraw, musicOk = () => true }) {
   const out = [];
   for (const sp of spares) {
     if (!sp?.meta?.id) continue; // 메타나 id가 없는 풀은 건너뛴다
     const item = items.find((x) => x.id === sp.meta.id);
-    if (!item || !isStale(sp.meta, item)) continue;
+    if (!item || (!isStale(sp.meta, item) && musicOk(sp.meta))) continue;
     if (!(canDraw || hasCache(item.id))) continue;
     out.push({ item, dir: sp.dir, layout: sp.meta.layout, motion: sp.meta.motion });
   }

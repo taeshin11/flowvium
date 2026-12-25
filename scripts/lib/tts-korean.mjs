@@ -402,6 +402,7 @@ export function synthesizeKoreanAuto(texts, opts = {}) {
         synth: (idx) => synthesizeKoreanGemini(idx.map((i) => spoken[i]), { ...opts, notes: false, display: idx.map((i) => texts[i]), outPrefix: `${opts.outPrefix}-whole${++n}` }),
         log, record: (x) => recordEngine({ engine: 'gemini', whole: x }) });
     } catch (e) {
+      if (process.env.KO_TTS_NO_FALLBACK === '1') throw Object.assign(new Error(`목소리 한도·오류 — ${String(e?.message ?? e).slice(0, 160)}`), { stopped: true });   // 다시 만드는 편은 목소리를 낮추지 않고 다음 차례에(12/25)
       // 회차 전체를 melo 로 — 한 편 안에서 목소리가 섞이지 않게. 한도(429) 소진도 여기로 온다.
       const why = String(e?.message ?? e).slice(0, 200);
       log(`⚠️ gemini 실패 → 이 회차는 melo 로 읽는다. 이유: ${why}`);

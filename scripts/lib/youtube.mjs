@@ -14,6 +14,7 @@
  */
 import { google } from 'googleapis';
 import { withAdLine, adVersionFor } from './ad-line.mjs';
+import { musicCredit, withMusicCredit } from './music-credit.mjs';
 import { readFileSync, writeFileSync, existsSync, createReadStream, statSync } from 'fs';
 import { resolve } from 'path';
 import { ROOT } from './project-root.mjs';
@@ -189,7 +190,7 @@ export function uploadRequestBody(o) {
       title: ytSafeText(o.title).slice(0, 100),
       // 2026-10-13 사장님: 설명란 맨 아래 AISVI 광고 — 모든 업로드가 여기를 지난다(lib/ad-line).
       // 2026-10-28 새 판: 한 줄 + utm 주소. 롱폼 설명란은 눌리는 자리(medium=description), 쇼츠는 따로 센다. 판은 넘겨받거나 제목에서.
-      description: ytSafeText(withAdLine(o.description, {
+      description: ytSafeText(withAdLine(withMusicCredit(o.description, o.musicCredit), {
         source: 'youtube', medium: /#shorts/i.test(o.title ?? '') ? 'shorts_description' : 'description',
         version: o.adVersion ?? adVersionFor(String(o.title ?? '')),
       })),
@@ -210,6 +211,9 @@ export function uploadRequestBody(o) {
 export async function upload(o) {
   if (!o?.file || !existsSync(o.file)) throw new Error(`영상 파일 없음: ${o?.file}`);
   if (!o?.title) throw new Error('title 필요');
+  // 2026-12-25: 파일에 적힌 배경음악 출처를 설명란에 넣는다(모든 업로드가 여기를 지난다).
+  const credit = musicCredit(o.file);
+  if (credit) console.log(`   ${credit}`);
   // 올리기 전에 어느 채널인지 확인한다 — 올린 뒤에 알면 지우는 수밖에 없다.
   const ch = await currentChannel();
   const bad = channelMismatch(ch, o.expectChannel ?? null);
@@ -218,7 +222,7 @@ export async function upload(o) {
   const yt = google.youtube({ version: 'v3', auth: authorized() });
   const res = await with401Retry(() => yt.videos.insert({
     part: ['snippet', 'status'],
-    requestBody: uploadRequestBody(o),
+    requestBody: uploadRequestBody({ ...o, musicCredit: credit }),
     media: { body: createReadStream(o.file) },   // 매 시도 새 스트림(한 번 읽은 스트림은 다시 못 보낸다)
   }), { label: '업로드' });
   return { id: res.data.id, url: `https://youtu.be/${res.data.id}`, bytes: statSync(o.file).size };

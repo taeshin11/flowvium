@@ -1,30 +1,34 @@
 {
- "tech1.mp3": {
-  "source": "Suno Pro (유료 요금제) — Mac mini2 공용 팩 Dropbox \"@1 생성동영상/_bgm/e_tech/e1.mp3\", 루프백 녹음",
-  "license": "Suno Pro 상업 이용 (팩 README, Mac mini2 10/18 확인)",
-  "added": "2026-10-18",
-  "md5": "7f6383148d94443d9fb2fbb47a4457ba",
-  "vocals": "사람 귀로는 안 들음. faster-whisper small: 출력이 유튜브 맺음말 환각뿐(avg_logprob -0.86~-0.99) — 같은 곡에 내레이션 섞은 대조는 한국어 받아쓰기(-0.42). silero-vad 는 대조에서도 0초라 판정에 안 씀"
+ "inspired.mp3": {
+  "title": "Inspired",
+  "source": "incompetech.com 공식 내려받기 https://incompetech.com/music/royalty-free/mp3-royaltyfree/Inspired.mp3",
+  "license": "CC BY 4.0 https://creativecommons.org/licenses/by/4.0/",
+  "credit": "음악: \"Inspired\" Kevin MacLeod (incompetech.com) · CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ · 음량·길이 조절",
+  "added": "2026-12-25",
+  "md5": "dca90a8fd548c1a71a78cc55d7f5b8ae"
  },
- "tech2.mp3": {
-  "source": "Suno Pro (유료 요금제) — Mac mini2 공용 팩 Dropbox \"@1 생성동영상/_bgm/e_tech/e2.mp3\", 루프백 녹음",
-  "license": "Suno Pro 상업 이용 (팩 README, Mac mini2 10/18 확인)",
-  "added": "2026-10-18",
-  "md5": "7ae27a4c0981ae9083cfe720601158f0",
-  "vocals": "사람 귀로는 안 들음. faster-whisper small: 출력이 유튜브 맺음말 환각뿐(avg_logprob -0.86~-0.99) — 같은 곡에 내레이션 섞은 대조는 한국어 받아쓰기(-0.42). silero-vad 는 대조에서도 0초라 판정에 안 씀"
+ "limit-70.mp3": {
+  "title": "Limit 70",
+  "source": "incompetech.com 공식 내려받기 https://incompetech.com/music/royalty-free/mp3-royaltyfree/Limit%2070.mp3",
+  "license": "CC BY 4.0 https://creativecommons.org/licenses/by/4.0/",
+  "credit": "음악: \"Limit 70\" Kevin MacLeod (incompetech.com) · CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ · 음량·길이 조절",
+  "added": "2026-12-25",
+  "md5": "85d72ea5bbeac7355f16a62888f956bc"
  },
- "tech3.mp3": {
-  "source": "Suno Pro (유료 요금제) — Mac mini2 공용 팩 Dropbox \"@1 생성동영상/_bgm/e_tech/e3.mp3\", 루프백 녹음",
-  "license": "Suno Pro 상업 이용 (팩 README, Mac mini2 10/18 확인)",
-  "added": "2026-10-18",
-  "md5": "5d57e828ec060d8ecad2f23ed981a015",
-  "vocals": "사람 귀로는 안 들음. faster-whisper small: 출력이 유튜브 맺음말 환각뿐(avg_logprob -0.86~-0.99) — 같은 곡에 내레이션 섞은 대조는 한국어 받아쓰기(-0.42). silero-vad 는 대조에서도 0초라 판정에 안 씀"
+ "late-night-radio.mp3": {
+  "title": "Late Night Radio",
+  "source": "incompetech.com 공식 내려받기 https://incompetech.com/music/royalty-free/mp3-royaltyfree/Late%20Night%20Radio.mp3",
+  "license": "CC BY 4.0 https://creativecommons.org/licenses/by/4.0/",
+  "credit": "음악: \"Late Night Radio\" Kevin MacLeod (incompetech.com) · CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ · 음량·길이 조절",
+  "added": "2026-12-25",
+  "md5": "1d38ef6618bd8247ea399dafb77b1c12"
  },
- "tech4.mp3": {
-  "source": "Suno Pro (유료 요금제) — Mac mini2 공용 팩 Dropbox \"@1 생성동영상/_bgm/e_tech/e4.mp3\", 루프백 녹음",
-  "license": "Suno Pro 상업 이용 (팩 README, Mac mini2 10/18 확인)",
-  "added": "2026-10-18",
-  "md5": "6cd22c76a7a4ef64e74ffb0b5c5b8526",
-  "vocals": "사람 귀로는 안 들음. faster-whisper small: 출력이 유튜브 맺음말 환각뿐(avg_logprob -0.86~-0.99) — 같은 곡에 내레이션 섞은 대조는 한국어 받아쓰기(-0.42). silero-vad 는 대조에서도 0초라 판정에 안 씀"
+ "cold-funk.mp3": {
+  "title": "Cold Funk",
+  "source": "incompetech.com 공식 내려받기 https://incompetech.com/music/royalty-free/mp3-royaltyfree/Cold%20Funk.mp3",
+  "license": "CC BY 4.0 https://creativecommons.org/licenses/by/4.0/",
+  "credit": "음악: \"Cold Funk\" Kevin MacLeod (incompetech.com) · CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ · 음량·길이 조절",
+  "added": "2026-12-25",
+  "md5": "4a765be0daab059b0820af3ac73d70fa"
  }
 }

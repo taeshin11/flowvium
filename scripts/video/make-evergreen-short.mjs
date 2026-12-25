@@ -29,7 +29,9 @@ import { ROOT } from '../lib/project-root.mjs';
 import { ffmpegOpts } from '../lib/ffmpeg-timeout.mjs';
 import { loadEnvLocal } from '../lib/llm-config.mjs';
 import { measure as measureLoudness, normalize as normalizeLoudness } from '../lib/loudness.mjs';
-import { mixBgm, cardTailSec } from '../lib/bgm-mix.mjs';
+import { mixBgm, cardTailSec, durationOf } from '../lib/bgm-mix.mjs';
+import { bedCredit } from '../lib/music-credit.mjs';
+import { musicOk, checkSpareVideo, BGM_DIR } from '../lib/spare-music.mjs';
 import { licensedBeds } from '../lib/bgm-beds.mjs';
 import { cuesFromAlignment, fillGaps, wordStates } from '../lib/subtitle.mjs';
 import { synthesizeKoreanAuto } from '../lib/tts-korean.mjs';
@@ -193,10 +195,11 @@ export async function render(item, { drawCharts = null } = {}) {
   // 배경음 — make-shorts 와 같은 규칙(출처 있는 곡만, 내레이션보다 20dB 아래). 곡은 id 로 고른다(편마다 고정).
   const bgmDir = resolve(ROOT, 'assets/bgm');
   const { beds } = licensedBeds(bgmDir);
+  let musicBed = null;   // 깐 곡 — 메타에 적어 두고, 곡을 바꾸면 이 편을 다시 만든다(lib/spare-music)
   if (beds.length) {
     const bed = beds[[...item.id].reduce((n, c) => n + c.charCodeAt(0), 0) % beds.length];
     const r = mixBgm({ input: OUT, bed: join(bgmDir, bed), output: `${WORK}/with-bgm.mp4`, workDir: WORK, tailSec: cardSec });
-    if (r.ok) copyFileSync(`${WORK}/with-bgm.mp4`, OUT);
+    if (r.ok) { copyFileSync(`${WORK}/with-bgm.mp4`, OUT); musicBed = bed; }
     log(r.ok ? `  음악 ${bed} (${r.gap.toFixed(1)}dB 아래)` : `  ⚠ 배경음 없이: ${r.reason}`);
   }
   {
@@ -217,6 +220,11 @@ export async function render(item, { drawCharts = null } = {}) {
     log(`  첫 3초: 소리 ${opening3s.soundAt}초 · 움직임 ${opening3s.motion0} · 컷 ${opening3s.cuts.join('·')}초`);
   }
 
+  {
+    const p = checkSpareVideo(OUT, { sec: totalSec + (pick.path ? durationOf(pick.path) : 0), credit: musicBed ? bedCredit(join(BGM_DIR, musicBed)) : '' });
+    if (p.length) { log(`❌ ${item.id} 완성본 확인 — ${p.join(' / ')}`); return false; }
+  }
+
   // ── 메타 ── video-publish 가 읽는다. 뉴스 설명·태그(#속보·출처 표기)를 붙이지 않게 제목·설명·태그를 여기서 정한다.
   const desc = [
     item.title, '',
@@ -231,7 +239,7 @@ export async function render(item, { drawCharts = null } = {}) {
     keyword: `${item.data ? '숫자:' : KEY_PREFIX}${item.id}`, topic: item.data ? '증시·금리·환율' : '주식 상식', ...(item.data ? { dataShort: true, dataCheck: item.dataCheck, rightsClear: true, pictures: item.scenes.map((_, i) => ({ scene: i + 1, card: true, source: 'Flowvium 그래프', clear: true })) } : {}), brief: false, synthetic: false, subCta: false,
     thumb: thumbMeta,   // 썸네일 글·원문 — 썸네일 관문(video-publish)
     promo: pick.path ? 'flowvium' : null, card: pick.card ?? null, explore: false, layout: LAYOUT, opener: null, motion: MOTION, trend: false,
-    story: STORY,
+    story: STORY, music: musicBed,
     seconds: Number(totalSec.toFixed(1)), createdAt: new Date().toISOString(),
     opening3s,   // 12/05 첫 3초 관문 잰 값
     safeArea: SAFE_VER,   // 12/10 폰 안전영역 배치로 구웠다
@@ -356,7 +364,7 @@ if (ID) {
   if (done.has(ID) && !argv.includes('--force')) { log(`${ID} 는 이미 나갔다 — 다시 만들지 않는다(--force)`); process.exit(0); }
   // 할당량이면 종료코드 3 — --fill 부모가 그 자리에서 멈춘다.
   try { process.exit((await render(item)) ? 0 : 1); }
-  catch (e) { if (e.stopped) { log(`그림 멈춤 — ${e.message}`); process.exit(3); } if (!e.quota) throw e; onQuota(e); process.exit(3); }
+  catch (e) { if (e.stopped) { log(`멈춤 — ${e.message}`); process.exit(3); } if (!e.quota) throw e; onQuota(e); process.exit(3); }
 }
 if (FILL > 0) {
   // 한 번에 하나만 — 10/28 오전 크론 따라잡기(재기동마다)·매시 실행·손 실행이 겹쳐 네다섯 개가 같은 그림 할당량을 나눠 쓰고
@@ -390,16 +398,21 @@ if (FILL > 0) {
     return 'ok';
   };
   const scriptPath = fileURLToPath(import.meta.url);
-  const rebakes = staleRebakes(listSpares(POOL).filter((x) => !x.dir.endsWith('.part')), DATA.items, { hasCache, canDraw: canDrawNow() });
-  const rebakeRes = await runRebakes(rebakes, {
+  // 한 시간에 한 편 — 목소리 하루 한도(100회)를 뉴스·시장 요약과 나눠 쓴다. 규칙이 바뀌면 수십 편이 한꺼번에 낡는다.
+  const REBAKES_PER_RUN = Number(process.env.EVERGREEN_REBAKES || 1);
+  const rebakes = staleRebakes(listSpares(POOL).filter((x) => !x.dir.endsWith('.part')), DATA.items, { hasCache, canDraw: canDrawNow(), musicOk });
+  if (rebakes.length) log(`다시 만들 편 ${rebakes.length}편 — 이번엔 ${Math.min(REBAKES_PER_RUN, rebakes.length)}편`);
+  const rebakeRes = await runRebakes(rebakes.slice(0, REBAKES_PER_RUN), {
     spawn: (id, env) => spawnSync(process.execPath, [scriptPath, '--id', id], { stdio: 'inherit', timeout: 2 * 3600e3, env }),
     exists: existsSync,
     waitReport,
     canDrawNow,
     hasCache,
-    baseEnv: process.env,
+    baseEnv: { ...process.env, KO_TTS_NO_FALLBACK: '1' },
     log,
   });
+  // 끝에 AISVI 광고를 붙인 사본도 새 편에서 다시 만든다(네 편씩 번갈아 쓴다).
+  if (rebakeRes.done.length) { const a = spawnSync(process.execPath, [resolve(ROOT, 'scripts/video/make-brand-card.mjs'), '--pool', '--aisvi'], { cwd: ROOT, encoding: 'utf8', timeout: 20 * 60_000 }); log(`광고 사본: ${String(a.stdout + a.stderr).trim().split('\n').slice(-3).join(' | ').slice(0, 300)}`); }
   if (rebakeRes.timedOut) process.exit(0);
   if (rebakeRes.quotaHit) quotaHit = true;
   for (const sp of listSpares(POOL).filter((x) => !x.dir.endsWith('.part'))) {

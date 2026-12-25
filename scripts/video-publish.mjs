@@ -299,6 +299,7 @@ if (USE_EXISTING) {
     try {
       const { pickSpare, promoteSpare, spareDir, pickEvergreen, evergreenDir, coverPassed } = await import('./lib/shorts-spare.mjs');
       const { gateOn } = await import('./lib/thumb-gate.mjs');
+      const { musicOk } = await import('./lib/spare-music.mjs');   // 12/25 지금 쓰는 곡으로 만든 편만
       const { recentShortsIssues, normalizeIssueKey } = await import('./lib/db.mjs');
       const pub = recentShortsIssues(24);
       const { lastShortsCombo } = await import('./lib/db.mjs');
@@ -309,7 +310,7 @@ if (USE_EXISTING) {
       if (!sp && evergreen) {
         const ever = recentShortsIssues(24 * 3650);   // 상식 편은 한 번만 — 기한 없이 본다
         // 10/28 저녁 사장님: 점수를 못 받은 썸네일은 안 올린다 → 상식 편은 표지가 미리 통과한 것만(evergreen-fill 표지 점검).
-        const ev = pickEvergreen({ dir: evergreenDir(), isPublished: (k) => ever.has(normalizeIssueKey(k)), ok: gateOn() ? coverPassed : undefined, prev });   // 11/02: 관문을 끄면 표지 통과를 안 따진다
+        const ev = pickEvergreen({ dir: evergreenDir(), isPublished: (k) => ever.has(normalizeIssueKey(k)), ok: (s) => musicOk(s.meta) && (!gateOn() || coverPassed(s)), prev });   // 11/02: 관문을 끄면 표지 통과를 안 따진다
         if (ev) {
           const { promoFor } = await import('./lib/promo-card.mjs'); const { shortsPublishedCount } = await import('./lib/db.mjs');
           const done = promoteSpare(ev, STAGE, LOCALE, { promo: promoFor(shortsPublishedCount()) });
