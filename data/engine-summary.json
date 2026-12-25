@@ -1,10 +1,10 @@
 {
- "at": "2026-12-24T22:45:39.171Z",
+ "at": "2026-12-25T07:45:43.148Z",
  "protocol": "docs/prospective-study-protocol.md v0.3",
  "studyStartedAt": "2026-10-15T13:20:17.795Z",
- "ledgerLines": 331,
- "signals": 43107,
- "newSignals": 12758,
+ "ledgerLines": 333,
+ "signals": 43318,
+ "newSignals": 12760,
  "priceFetchFailed": 0,
  "note": "순초과 = 종목 - 기준지수 - 왕복비용(US 15bp·KR 40bp 가정). t 는 Newey-West(lag=h-1). 확증은 24주(20일) — 그 전 숫자는 방향만.",
  "byRoleMarketH": {
@@ -298,15 +298,15 @@
   },
   "judge_veto|kr|1": {
    "new": 37,
-   "ok": 36,
+   "ok": 37,
    "stale": 0,
    "mismatch": 0,
-   "pending": 1,
+   "pending": 0,
    "noData": 0,
-   "days": 19,
-   "meanNet": -0.01533,
-   "se": 0.00882,
-   "t": -1.74
+   "days": 20,
+   "meanNet": -0.01443,
+   "se": 0.00842,
+   "t": -1.71
   },
   "judge_veto|kr|5": {
    "new": 37,
@@ -402,7 +402,7 @@
    "days": 69,
    "meanNet": -0.00036,
    "se": 0.00063,
-   "t": -0.57
+   "t": -0.56
   },
   "control|us|5": {
    "new": 7000,
@@ -442,39 +442,39 @@
   },
   "control|kr|1": {
    "new": 4200,
-   "ok": 4080,
+   "ok": 4140,
    "stale": 0,
    "mismatch": 0,
-   "pending": 120,
+   "pending": 60,
    "noData": 0,
-   "days": 68,
+   "days": 69,
    "meanNet": -0.00222,
-   "se": 0.00122,
-   "t": -1.82
+   "se": 0.0012,
+   "t": -1.85
   },
   "control|kr|5": {
    "new": 4200,
-   "ok": 3780,
+   "ok": 3840,
    "stale": 0,
    "mismatch": 0,
-   "pending": 420,
+   "pending": 360,
    "noData": 0,
-   "days": 63,
-   "meanNet": 0.00236,
-   "se": 0.00513,
-   "t": 0.46
+   "days": 64,
+   "meanNet": 0.00243,
+   "se": 0.00505,
+   "t": 0.48
   },
   "control|kr|20": {
    "new": 4200,
-   "ok": 2580,
+   "ok": 2640,
    "stale": 0,
    "mismatch": 0,
-   "pending": 1620,
+   "pending": 1560,
    "noData": 0,
-   "days": 43,
-   "meanNet": 0.03072,
-   "se": 0.01355,
-   "t": 2.27
+   "days": 44,
+   "meanNet": 0.03053,
+   "se": 0.01323,
+   "t": 2.31
   },
   "control|kr|60": {
    "new": 4200,
@@ -502,15 +502,15 @@
   },
   "pick|kr|5": {
    "new": 25,
-   "ok": 22,
+   "ok": 23,
    "stale": 0,
    "mismatch": 0,
-   "pending": 3,
+   "pending": 2,
    "noData": 0,
-   "days": 13,
-   "meanNet": 0.04195,
-   "se": 0.03937,
-   "t": 1.07
+   "days": 14,
+   "meanNet": 0.03533,
+   "se": 0.03477,
+   "t": 1.02
   },
   "pick|kr|20": {
    "new": 25,
@@ -598,15 +598,15 @@
   },
   "judge_pass|kr|5": {
    "new": 23,
-   "ok": 20,
+   "ok": 21,
    "stale": 0,
    "mismatch": 0,
-   "pending": 3,
+   "pending": 2,
    "noData": 0,
-   "days": 12,
-   "meanNet": 0.04461,
-   "se": 0.04183,
-   "t": 1.07
+   "days": 13,
+   "meanNet": 0.03727,
+   "se": 0.03672,
+   "t": 1.02
   },
   "judge_pass|kr|20": {
    "new": 23,
@@ -640,9 +640,9 @@
    "pending": 0,
    "noData": 0,
    "days": 26,
-   "meanNet": 0.00036,
+   "meanNet": 0.00037,
    "se": 0.00318,
-   "t": 0.11
+   "t": 0.12
   },
   "judge_downgrade|us|5": {
    "new": 32,
@@ -688,7 +688,7 @@
    "pending": 0,
    "noData": 0,
    "days": 25,
-   "meanNet": 0.00123,
+   "meanNet": 0.00124,
    "se": 0.00317,
    "t": 0.39
   },
@@ -921,11 +921,11 @@
    "t": null
   },
   "funnel_veto_trend|us|1": {
-   "new": 187,
+   "new": 188,
    "ok": 187,
    "stale": 0,
    "mismatch": 0,
-   "pending": 0,
+   "pending": 1,
    "noData": 0,
    "days": 41,
    "meanNet": 0.00313,
@@ -933,11 +933,11 @@
    "t": 1.26
   },
   "funnel_veto_trend|us|5": {
-   "new": 187,
+   "new": 188,
    "ok": 176,
    "stale": 0,
    "mismatch": 0,
-   "pending": 11,
+   "pending": 12,
    "noData": 0,
    "days": 38,
    "meanNet": -0.00718,
@@ -945,11 +945,11 @@
    "t": -0.9
   },
   "funnel_veto_trend|us|20": {
-   "new": 187,
+   "new": 188,
    "ok": 136,
    "stale": 0,
    "mismatch": 0,
-   "pending": 51,
+   "pending": 52,
    "noData": 0,
    "days": 23,
    "meanNet": 0.01333,
@@ -957,11 +957,11 @@
    "t": 1.62
   },
   "funnel_veto_trend|us|60": {
-   "new": 187,
+   "new": 188,
    "ok": 0,
    "stale": 0,
    "mismatch": 0,
-   "pending": 187,
+   "pending": 188,
    "noData": 0,
    "days": 0,
    "meanNet": null,
@@ -1017,23 +1017,23 @@
    "t": null
   },
   "funnel_veto_trend|kr|1": {
-   "new": 48,
-   "ok": 45,
+   "new": 49,
+   "ok": 48,
    "stale": 0,
    "mismatch": 0,
-   "pending": 3,
+   "pending": 1,
    "noData": 0,
-   "days": 14,
-   "meanNet": 0.00775,
-   "se": 0.0069,
-   "t": 1.12
+   "days": 15,
+   "meanNet": 0.00641,
+   "se": 0.00657,
+   "t": 0.98
   },
   "funnel_veto_trend|kr|5": {
-   "new": 48,
+   "new": 49,
    "ok": 43,
    "stale": 0,
    "mismatch": 0,
-   "pending": 5,
+   "pending": 6,
    "noData": 0,
    "days": 12,
    "meanNet": 0.02277,
@@ -1041,11 +1041,11 @@
    "t": 2.02
   },
   "funnel_veto_trend|kr|20": {
-   "new": 48,
+   "new": 49,
    "ok": 39,
    "stale": 0,
    "mismatch": 0,
-   "pending": 9,
+   "pending": 10,
    "noData": 0,
    "days": 8,
    "meanNet": 0.0482,
@@ -1053,11 +1053,11 @@
    "t": null
   },
   "funnel_veto_trend|kr|60": {
-   "new": 48,
+   "new": 49,
    "ok": 0,
    "stale": 0,
    "mismatch": 0,
-   "pending": 48,
+   "pending": 49,
    "noData": 0,
    "days": 0,
    "meanNet": null,
@@ -1090,15 +1090,15 @@
   },
   "funnel_veto_other|kr|20": {
    "new": 51,
-   "ok": 44,
+   "ok": 46,
    "stale": 0,
    "mismatch": 0,
-   "pending": 7,
+   "pending": 5,
    "noData": 0,
-   "days": 12,
-   "meanNet": 0.0084,
-   "se": 0.02546,
-   "t": 0.33
+   "days": 13,
+   "meanNet": 0.01603,
+   "se": 0.02078,
+   "t": 0.77
   },
   "funnel_veto_other|kr|60": {
    "new": 51,
@@ -1116,7 +1116,7 @@
  "contrasts": {
   "H1 pick-control|us|1": {
    "days": 55,
-   "mean": 0.00298,
+   "mean": 0.00297,
    "se": 0.00234,
    "t": 1.27
   },
@@ -1265,10 +1265,10 @@
    "t": null
   },
   "H1 pick-control|kr|5": {
-   "days": 13,
-   "mean": 0.04754,
-   "se": 0.0289,
-   "t": 1.65
+   "days": 14,
+   "mean": 0.03944,
+   "se": 0.02527,
+   "t": 1.56
   },
   "H2 pick-cand_unpicked|kr|5": {
    "days": 7,
@@ -1509,8 +1509,8 @@
     "t": null
    },
    "H1 pick-control|kr|5": {
-    "days": 7,
-    "mean": 0.09356,
+    "days": 8,
+    "mean": 0.07363,
     "se": null,
     "t": null
    },
