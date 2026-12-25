@@ -1,25 +1,60 @@
 {
-  "generatedAt": "2026-12-24T13:01:19.075Z",
+  "generatedAt": "2026-12-25T03:03:10.261Z",
   "universe": "US",
   "scanned": 336,
-  "count": 20,
-  "strongCount": 2,
-  "watchCount": 18,
+  "count": 17,
+  "strongCount": 4,
+  "watchCount": 13,
   "officialFewAccount": 0,
   "watchlist": [
+    {
+      "ticker": "PETS",
+      "name": "PetMed Express, Inc.",
+      "tier": "strong",
+      "score": 46,
+      "coFire": 3,
+      "lead": [
+        "거래량 추세 3.2× 상승(지속 매집)",
+        "거래량 5.7× 급증(가격 평탄)",
+        "변동성 수축(coiling) — 돌파 압축",
+        "아래꼬리 매집 3개(저가 매수받침)"
+      ],
+      "runup20dPct": 11.1,
+      "runup5dPct": 13.6,
+      "medDollarVolUsd": 114908,
+      "smartAccum": false,
+      "official": null
+    },
+    {
+      "ticker": "MHF",
+      "name": "Western Asset Municipal High In",
+      "tier": "strong",
+      "score": 40,
+      "coFire": 3,
+      "lead": [
+        "거래량 추세 2.2× 상승(지속 매집)",
+        "변동성 수축(coiling) — 돌파 압축",
+        "흡수 매집봉 3개(대량거래·가격억제 — 세력 물량흡수)"
+      ],
+      "runup20dPct": -6.7,
+      "runup5dPct": 1.7,
+      "medDollarVolUsd": 866916,
+      "smartAccum": false,
+      "official": null
+    },
     {
       "ticker": "GLP",
       "name": "Global Partners LP",
       "tier": "strong",
-      "score": 34,
+      "score": 38,
       "coFire": 3,
       "lead": [
-        "거래량 추세 2.6× 상승(지속 매집)",
-        "거래량 4.6× 급증(가격 평탄)",
-        "종가 일중 상단 60%"
+        "거래량 추세 2.4× 상승(지속 매집)",
+        "거래량 4.2× 급증(가격 평탄)",
+        "종가 일중 상단 70%(강한 매수 흡수)"
       ],
-      "runup20dPct": 5.9,
-      "runup5dPct": 0.4,
+      "runup20dPct": 10.1,
+      "runup5dPct": -0.9,
       "medDollarVolUsd": 3314377,
       "smartAccum": false,
       "official": null
@@ -28,33 +63,16 @@
       "ticker": "NMI",
       "name": "Nuveen Municipal Income Fund, I",
       "tier": "strong",
-      "score": 32,
+      "score": 35,
       "coFire": 3,
       "lead": [
-        "거래량 추세 2.5× 상승(지속 매집)",
-        "거래량 2.6× 급증(가격 평탄)",
+        "거래량 추세 2.4× 상승(지속 매집)",
+        "변동성 수축(coiling) — 돌파 압축",
         "흡수 매집봉 2개(대량거래·변동폭 억제)"
       ],
-      "runup20dPct": -7.5,
-      "runup5dPct": 0,
-      "medDollarVolUsd": 647946,
-      "smartAccum": false,
-      "official": null
-    },
-    {
-      "ticker": "PETS",
-      "name": "PetMed Express, Inc.",
-      "tier": "watch",
-      "score": 36,
-      "coFire": 2,
-      "lead": [
-        "거래량 추세 3.6× 상승(지속 매집)",
-        "거래량 6.4× 급증(가격 평탄)",
-        "아래꼬리 매집 3개(저가 매수받침)"
-      ],
-      "runup20dPct": 6.5,
-      "runup5dPct": 8.9,
-      "medDollarVolUsd": 117248,
+      "runup20dPct": -7.6,
+      "runup5dPct": 0.7,
+      "medDollarVolUsd": 671476,
       "smartAccum": false,
       "official": null
     },
@@ -65,29 +83,13 @@
       "score": 31,
       "coFire": 2,
       "lead": [
-        "거래량 추세 4.2× 상승(지속 매집)",
-        "거래량 3.3× 급증(가격 평탄)",
+        "거래량 추세 3.9× 상승(지속 매집)",
+        "거래량 3.2× 급증(가격 평탄)",
         "아래꼬리 매집 3개(저가 매수받침)"
       ],
-      "runup20dPct": -8,
-      "runup5dPct": -25.3,
-      "medDollarVolUsd": 16293319,
-      "smartAccum": false,
-      "official": null
-    },
-    {
-      "ticker": "MHF",
-      "name": "Western Asset Municipal High In",
-      "tier": "watch",
-      "score": 30,
-      "coFire": 2,
-      "lead": [
-        "거래량 추세 2.4× 상승(지속 매집)",
-        "흡수 매집봉 3개(대량거래·가격억제 — 세력 물량흡수)"
-      ],
-      "runup20dPct": -5.8,
-      "runup5dPct": 0.7,
-      "medDollarVolUsd": 878361,
+      "runup20dPct": -7.2,
+      "runup5dPct": -26.7,
+      "medDollarVolUsd": 15588184,
       "smartAccum": false,
       "official": null
     },
@@ -102,59 +104,26 @@
         "종가 일중 상단 70%(강한 매수 흡수)",
         "아래꼬리 매집 4개(저가 매수받침)"
       ],
-      "runup20dPct": -0.5,
-      "runup5dPct": 8,
-      "medDollarVolUsd": 5632466,
+      "runup20dPct": -0.7,
+      "runup5dPct": 3.5,
+      "medDollarVolUsd": 5379000,
       "smartAccum": false,
       "official": null
     },
     {
-      "ticker": "NTRSO",
-      "name": "Northern Trust Corporation - De",
+      "ticker": "HQH",
+      "name": "Tekla Healthcare Investors",
       "tier": "watch",
       "score": 28,
-      "coFire": 3,
+      "coFire": 2,
       "lead": [
-        "거래량 추세 1.8× 상승",
         "변동성 수축(coiling) — 돌파 압축",
-        "흡수 매집봉 2개(대량거래·변동폭 억제)"
+        "종가 일중 상단 70%(강한 매수 흡수)",
+        "아래꼬리 매집 6개(저가 매수받침)"
       ],
-      "runup20dPct": -3.3,
-      "runup5dPct": 1.5,
-      "medDollarVolUsd": 1025883,
-      "smartAccum": false,
-      "official": null
-    },
-    {
-      "ticker": "BGSF",
-      "name": "BGSF, Inc.",
-      "tier": "watch",
-      "score": 28,
-      "coFire": 2,
-      "lead": [
-        "거래량 추세 2.1× 상승(지속 매집)",
-        "거래량 4.1× 급증(가격 평탄)"
-      ],
-      "runup20dPct": -12.7,
-      "runup5dPct": 14.9,
-      "medDollarVolUsd": 34725,
-      "smartAccum": false,
-      "official": null
-    },
-    {
-      "ticker": "AEBI",
-      "name": "Aebi Schmidt Holding AG",
-      "tier": "watch",
-      "score": 26,
-      "coFire": 2,
-      "lead": [
-        "거래량 추세 1.5× 상승",
-        "흡수 매집봉 2개(대량거래·변동폭 억제)",
-        "아래꼬리 매집 3개(저가 매수받침)"
-      ],
-      "runup20dPct": -1.9,
-      "runup5dPct": 7.1,
-      "medDollarVolUsd": 3467519,
+      "runup20dPct": 0,
+      "runup5dPct": -0.8,
+      "medDollarVolUsd": 3070904,
       "smartAccum": false,
       "official": null
     },
@@ -165,12 +134,12 @@
       "score": 25,
       "coFire": 2,
       "lead": [
-        "거래량 추세 2.3× 상승(지속 매집)",
+        "거래량 추세 2.1× 상승(지속 매집)",
         "흡수 매집봉 2개(대량거래·변동폭 억제)"
       ],
-      "runup20dPct": -3.8,
-      "runup5dPct": -2.4,
-      "medDollarVolUsd": 3065474,
+      "runup20dPct": -5.3,
+      "runup5dPct": -0.2,
+      "medDollarVolUsd": 2750091,
       "smartAccum": false,
       "official": null
     },
@@ -185,25 +154,43 @@
         "종가 일중 상단 60%",
         "아래꼬리 매집 6개(저가 매수받침)"
       ],
-      "runup20dPct": 0.7,
-      "runup5dPct": 0.2,
+      "runup20dPct": 0.8,
+      "runup5dPct": 0.3,
       "medDollarVolUsd": 14175765,
       "smartAccum": false,
       "official": null
     },
     {
-      "ticker": "NXP",
-      "name": "Nuveen Select Tax Free Income P",
+      "ticker": "HQL",
+      "name": "TeklaLife Sciences Investors",
+      "tier": "watch",
+      "score": 24,
+      "coFire": 2,
+      "lead": [
+        "변동성 수축(coiling) — 돌파 압축",
+        "종가 일중 상단 60%",
+        "아래꼬리 매집 5개(저가 매수받침)"
+      ],
+      "runup20dPct": -2.4,
+      "runup5dPct": 0.2,
+      "medDollarVolUsd": 2062262,
+      "smartAccum": false,
+      "official": null
+    },
+    {
+      "ticker": "TCPC",
+      "name": "BlackRock TCP Capital Corp.",
       "tier": "watch",
       "score": 23,
       "coFire": 2,
       "lead": [
-        "거래량 추세 2.3× 상승(지속 매집)",
-        "거래량 2.6× 급증(가격 평탄)"
+        "거래량 추세 1.8× 상승",
+        "종가 일중 상단 60%",
+        "아래꼬리 매집 5개(저가 매수받침)"
       ],
-      "runup20dPct": -2.4,
-      "runup5dPct": 0.5,
-      "medDollarVolUsd": 5190234,
+      "runup20dPct": -1.9,
+      "runup5dPct": 10.1,
+      "medDollarVolUsd": 2978019,
       "smartAccum": false,
       "official": null
     },
@@ -214,93 +201,47 @@
       "score": 23,
       "coFire": 2,
       "lead": [
-        "거래량 추세 1.7× 상승",
+        "거래량 추세 1.6× 상승",
         "종가 일중 상단 60%",
         "아래꼬리 매집 3개(저가 매수받침)"
       ],
-      "runup20dPct": -3.7,
-      "runup5dPct": -0.1,
+      "runup20dPct": -2.9,
+      "runup5dPct": 1.1,
       "medDollarVolUsd": 3218952,
       "smartAccum": false,
       "official": null
     },
     {
-      "ticker": "AFB",
-      "name": "AllianceBernstein National Muni",
+      "ticker": "IGD",
+      "name": "Voya Global Equity Dividend and",
       "tier": "watch",
       "score": 23,
       "coFire": 2,
       "lead": [
-        "거래량 추세 2.9× 상승(지속 매집)",
-        "거래량 2.5× 급증(가격 평탄)"
+        "거래량 추세 1.6× 상승",
+        "종가 일중 상단 60%",
+        "아래꼬리 매집 3개(저가 매수받침)"
       ],
-      "runup20dPct": -4.2,
-      "runup5dPct": 1.7,
-      "medDollarVolUsd": 1905480,
+      "runup20dPct": 2.2,
+      "runup5dPct": 6.7,
+      "medDollarVolUsd": 1432184,
       "smartAccum": false,
       "official": null
     },
     {
-      "ticker": "AROW",
-      "name": "Arrow Financial Corporation",
+      "ticker": "CAC",
+      "name": "Camden National Corporation",
       "tier": "watch",
       "score": 23,
       "coFire": 2,
       "lead": [
-        "거래량 추세 3.2× 상승(지속 매집)",
-        "거래량 2.6× 급증(가격 평탄)"
+        "거래량 추세 1.6× 상승",
+        "종가 일중 상단 60%",
+        "아래꼬리 매집 3개(저가 매수받침)"
       ],
-      "runup20dPct": -10.7,
-      "runup5dPct": 0,
-      "medDollarVolUsd": 2758470,
-      "smartAccum": false,
-      "official": null
-    },
-    {
-      "ticker": "DMLP",
-      "name": "Dorchester Minerals, L.P.",
-      "tier": "watch",
-      "score": 23,
-      "coFire": 2,
-      "lead": [
-        "거래량 추세 2.0× 상승(지속 매집)",
-        "거래량 2.7× 급증(가격 평탄)"
-      ],
-      "runup20dPct": -1.4,
-      "runup5dPct": 7.2,
-      "medDollarVolUsd": 2880695,
-      "smartAccum": false,
-      "official": null
-    },
-    {
-      "ticker": "FC",
-      "name": "Franklin Covey Company",
-      "tier": "watch",
-      "score": 23,
-      "coFire": 2,
-      "lead": [
-        "거래량 추세 2.3× 상승(지속 매집)",
-        "거래량 2.7× 급증(가격 평탄)"
-      ],
-      "runup20dPct": -12.3,
-      "runup5dPct": 3.3,
-      "medDollarVolUsd": 1071735,
-      "smartAccum": false,
-      "official": null
-    },
-    {
-      "ticker": "MITT",
-      "name": "TPG Mortgage Investment Trust, ",
-      "tier": "watch",
-      "score": 23,
-      "coFire": 2,
-      "lead": [
-        "거래량 추세 2.2× 상승(지속 매집)",
-        "거래량 3.0× 급증(가격 평탄)"
-      ],
-      "runup20dPct": 1.5,
-      "runup5dPct": 14.2,
-      "medDollarVolUsd": 2585472,
+      "runup20dPct": -6.4,
+      "runup5dPct": 0.7,
+      "medDollarVolUsd": 5021008,
       "smartAccum": false,
       "official": null
     },
@@ -312,11 +253,27 @@
       "coFire": 2,
       "lead": [
         "거래량 추세 2.9× 상승(지속 매집)",
-        "거래량 2.9× 급증(가격 평탄)"
+        "거래량 2.6× 급증(가격 평탄)"
       ],
-      "runup20dPct": -3.6,
-      "runup5dPct": -0.5,
-      "medDollarVolUsd": 2029008,
+      "runup20dPct": 5.2,
+      "runup5dPct": 3,
+      "medDollarVolUsd": 1931120,
+      "smartAccum": false,
+      "official": null
+    },
+    {
+      "ticker": "NTRSO",
+      "name": "Northern Trust Corporation - De",
+      "tier": "watch",
+      "score": 18,
+      "coFire": 2,
+      "lead": [
+        "거래량 추세 1.7× 상승",
+        "흡수 매집봉 2개(대량거래·변동폭 억제)"
+      ],
+      "runup20dPct": -1.9,
+      "runup5dPct": 0.6,
+      "medDollarVolUsd": 1025883,
       "smartAccum": false,
       "official": null
     },
@@ -327,11 +284,11 @@
       "score": 16,
       "coFire": 2,
       "lead": [
-        "거래량 추세 1.8× 상승",
-        "거래량 3.1× 급증(가격 평탄)"
+        "거래량 추세 1.7× 상승",
+        "거래량 2.7× 급증(가격 평탄)"
       ],
-      "runup20dPct": -13.4,
-      "runup5dPct": 5,
+      "runup20dPct": -14.6,
+      "runup5dPct": -2,
       "medDollarVolUsd": 24069144,
       "smartAccum": false,
       "official": null
