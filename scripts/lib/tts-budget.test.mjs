@@ -13,7 +13,7 @@ try {
   assert.equal(spareAllowed({ used: 40, now: K('2026-12-25T18:00:00') }), false, '초저녁에 많이 썼으면 뉴스 몫을 남긴다');
   assert.equal(spareAllowed({ used: 80, now: K('2026-12-26T14:00:00') }), true, '끝날 무렵 남으면 쓴다');
   assert.equal(spareAllowed({ used: 98, now: K('2026-12-26T16:30:00') }), false);
-  assert.match(readFileSync(new URL('../tts/gemini_fetch.mjs', import.meta.url), 'utf8'), /noteCall\(\)/);
+  assert.match(readFileSync(new URL('../tts/gemini_fetch.mjs', import.meta.url), 'utf8'), /noteCall\(join\(dirname\(CALLS\), 'tts-calls\.log'\)\)/);
   assert.match(readFileSync(new URL('../video/make-evergreen-short.mjs', import.meta.url), 'utf8'), /spareAllowed\(/);
 } finally { rmSync(d, { recursive: true, force: true }); }
 console.log('✅ tts-budget 통과');

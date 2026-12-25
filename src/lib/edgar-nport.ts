@@ -18,6 +18,7 @@
  *     whose CUSIP maps to our tracked tickers to cap response size.
  */
 
+import { secSlot } from '@/lib/sec-slot.mjs';
 import { EDGAR_UA, CUSIP_TO_TICKER } from './edgar-13f';
 import { logger } from './logger';
 
@@ -25,6 +26,7 @@ const EDGAR_BASE = 'https://www.sec.gov';
 const EDGAR_HEADERS = { 'User-Agent': EDGAR_UA, 'Accept': 'application/xml,text/html' };
 
 async function pacedFetch(url: string, timeoutMs = 10000): Promise<Response> {
+  await secSlot();
   return fetch(url, { headers: EDGAR_HEADERS, cache: 'no-store', signal: AbortSignal.timeout(timeoutMs) });
 }
 

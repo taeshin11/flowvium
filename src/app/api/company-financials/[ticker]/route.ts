@@ -43,7 +43,12 @@ export async function GET(
     if (mem) return NextResponse.json({ ...mem, cached: true, cacheLayer: 'memory' }, { headers: CDN_HEADERS });
   }
 
-  const data = await fetchLiveFinancials(ticker);
+  let data: LiveFinancials | null;
+  try {
+    data = await fetchLiveFinancials(ticker);
+  } catch {   // 원인은 lib 가 이미 기록했다. 잠시 못 받은 것을 '없는 회사'로 답하지 않는다
+    return NextResponse.json({ error: 'temporarily-unavailable', ticker }, { status: 503, headers: { 'Cache-Control': 'no-store', 'Retry-After': '60' } });
+  }
   if (!data) {
     return NextResponse.json({ error: 'not-found', ticker }, { status: 404 });
   }

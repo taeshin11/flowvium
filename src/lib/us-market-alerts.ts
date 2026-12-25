@@ -9,6 +9,7 @@
  *
  * 결정론·읽기전용. manipulation-risk US 경로의 공식 cross-check + /screener 시장경보 카드(US 종목).
  */
+import { secSlot } from '@/lib/sec-slot.mjs';
 import type { Redis } from '@upstash/redis';
 import { loggedRedisSet } from '@/lib/logger';
 
@@ -90,6 +91,7 @@ async function fetchRegShoThreshold(): Promise<UsMarketAlert[]> {
 async function fetchSecSuspensions(): Promise<UsMarketAlert[]> {
   const end = new Date(); const start = new Date(end); start.setUTCDate(start.getUTCDate() - 90);
   const url = `https://efts.sec.gov/LATEST/search-index?q=%22order+of+suspension+of+trading%22&startdt=${start.toISOString().slice(0, 10)}&enddt=${end.toISOString().slice(0, 10)}`;
+  await secSlot();
   const r = await fetch(url, { headers: { 'User-Agent': 'FlowVium research contact@flowvium.net' }, signal: AbortSignal.timeout(11000), cache: 'no-store' });
   if (!r.ok) return [];
   const j = await r.json();

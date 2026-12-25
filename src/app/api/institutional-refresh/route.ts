@@ -7,6 +7,7 @@
  * Redis key: flowvium:institutional:13f:latest:v1
  * TTL: 7일
  */
+import { secSlot } from '@/lib/sec-slot.mjs';
 import { NextResponse } from 'next/server';
 import { createRedis } from '@/lib/redis';
 import { logger, loggedFetch, loggedRedisSet } from '@/lib/logger';
@@ -42,6 +43,7 @@ interface FilingResult {
 async function fetchLatest13F(inst: InstitutionConfig): Promise<FilingResult> {
   const url = `https://data.sec.gov/submissions/CIK${inst.cik}.json`;
   try {
+    await secSlot();
     const res = await loggedFetch('institutional-refresh', 'edgar_fetch', url, {
       cache: 'no-store',
       headers: {

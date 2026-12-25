@@ -385,7 +385,7 @@ KR 종목은 US 정적 프로필(allCompanies)에 없어 라이브 데이터로�
   - 세그먼트명·금액·비중·바·주요 고객
 
 #### 재무 심화 (Bloomberg FI 갭 해소)
-**데이터**: `/api/company-financials/[ticker]` (SEC XBRL 무키, 1h 캐시)
+**데이터**: `/api/company-financials/[ticker]` (SEC XBRL 무키, 24h 캐시 · 12/25 SEC 호출은 모두 lib/sec-slot 차례를 지난다(1초 7번) · 잠시 못 받으면 503, 없는 회사만 404)
 
 - KPI 그리드 8항목: 매출·영업이익·순이익·EPS / 영업이익률·ROE·ROA·부채비율
 - 5개년 매출+순이익 추이 BarChart

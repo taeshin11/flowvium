@@ -1,3 +1,4 @@
+import { secSlot } from '@/lib/sec-slot.mjs';
 import { logger, loggedRedisSet} from '@/lib/logger';
 import { NextResponse } from 'next/server';
 import { newsGapData, type OwnershipRecord } from '@/data/news-gap';
@@ -74,6 +75,7 @@ async function fetchInsiderTransactions(ticker: string): Promise<InsiderTx[]> {
     if (!cik) return [];
 
     const cikFormatted = cik.replace(/^0+/, '').padStart(10, '0');
+    await secSlot();
     const subRes = await fetch(
       `https://data.sec.gov/submissions/CIK${cikFormatted}.json`,
       { headers: { 'User-Agent': EDGAR_UA }, signal: AbortSignal.timeout(8000), cache: 'no-store' }
@@ -102,6 +104,7 @@ async function fetchInsiderTransactions(ticker: string): Promise<InsiderTx[]> {
         const folder = f.accNum.replace(/-/g, '');
         const xmlDoc = f.doc.replace(/^xslF345X06\//, '');
         const xmlUrl = `https://www.sec.gov/Archives/edgar/data/${cikNum}/${folder}/${xmlDoc}`;
+        await secSlot();
         const xmlRes = await fetch(xmlUrl, {
           headers: { 'User-Agent': EDGAR_UA },
           signal: AbortSignal.timeout(5000),

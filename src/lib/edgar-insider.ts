@@ -17,6 +17,7 @@
  *   4. Filter to tickers we care about (TICKER_TO_CUSIP + issuer name map)
  */
 
+import { secSlot } from '@/lib/sec-slot.mjs';
 import { EDGAR_UA, TICKER_TO_CUSIP, CUSIP_TO_TICKER, TICKER_TO_COMPANY } from './edgar-13f';
 import { logger } from './logger';
 
@@ -26,6 +27,7 @@ const EDGAR_HEADERS = { 'User-Agent': EDGAR_UA, 'Accept': 'application/xml,text/
 
 /** Follow EDGAR rate-limit policy (~8 req/s to stay under 10). */
 async function pacedFetch(url: string, timeoutMs = 8000): Promise<Response> {
+  await secSlot();
   return fetch(url, {
     headers: EDGAR_HEADERS,
     cache: 'no-store',

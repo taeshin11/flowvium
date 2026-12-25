@@ -10,6 +10,7 @@
  *  3) ticker 는 LLM 이 아니라 SEC company_tickers.json(권위 맵)으로 해소 — ticker 환각 불가.
  *  4) 각 관계에 quote(원문 인용) 동반 → UI 가 출처 표시 가능.
  */
+import { secSlot } from '@/lib/sec-slot.mjs';
 import { logger } from '@/lib/logger';
 
 const SEC_HEADERS = { 'User-Agent': 'Flowvium (taeshinkim11@gmail.com)' };
@@ -46,6 +47,7 @@ function normalizeName(s: string): string {
 
 async function loadSecTickers(): Promise<void> {
   if (cikByTicker && nameIndex) return;
+  await secSlot();
   const res = await fetch('https://www.sec.gov/files/company_tickers.json', { headers: SEC_HEADERS, signal: AbortSignal.timeout(10000) });
   if (!res.ok) throw new Error(`SEC tickers HTTP ${res.status}`);
   const data = await res.json() as Record<string, { cik_str: number; ticker: string; title: string }>;
@@ -84,6 +86,7 @@ async function getCik(ticker: string): Promise<string | null> {
 
 /** 최신 10-K 본문(HTML 제거 텍스트) + 메타. */
 async function fetch10KText(cik: string): Promise<{ text: string; url: string; date: string } | null> {
+  await secSlot();
   const sub = await (await fetch(`https://data.sec.gov/submissions/CIK${cik}.json`, { headers: SEC_HEADERS, signal: AbortSignal.timeout(12000) })).json() as {
     filings?: { recent?: { form?: string[]; accessionNumber?: string[]; primaryDocument?: string[]; filingDate?: string[] } };
   };
@@ -94,6 +97,7 @@ async function fetch10KText(cik: string): Promise<{ text: string; url: string; d
   if (idx < 0) return null;
   const acc = (f.accessionNumber![idx]).replace(/-/g, '');
   const url = `https://www.sec.gov/Archives/edgar/data/${parseInt(cik, 10)}/${acc}/${f.primaryDocument![idx]}`;
+  await secSlot();
   const html = await (await fetch(url, { headers: SEC_HEADERS, signal: AbortSignal.timeout(15000) })).text();
   const text = html
     .replace(/<[^>]+>/g, ' ')

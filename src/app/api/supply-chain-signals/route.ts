@@ -1,3 +1,4 @@
+import { secSlot } from '@/lib/sec-slot.mjs';
 import { logger, loggedRedisSet } from '@/lib/logger';
 import { createRedis } from '@/lib/redis';
 import { localChat } from '@/lib/llm-local';
@@ -162,6 +163,7 @@ async function fetchEdgar8K(): Promise<SupplyChainSignal[]> {
     const startDt = new Date(today.getTime() - 3 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
     const endDt = today.toISOString().slice(0, 10);
     const url = `https://efts.sec.gov/LATEST/search-index?q=%22Material+Definitive+Agreement%22&forms=8-K&startdt=${startDt}&enddt=${endDt}`;
+    await secSlot();
     const res = await fetch(url, {
       headers: { 'User-Agent': 'FlowVium research@flowvium.net' },
       signal: AbortSignal.timeout(10000),
@@ -228,6 +230,7 @@ let CIK_MAP_CACHE: Record<string, string> | null = null;   // ticker → 10자�
 async function getCikMap(): Promise<Record<string, string>> {
   if (CIK_MAP_CACHE) return CIK_MAP_CACHE;
   try {
+    await secSlot();
     const res = await fetch('https://www.sec.gov/files/company_tickers.json', {
       headers: { 'User-Agent': 'FlowVium research@flowvium.net', 'Accept': 'application/json' },
       signal: AbortSignal.timeout(10000),
@@ -264,6 +267,7 @@ async function fetchEdgar8KAtom(): Promise<SupplyChainSignal[]> {
       const batchRes = await Promise.all(batch.map(async ([ticker, cik]) => {
         const url = `https://data.sec.gov/submissions/CIK${cik}.json`;
         try {
+          await secSlot();
           const res = await fetch(url, {
             headers: { 'User-Agent': 'FlowVium research@flowvium.net', 'Accept': 'application/json' },
             signal: AbortSignal.timeout(8000),
@@ -362,6 +366,7 @@ async function fetchEightKDetail(cikNum: string, accNo: string, doc: string, red
   const sumKey = `flowvium:8k-summary:v1:${accNo}`;
   try {
     const url = `https://www.sec.gov/Archives/edgar/data/${cikNum}/${accNo}/${doc}`;
+    await secSlot();
     const res = await fetch(url, { headers: { 'User-Agent': 'FlowVium research@flowvium.net' }, signal: AbortSignal.timeout(8000), cache: 'no-store' });
     if (!res.ok) return { kind: 'unknown' };
     const html = await res.text();

@@ -1,3 +1,4 @@
+import { secSlot } from '@/lib/sec-slot.mjs';
 import { NextRequest, NextResponse } from 'next/server';
 import { createRedis } from '@/lib/redis';
 import { logger, loggedRedisSet } from '@/lib/logger';
@@ -82,6 +83,7 @@ export async function GET(req: NextRequest) {
   // US 기업 한정이지만 신뢰성/유지보수 우수 (우리 EDGAR 인프라 재활용)
   try {
     const eftsUrl = `https://efts.sec.gov/LATEST/search-index?q=%22${encodedQuery}%22&forms=10-K&dateRange=custom&startdt=2024-01-01&enddt=${new Date().toISOString().slice(0, 10)}`;
+    await secSlot();
     const res = await fetch(eftsUrl, {
       headers: { 'User-Agent': 'FlowviumBot contact@flowvium.net' },
       signal: AbortSignal.timeout(10000),

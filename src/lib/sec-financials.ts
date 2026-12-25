@@ -6,6 +6,7 @@
  *   Ticker → CIK:   https://www.sec.gov/files/company_tickers.json
  */
 
+import { secSlot } from '@/lib/sec-slot.mjs';
 import { logger } from './logger';
 
 const SEC_HEADERS = {
@@ -81,6 +82,7 @@ async function loadTickerMap(): Promise<Map<string, { cik: string; title: string
   if (cachedTickerMap) return cachedTickerMap;
   const start = Date.now();
   try {
+    await secSlot();
     const res = await fetch('https://www.sec.gov/files/company_tickers.json', {
       headers: SEC_HEADERS,
       signal: AbortSignal.timeout(15000),
@@ -88,7 +90,7 @@ async function loadTickerMap(): Promise<Map<string, { cik: string; title: string
     });
     if (!res.ok) {
       logger.warn('sec.financials', 'ticker_map_http_error', { status: res.status, durationMs: Date.now() - start });
-      return new Map();
+      throw new Error(`SEC ticker map HTTP ${res.status}`);
     }
     const json = (await res.json()) as TickerMap;
     const map = new Map<string, { cik: string; title: string }>();
@@ -103,7 +105,7 @@ async function loadTickerMap(): Promise<Map<string, { cik: string; title: string
     return map;
   } catch (err) {
     logger.error('sec.financials', 'ticker_map_error', { error: err, durationMs: Date.now() - start });
-    return new Map();
+    throw err;   // 빈 표를 주면 모든 회사가 '없음'이 된다
   }
 }
 
@@ -489,6 +491,7 @@ export async function fetchLiveFinancials(ticker: string): Promise<LiveFinancial
     }
 
     const url = `https://data.sec.gov/api/xbrl/companyfacts/CIK${rec.cik}.json`;
+    await secSlot();
     const res = await fetch(url, {
       headers: SEC_HEADERS,
       signal: AbortSignal.timeout(20000),
@@ -496,7 +499,8 @@ export async function fetchLiveFinancials(ticker: string): Promise<LiveFinancial
     });
     if (!res.ok) {
       logger.warn('sec.financials', 'facts_http_error', { ticker, status: res.status, durationMs: Date.now() - start });
-      return null;
+      if (res.status === 404) return null;   // 진짜 없는 회사만 null, 잠시 막힌 것은 던진다
+      throw new Error(`SEC facts HTTP ${res.status}`);
     }
     const json = await res.json();
     const facts = json.facts ?? {};
@@ -656,6 +660,6 @@ export async function fetchLiveFinancials(ticker: string): Promise<LiveFinancial
     };
   } catch (err) {
     logger.error('sec.financials', 'fetch_failed', { ticker, error: err, durationMs: Date.now() - start });
-    return null;
+    throw err;
   }
 }

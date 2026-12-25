@@ -11,6 +11,7 @@
  *   5. 직전 분기와 비교 → action 결정
  */
 
+import { secSlot } from '@/lib/sec-slot.mjs';
 import { logger } from './logger';
 
 export const EDGAR_UA = 'FlowVium/1.0 taeshinkim11@gmail.com';
@@ -209,6 +210,7 @@ function padCik(cik: string): string {
 export async function fetch13FFilings(cik: string): Promise<Filing13F[]> {
   const paddedCik = padCik(cik);
   const start = Date.now();
+  await secSlot();
   const res = await fetch(
     `https://data.sec.gov/submissions/CIK${paddedCik}.json`,
     { headers: { 'User-Agent': EDGAR_UA }, signal: AbortSignal.timeout(8000), cache: 'no-store' }
@@ -248,6 +250,7 @@ async function findInfoTableFile(cik: string, accNum: string): Promise<string | 
   const dirUrl = `https://www.sec.gov/Archives/edgar/data/${cikNum}/${folder}/`;
 
   try {
+    await secSlot();
     const res = await fetch(dirUrl, {
       headers: { 'User-Agent': EDGAR_UA },
       signal: AbortSignal.timeout(8000),
@@ -290,6 +293,7 @@ export async function parseInfoTable(
   const cikNum = cik.replace(/^0+/, '');
   const xmlUrl = `https://www.sec.gov/Archives/edgar/data/${cikNum}/${folder}/${xmlFile}`;
 
+  await secSlot();
   const res = await fetch(xmlUrl, {
     headers: { 'User-Agent': EDGAR_UA },
     signal: AbortSignal.timeout(20000),

@@ -6,6 +6,7 @@
  *   3) 키 값은 어디에도 남기지 않는다.
  * 운영 드라이브는 건드리지 않는다 — TTS_SHARED_DIR 을 임시 폴더로, 주소는 GEMINI_TTS_BASE 로 이 시험의 가짜 서버로 돌린다.
  */
+import assert from 'node:assert/strict';
 import { createServer } from 'http';
 import { spawn } from 'child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, rmSync } from 'fs';
@@ -51,6 +52,7 @@ function run(shared, work, extra = {}) {
     p.on('close', (code) => r({ code, out, err }));
   });
 }
+const REAL_DAY = new URL('../../logs/tts-calls.log', import.meta.url); const dayBefore = existsSync(REAL_DAY) ? readFileSync(REAL_DAY, 'utf8') : '';
 const mk = () => { const w = mkdtempSync(join(tmpdir(), 'ttsguard-')); const s = join(w, '_shared'); mkdirSync(s); return { w, s }; };
 
 // [1] 429 → 경보 한 줄 + 종료코드 1 + 서버를 한 번만 불렀다(기다렸다 다시 부르지 않음)
@@ -106,5 +108,7 @@ check(stopFlagState('/nonexistent-dir-xyz/_shared') === 'unknown', '[6] 공유 �
   rmSync(w, { recursive: true, force: true });
 }
 server.close();
+// 12/25 시험이 부른 가짜 호출 4건이 진짜 하루 한도 기록에 섞였다
+assert.equal(existsSync(REAL_DAY) ? readFileSync(REAL_DAY, 'utf8') : '', dayBefore, '시험이 진짜 한도 기록을 건드렸다');
 console.log(fail ? `\n${fail} FAIL` : '\nall PASS');
 process.exit(fail ? 1 : 0);
