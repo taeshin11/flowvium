@@ -75,6 +75,12 @@ export function pickSpare({ dir, maxAgeH = 6, isPublished = () => false, now = D
  *  뉴스 예비는 6시간 안 것만(pickSpare maxAgeH) 그대로 — 그 위에 상시 쇼츠 풀을 하루 편수 × 목표 시간만큼 둔다. */
 export const RESERVE_TARGET_H = 120;
 /** 상시 쇼츠 풀 목표 편수 = 올림(하루 공개 편수 × 목표/24). 하루 편수를 모르면 예전 15, 위로는 80(그림 할당량·디스크). */
+/** 지금 바로 올릴 수 있는 상시 편 — 만드는 중(.part)이거나 허락 없는 곡이 든 편은 뺀다.
+ *  12/25: 못 쓰는 29편까지 세어 6편을 "예비 137시간"이라 보고했다. */
+/** 바로 쓸 수 있는 편을 이만큼 두면 다시 만들기를 쉰다 — 하루 네 칸 × 이틀. */
+export const READY_KEEP = Number(process.env.EVERGREEN_KEEP || 8);
+export const usableSpares = (list, musicOk) => list.filter((x) => !x.dir.endsWith('.part') && musicOk(x.meta));
+
 export function evergreenTarget(perDay, hours = RESERVE_TARGET_H) {
   const n = Number(perDay);
   if (!(n > 0)) return 15;

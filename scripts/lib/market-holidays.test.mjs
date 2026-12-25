@@ -20,4 +20,10 @@ const closed = { us: ['2022-06-20', '2023-01-02', '2024-03-29', '2025-04-18', '2
 const open = { us: ['2021-12-31', '2025-01-08', '2026-11-27'], kr: ['2022-12-26', '2024-02-13', '2025-10-10', '2026-12-30'] };
 for (const [m, ds] of Object.entries(closed)) for (const d of ds) assert.equal(isExchangeHoliday(m, d), true, `${m} ${d} 는 쉬었다`);
 for (const [m, ds] of Object.entries(open)) for (const d of ds) assert.equal(isExchangeHoliday(m, d), false, `${m} ${d} 는 열었다`);
+// [3] 미국이 13시에 닫는 날 — 12/25 아침 보고서는 12/24 15:33(현지)에 만들며 "장중"이라 썼다
+const us = (t) => marketPhases(new Date(t)).us.code;
+assert.equal(us('2026-12-24T17:59:00Z'), 'open'); assert.equal(us('2026-12-24T20:33:00Z'), 'closed');
+assert.equal(us('2026-11-27T18:30:00Z'), 'closed'); assert.equal(us('2025-07-03T17:30:00Z'), 'closed');
+assert.equal(us('2026-12-23T20:33:00Z'), 'open'); assert.equal(us('2026-07-02T19:00:00Z'), 'open');
+assert.equal(us('2027-12-24T15:00:00Z'), 'holiday');   // 성탄절이 토요일이라 24일에 쉰다
 console.log('✅ market-holidays');

@@ -1,6 +1,6 @@
 // market-holidays.mjs — 그 날짜에 한국·미국 거래소가 쉬는가. 날짜 목록이 아니라 규칙으로 셈한다(음력은 Intl 의 dangi 달력).
 // 왜(2026-12-25): 장 상황을 시각만으로 정해서, 두 시장 다 쉬는 성탄절 보고서 세 편이 "장중"·"개장을 앞둔"이라고 썼다.
-// 모르는 것: 임시공휴일·선거일·국가 애도일처럼 그때그때 정하는 휴장, 단축 거래일(미국 12/24 13시 마감 등).
+// 모르는 것: 임시공휴일·선거일·국가 애도일처럼 그때그때 정하는 휴장, 한국의 늦은 개장(새해 첫 거래일·수능일).
 const DAY = 86_400_000;
 const utc = (y, m, d) => new Date(Date.UTC(y, m - 1, d));
 const iso = (t) => t.toISOString().slice(0, 10);
@@ -61,6 +61,12 @@ function krYear(y) {
   add(utc(y, 5, 1));
   let end = utc(y, 12, 31); while (weekend(end)) end = plus(end, -1); add(end);
   return off;
+}
+
+/** 미국이 13시에 닫는 날: 7/3·추수감사절 다음 날·12/24(그날이 평일이고 휴장이 아닐 때). 12/25 아침 보고서가 이미 끝난 장을 "장중"이라 썼다. */
+export function isUsEarlyClose(date) {
+  const y = Number(date.slice(0, 4));
+  return [utc(y, 7, 3), plus(nth(y, 11, 4, 4), 1), utc(y, 12, 24)].some((t) => iso(t) === date && !weekend(t)) && !isExchangeHoliday('us', date);
 }
 
 const cache = new Map();

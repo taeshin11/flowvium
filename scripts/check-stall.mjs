@@ -620,12 +620,10 @@ async function checkOnce() {
   //     뉴스 렌더가 막혔을 때 나가는 날짜·가격 없는 설명 쇼츠(scripts/video/make-evergreen-short.mjs).
   //     하루 10편 기준 36시간 = 15편. 모자라면 밤 채우기(evergreen-fill)가 못 채운 것 — 대본이 바닥났거나 그림이 막혔다.
   try {
-    const { evergreenDir, listSpares, evergreenTarget } = await import('./lib/shorts-spare.mjs');
-    const n = listSpares(evergreenDir()).filter((x) => !x.dir.endsWith('.part')).length;
-    // 12/05 사장님 예비 목표 120h — 하루 공개 편수 × 5일(evergreen-fill --fill-hours 120 과 같은 식).
-    let perDay = null;
-    try { perDay = (await import('./lib/db.mjs')).openDb().prepare("SELECT COUNT(*) / 7.0 AS r FROM shorts_published WHERE datetime(published_at) >= datetime('now','-7 days')").get().r; } catch { /* 모르면 15 */ }
-    const need = Number(process.env.EVERGREEN_POOL_MIN || evergreenTarget(perDay));
+    const { evergreenDir, listSpares, usableSpares, READY_KEEP } = await import('./lib/shorts-spare.mjs');
+    const { musicOk } = await import('./lib/spare-music.mjs');
+    const n = usableSpares(listSpares(evergreenDir()), musicOk).length;   // 12/25: 못 쓰는 편은 세지 않는다. 절반(하루치) 아래면 알린다
+    const need = Number(process.env.EVERGREEN_POOL_MIN || READY_KEEP / 2);
     if (n < need) issues.push(`상시 쇼츠 풀 ${n}/${need}편 — 뉴스 렌더가 막히면 ${n}회차만 메운다 (logs/evergreen-fill.log · 대본 data/evergreen-shorts.json)`);
     else info.push(`상시 쇼츠 풀 ✓ ${n}편`);
   } catch (e) {

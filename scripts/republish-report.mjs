@@ -72,6 +72,16 @@ for (const [k, ex] of keys) {
   console.log(r === 'OK' ? `  ✅ ${k.slice(0, 62)}` : `  ❌ ${k.slice(0, 62)} — ${JSON.stringify(r)}`);
 }
 
+// 지난 보고서 목록의 첫머리도 고친 글로 바꾼다. 12/25: 본문만 고치자 목록에는 틀린 문장이 그대로 남았다. 순서·시각은 그대로 둔다.
+const HIST = 'flowvium:investment-strategy:history:arr:v1';
+const list = JSON.parse((await redisCmd(['GET', HIST])) || '[]');
+const row = list.find((x) => x.generatedAt === report.generatedAt && x.session === session && (x.locale ?? locale) === locale);
+if (row) {
+  row.thesis = (report.thesis ?? '').slice(0, 80);
+  const r = await redisCmd(['SET', HIST, JSON.stringify(list), 'EX', String(90 * 86400)]);
+  console.log(r === 'OK' ? '  ✅ 지난 보고서 목록' : `  ❌ 지난 보고서 목록 — ${JSON.stringify(r)}`);
+}
+
 // 되읽기 — 올렸다고 말하기 전에 실제로 들어갔는지 본다.
 const back = await redisCmd(['GET', keys[0][0]]);
 const got = back ? JSON.parse(back)?.generatedAt : null;

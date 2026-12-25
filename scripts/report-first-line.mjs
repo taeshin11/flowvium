@@ -5,7 +5,8 @@
 // 사용: node scripts/report-first-line.mjs
 import { loadEnvLocal } from './lib/llm-config.mjs';
 import { openDb } from './lib/db.mjs';
-import { listSpares, evergreenDir, spareDir, RESERVE_TARGET_H } from './lib/shorts-spare.mjs';
+import { usableSpares, listSpares, evergreenDir, spareDir, RESERVE_TARGET_H } from './lib/shorts-spare.mjs';
+import { musicOk } from './lib/spare-music.mjs';
 import { feedUrl, parseFeed, lastPublic, firstLine } from './lib/public-upload.mjs';
 
 loadEnvLocal();
@@ -16,7 +17,7 @@ try {
   if (res.ok) last = lastPublic(parseFeed(await res.text()))?.published ?? null;
 } catch { /* 못 읽음 = 비상으로 찍힌다(firstLine) */ }
 
-const pool = listSpares(evergreenDir()).filter((x) => !x.dir.endsWith('.part')).length;
+const pool = usableSpares(listSpares(evergreenDir()), musicOk).length;
 const news = listSpares(spareDir()).filter((x) => Date.now() - x.createdAt <= 6 * 3600e3).length;
 const perDay = openDb().prepare("SELECT COUNT(*) / 7.0 AS r FROM shorts_published WHERE datetime(published_at) >= datetime('now','-7 days')").get().r;
 const hours = perDay > 0 ? Math.round(((pool + news) / perDay) * 24) : 0;

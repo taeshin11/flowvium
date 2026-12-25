@@ -38,7 +38,7 @@ import { synthesizeKoreanAuto } from '../lib/tts-korean.mjs';
 import { SHORTS as G, mediaFilter, shortsOverlayHtml, audioArgs, LAYOUT, hookLines, SERIES_LABEL, SAFE_VER } from '../lib/shorts-layout.mjs';
 import { checkEvergreen, storyRequired } from '../lib/evergreen-check.mjs';
 import { storyArc } from '../lib/story-arc.mjs';
-import { evergreenDir, listSpares } from '../lib/shorts-spare.mjs';
+import { evergreenDir, listSpares, usableSpares, READY_KEEP } from '../lib/shorts-spare.mjs';
 import { generateImage } from '../lib/gemini-web-image.mjs';   // 12/20 그림은 Nano Banana 3(Gemini 웹) — agy 는 NB2 라 멈춤(lib/agy-image IMAGE_POLICY)
 import { cutHead, shortsThumbHtml, dataUrlOf, THUMB_BG, gateShortsThumb, gateShortsOpening } from '../lib/shorts-thumb.mjs';
 import { isReportPipelineRunning } from '../lib/report-running.mjs';
@@ -418,6 +418,9 @@ if (FILL > 0) {
   // 한 시간에 한 편 — 목소리 하루 한도(100회)를 뉴스·시장 요약과 나눠 쓴다. 규칙이 바뀌면 수십 편이 한꺼번에 낡는다.
   const REBAKES_PER_RUN = Number(process.env.EVERGREEN_REBAKES || 1);
   const rebakes = staleRebakes(listSpares(POOL).filter((x) => !x.dir.endsWith('.part')), DATA.items, { hasCache, canDraw: canDrawNow(), musicOk });
+  // 상식 편은 조회가 낮다(대부분 130회 이하) — 빈 칸을 막을 만큼(하루 네 칸 × 이틀)만 새로 만들고, 목소리는 뉴스·시장 요약·그래프 편이 먼저 쓴다(12/25).
+  const ready = usableSpares(listSpares(POOL), musicOk).length;
+  if (rebakes.length && ready >= READY_KEEP) { log(`바로 쓸 수 있는 편 ${ready}편 — 충분해서 다시 만들기는 쉰다(남은 ${rebakes.length}편)`); rebakes.length = 0; }
   if (rebakes.length) log(`다시 만들 편 ${rebakes.length}편 — 이번엔 ${Math.min(REBAKES_PER_RUN, rebakes.length)}편`);
   const { usedToday, spareAllowed } = await import('../lib/tts-budget.mjs'); const used = usedToday();
   const room = spareAllowed({ used }); if (rebakes.length && !room) log(`목소리를 오늘 ${used}번 썼다 — 뉴스·시장 요약 몫을 남기고 다음 차례에`);

@@ -3,7 +3,7 @@
 //   회차가 14:30·05:30·20:00·22:30 으로 옮겨지고 미국 서머타임이 끝나자 다섯 회차 중 넷이 틀렸다 —
 //   14:35 보고서가 장중 숫자를 "당일 종가 확정"이라 썼다. 회차가 아니라 시각에서 계산한다.
 // 거래소 휴일은 lib/market-holidays 가 규칙으로 셈한다(12/25 — 두 시장 다 쉬는 날을 "장중"·"개장을 앞둔"이라 썼다).
-import { isExchangeHoliday } from './market-holidays.mjs';
+import { isExchangeHoliday, isUsEarlyClose } from './market-holidays.mjs';
 
 const KR = {
   pre: '개장 전 (전일 종가 기준)',
@@ -35,7 +35,7 @@ function phase(market, now, timeZone, steps, labels) {
   if (dow === 0 || dow === 6) return { code: 'weekend', label: labels.weekend };
   if (isExchangeHoliday(market, date)) return { code: 'holiday', label: labels.holiday };
   let code = steps[0][1];
-  for (const [start, c] of steps) if (min >= start) code = c;
+  for (const [start, c] of steps) if (min >= (c === 'closed' && market === 'us' && isUsEarlyClose(date) ? 13 * 60 : start)) code = c;
   return { code, label: labels[code] };
 }
 
