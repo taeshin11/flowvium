@@ -1,8 +1,8 @@
 {
   "version": 2,
   "source": "initial-seed-with-guru-tech-fund",
-  "tunedAt": "2026-12-19T19:05:00.250Z",
-  "sampleSize": 2403,
+  "tunedAt": "2026-12-26T19:05:00.176Z",
+  "sampleSize": 2422,
   "note": "tune-sell-rules.mjs 가 매주 sell_outcomes 평가 후 임계값 자동 조정. 가격 + 기술 + 기본 + 구루 framework 통합. | 2026-06-06: micro_insider_selling 추가(매수·매도 대칭). | 2026-06-19: selflearn/guru 매도 갭 보강 3룰 추가(banListSell·marksEuphoria·druckTrendBreak).",
   "rules": [
     {
@@ -242,7 +242,7 @@
     },
     {
       "id": "rotation_neutral",
-      "score": 2,
+      "score": 1,
       "urgency": "low",
       "category": "rotation",
       "condition": {
@@ -422,14 +422,14 @@
       "precisionPct": 69
     },
     "rotation_loss": {
-      "n": 29,
-      "evaluated": 29,
-      "goodCall": 17,
+      "n": 30,
+      "evaluated": 30,
+      "goodCall": 18,
       "missedUpside": 0,
       "neutral": 12,
-      "avgDelta": -10.6,
-      "deltaSum": -307.90000000000003,
-      "precisionPct": 59
+      "avgDelta": -10.4,
+      "deltaSum": -311.1,
+      "precisionPct": 60
     },
     "dead_cross": {
       "n": 5,
@@ -455,10 +455,10 @@
       "n": 16,
       "evaluated": 16,
       "goodCall": 6,
-      "missedUpside": 2,
-      "neutral": 8,
-      "avgDelta": -3.4,
-      "deltaSum": -54.39999999999999,
+      "missedUpside": 3,
+      "neutral": 7,
+      "avgDelta": -2.8,
+      "deltaSum": -44.99999999999999,
       "precisionPct": 38
     },
     "price_target_near": {
@@ -487,8 +487,8 @@
       "goodCall": 16,
       "missedUpside": 12,
       "neutral": 16,
-      "avgDelta": -1.5,
-      "deltaSum": -67.60000000000001,
+      "avgDelta": -0.9,
+      "deltaSum": -40.60000000000001,
       "precisionPct": 36
     },
     "tech_dead_cross": {
@@ -512,14 +512,14 @@
       "precisionPct": 20
     },
     "macro_high_risk": {
-      "n": 651,
-      "evaluated": 650,
-      "goodCall": 221,
-      "missedUpside": 91,
-      "neutral": 338,
-      "avgDelta": -2.6,
-      "deltaSum": -1703.5999999999965,
-      "precisionPct": 34
+      "n": 699,
+      "evaluated": 698,
+      "goodCall": 255,
+      "missedUpside": 92,
+      "neutral": 351,
+      "avgDelta": -2.7,
+      "deltaSum": -1874.8999999999955,
+      "precisionPct": 37
     },
     "tech_volume_dry": {
       "n": 7,
@@ -582,14 +582,14 @@
       "precisionPct": 86
     },
     "micro_region_bearish": {
-      "n": 130,
-      "evaluated": 130,
-      "goodCall": 50,
-      "missedUpside": 21,
-      "neutral": 59,
-      "avgDelta": -3,
-      "deltaSum": -389.6,
-      "precisionPct": 38
+      "n": 169,
+      "evaluated": 169,
+      "goodCall": 81,
+      "missedUpside": 20,
+      "neutral": 68,
+      "avgDelta": -3.5,
+      "deltaSum": -597.0999999999996,
+      "precisionPct": 48
     },
     "rotation_neutral": {
       "n": 30,
@@ -748,7 +748,7 @@
         "id": "tech_200ma_breach",
         "fired": 44,
         "evaluated": 44,
-        "edge": -0.02,
+        "edge": -0.05,
         "current": 9,
         "applied": 9,
         "proposed": 9,
@@ -758,7 +758,7 @@
         "id": "price_stop_near",
         "fired": 51,
         "evaluated": 51,
-        "edge": 0.5,
+        "edge": 0.49,
         "current": 8,
         "applied": 8,
         "proposed": 8,
@@ -836,9 +836,9 @@
       },
       {
         "id": "rotation_loss",
-        "fired": 29,
-        "evaluated": 29,
-        "edge": 0.67,
+        "fired": 30,
+        "evaluated": 30,
+        "edge": 0.68,
         "current": 10,
         "applied": 10,
         "proposed": 10,
@@ -856,9 +856,9 @@
       },
       {
         "id": "macro_high_risk",
-        "fired": 651,
-        "evaluated": 650,
-        "edge": 0.03,
+        "fired": 699,
+        "evaluated": 698,
+        "edge": 0.05,
         "current": 8,
         "applied": 8,
         "proposed": 8,
@@ -896,9 +896,9 @@
       },
       {
         "id": "micro_region_bearish",
-        "fired": 130,
-        "evaluated": 130,
-        "edge": 0.09,
+        "fired": 169,
+        "evaluated": 169,
+        "edge": 0.2,
         "current": 10,
         "applied": 10,
         "proposed": 10,
@@ -940,7 +940,7 @@
         "evaluated": 30,
         "edge": -0.72,
         "current": 2,
-        "applied": 2,
+        "applied": 1,
         "proposed": 1,
         "changed": true
       },
