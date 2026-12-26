@@ -252,9 +252,9 @@
     "tag": "deferred"
   },
   "PAYX": {
-    "rpoUsd": 90800000,
-    "rpoYoYPct": 0.9,
-    "end": "2026-08-31",
+    "rpoUsd": 90700000,
+    "rpoYoYPct": 0.2,
+    "end": "2026-11-30",
     "tag": "RPO"
   },
   "MELI": {
@@ -330,9 +330,9 @@
     "tag": "deferred"
   },
   "A": {
-    "rpoUsd": 437000000,
-    "rpoYoYPct": 6.8,
-    "end": "2025-10-31",
+    "rpoUsd": 439000000,
+    "rpoYoYPct": 0.5,
+    "end": "2026-10-31",
     "tag": "RPO"
   },
   "IQV": {
