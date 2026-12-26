@@ -1,9 +1,9 @@
 {
- "at": "2026-12-25T22:45:35.534Z",
+ "at": "2026-12-26T07:45:41.851Z",
  "protocol": "docs/prospective-study-protocol.md v0.3",
  "studyStartedAt": "2026-10-15T13:20:17.795Z",
- "ledgerLines": 336,
- "signals": 43781,
+ "ledgerLines": 338,
+ "signals": 43978,
  "newSignals": 12920,
  "priceFetchFailed": 0,
  "note": "순초과 = 종목 - 기준지수 - 왕복비용(US 15bp·KR 40bp 가정). t 는 Newey-West(lag=h-1). 확증은 24주(20일) — 그 전 숫자는 방향만.",
