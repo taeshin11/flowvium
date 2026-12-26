@@ -4,7 +4,7 @@
  *   대본은 받은 숫자로 틀에 넣어 만든다(모델이 숫자를 지어낼 자리가 없다). 숫자가 이야기와 안 맞으면 그 편을 만들지 않는다.
  *   수급은 대형주 스무 종목 합계다 — '시장 전체' 라고 하지 않는다. 금액은 순매수 수량 × 종가라 '약' 을 붙인다.
  */
-import { flowStory, bothSoldStory, buildStory, drawdownStory, inflationStory, jobsStory, eok, numRo } from './data-short.mjs';
+import { flowStory, bothSoldStory, bestDaysStory, buildStory, drawdownStory, inflationStory, jobsStory, eok, numRo } from './data-short.mjs';
 import { hookLines } from './shorts-layout.mjs';
 let fail = 0; const check = (c, m) => { console.log(`  ${c ? 'PASS' : 'FAIL'}  ${m}`); if (!c) fail++; };
 const flow = { tradingDay: '2026-12-22', totalTickers: 20, foreignNet: -861768481400, topForeignSell: [
@@ -57,7 +57,19 @@ check(/삼성전자는 1\.6% 올랐고, SK하이닉스는 0\.1% 올랐습니다/
 check(bothSoldStory({ ...both, topForeignSell: both.topForeignSell.map((x) => ({ ...x, institutionNetBuy: 1e11 })) }, bIn) === null, '[18] 기관이 거의 다 받지 않았으면 안 만든다');
 check(bothSoldStory(flow, { names, prev }) === null && buildStory('flow', { flow, names, prev }).id === f.id, '[18] 개인이 받은 날은 앞 이야기 그대로');
 check(/못|내렸/.test(bothSoldStory(both, { ...bIn, prev: { '005930': 190000, '000660': 1177000 } }).scenes[2].say), '[18] 내린 종목은 내렸다고 말한다');
-const ALL = [f, d, inf, jobs, ...(bs ? [bs] : [])];
+// [20] 12/26: 올해 오른 폭이 며칠에 몰렸나. 큰 날 여섯은 실제 등락, 나머지 날은 끝 값(4,214.17 → 5,246.43)이 맞게 고르게 채운 것.
+const bigDays = { '2026-03-04': -0.1206, '2026-03-05': 0.0963, '2026-04-01': 0.0844, '2026-06-23': -0.0999, '2026-07-28': -0.1084, '2026-07-31': 0.1791 };
+const yearOf = (big) => { const ds = []; for (let t = Date.parse('2026-01-02'); t <= Date.parse('2026-12-24'); t += 864e5) if (![0, 6].includes(new Date(t).getUTCDay())) ds.push(new Date(t).toISOString().slice(0, 10)); const rest = ds.length - Object.keys(big).length, g = (5246.43 / 4214.17 / Object.values(big).reduce((a, r) => a * (1 + r), 1)) ** (1 / rest); let v = 4214.17; return [['2025-12-30', v], ...ds.map((x) => [x, v *= x in big ? 1 + big[x] : g])]; };
+const best = bestDaysStory(yearOf(bigDays)); const bd = best?.scenes.map((x) => x.say).join(' ') ?? '';
+check(/12월 24일까지 24% 올랐/.test(bd) && /17\.9%/.test(bd) && /9\.6%/.test(bd) && /8\.4%/.test(bd) && /11% 하락/.test(bd), '[20] 24% · 큰 3일 · 빼면 11% 하락');
+check(/76% 상승/.test(bd), '[20b] 많이 내린 3일을 뺀 값도 함께 말한다(한쪽만 말하지 않는다)');
+check(/3월 5일/.test(bd) && /바로 전날/.test(bd) && /12\.1%/.test(bd), '[20c] 많이 오른 날이 가장 많이 내린 날의 다음 날');
+check(!/팔지|들고 있|놓치/.test(bd), '[20d] 어떻게 하라고 말하지 않는다');
+check(/그동안 거래일은 \d+일/.test(bd) && !/올해 거래일은/.test(bd), '[20f] 아직 남은 해의 거래일 수를 한 해 전체라고 하지 않는다');
+{ const { '2026-03-05': up, ...o } = bigDays; check(bestDaysStory(yearOf({ ...o, '2026-05-21': up })) === null, '[20e] 바로 다음 날이 아니면 안 만든다'); }
+check(bestDaysStory(yearOf({ ...bigDays, '2026-07-31': 0.03 })) === null, '[20e] 사흘을 빼도 오른 해면 안 만든다');
+check(bestDaysStory(yearOf(bigDays).slice(1)) === null, '[20e] 지난해 마지막 종가가 없으면 안 만든다');
+const ALL = [f, d, inf, jobs, ...(bs ? [bs] : []), ...(best ? [best] : [])];
 for (const it of ALL) {
   check(it.scenes.length === 4 && it.scenes.every((s) => s.hook.length <= 13), `[8] ${it.id} 장면 넷·훅 한 줄`);
   check(!/사세요|파세요|매수하|매도하세요/.test(it.scenes.map((s) => s.say).join('')) && it.title.length <= 38, `[9] ${it.id} 권유 없음·제목 길이`);

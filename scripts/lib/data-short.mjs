@@ -131,6 +131,39 @@ export function drawdownStory(closes, { name = '코스피' } = {}) {
   };
 }
 
+/** 올해 오른 폭은 며칠에 몰렸나 — 가장 많이 오른 3일을 빼면 내린 해가 된다. closes = 지난해 마지막 거래일 종가부터 하루도 빠짐없이.
+ *  반대쪽(가장 많이 내린 3일을 뺀 값)도 함께 말한다. 오른 3일 중 하나가 가장 많이 내린 날의 바로 다음 거래일일 때만. */
+export function bestDaysStory(closes, { name = '코스피' } = {}) {
+  const last = closes.at(-1), y = last[0].slice(0, 4); if (closes[0][0].slice(0, 4) !== String(y - 1) || closes[1]?.[0].slice(0, 4) !== y || closes.length < 100) return null;
+  const v = closes.map((c) => c[1]), r1 = (x) => Math.round(x * 10) / 10;
+  const days = closes.slice(1).map(([d], i) => ({ d, i, ch: r1((v[i + 1] / v[i] - 1) * 100), m: v[i + 1] / v[i] })); const by = [...days].sort((a, b) => b.m - a.m); const up = by.slice(0, 3), dn = by.slice(-3).reverse();
+  const tot = v.at(-1) / v[0], cut = (set) => Math.round((set.reduce((a, x) => a / x.m, tot) - 1) * 100), shownCut = (set) => Math.round(((1 + A / 100) / set.reduce((a, x) => a * (1 + x.ch / 100), 1) - 1) * 100);
+  const A = Math.round((tot - 1) * 100), X = cut(up), Y = cut(dn); if (!(A >= 5) || !(X <= -3) || dn[0].ch >= 0) return null;
+  const next = up.find((x) => x.i === dn[0].i + 1); if (!next) return null;
+  if (Math.abs(shownCut(up) - X) > 1 || Math.abs(shownCut(dn) - Y) > 1) return null;   // 시청자가 화면 숫자로 셈해도 반올림 안에서 맞아야 한다
+  const p = (x) => pct(x.ch), src = `${name} 종가 · ${closes[0][0].replaceAll('-', '.')}~${last[0].replaceAll('-', '.')} · Flowvium`;
+  const row = (label, n, color, at, dp = 0) => ({ label, value: Math.abs(n), dp, text: [n < 0 ? '-' : '+', '%'], color, at });
+  return {
+    id: `bestdays-${last[0]}`, title: `올해 ${A}% 오른 ${name}, 딱 3일 빼면?`,
+    note: '하루 등락률은 공개된 지수 종가로 직접 계산했습니다. 3일을 뺀 값은 그 3일의 등락만 없었다고 보고 셈한 것입니다. 특정 상품의 매수·매도를 권하는 내용이 아닙니다.',
+    scenes: [
+      { hook: '딱 3일만 빼면?', hookType: '호기심 갭', say: `올해 ${name}가 ${md(last[0])}까지 ${A}% 올랐습니다. 그런데 가장 많이 오른 3일을 빼면 어떻게 될까요?`,
+        chart: (T, D) => walkHtml({ vals: v, stops: [{ i: 0, at: 0, label: '', color: YEL }, { i: v.length - 1, at: D - 0.6 }], flash: { from: 1.1, to: 2.2, big: `+${A}%`, sub: `올해 ${name}` }, ask: { at: T[1] ?? D * 0.5, text: '3일 빼면?' }, src }) },
+      { hook: '가장 많이 오른 3일', say: `그동안 거래일은 ${days.length}일입니다. 그중 ${md(up[0].d)}에 ${p(up[0])}, ${md(up[1].d)}에 ${p(up[1])}, ${md(up[2].d)}에 ${p(up[2])} 올랐습니다.`,
+        chart: (T, D) => barsHtml({ rows: up.map((x, k) => row(md(x.d), x.ch, RED, k ? [part(T, 1, D, 0.3 * k), part(T, 1, D, 0.3 * k + 0.22)] : [0.1, part(T, 1, D, 0.15)], 1)), src }) },
+      { hook: '폭락 바로 다음 날', say: `${md(next.d)}의 바로 전날은 올해 가장 많이 내린 날이었습니다. 하루에 ${p(dn[0])} 떨어졌습니다.`,
+        chart: (T, D) => barsHtml({ rows: [row(md(dn[0].d), dn[0].ch, BLUE, [0.1, part(T, 1, D, 0.1)], 1), row(md(next.d), next.ch, RED, [part(T, 1, D, 0.35), part(T, 1, D, 0.7)], 1)], note: { at: part(T, 1, D, 0.7), text: '바로 다음 날' }, src }) },
+      { hook: `답은 -${-X}%`, twist: true, endingType: '카타르시스', say: `많이 오른 3일을 빼면 ${A}% 상승이 ${-X}% 하락이 됩니다. 반대로 많이 내린 3일을 빼면 ${Y}% 상승입니다.`,
+        chart: (T, D) => barsHtml({ rows: [row('오른 3일 빼면', X, BLUE, [0, 1.2]), row('내린 3일 빼면', Y, RED, [T[1] ?? D * 0.5, part(T, 1, D, 0.7)])], note: { at: part(T, 1, D, 0.7), text: `올해 전체는 +${A}%` }, src }) },
+    ],
+    sums: [
+      { what: '올해 오른 폭', calc: Math.round((v.at(-1) / v[0] - 1) * 100), n: A, shown: `${A}%`, screen: 3 }, { what: '오른 3일 빼면', calc: cut(up), n: X, shown: `${-X}%`, screen: 3 },
+      { what: '내린 3일 빼면', calc: cut(dn), n: Y, shown: `${Y}%`, screen: 3 }, { what: '가장 많이 오른 날', calc: r1((up[0].m - 1) * 100), n: up[0].ch, shown: p(up[0]), screen: 1 },
+      { what: '가장 많이 내린 날', calc: r1((dn[0].m - 1) * 100), n: dn[0].ch, shown: p(dn[0]), screen: 2 },
+    ],
+  };
+}
+
 /** 천 명 단위 → "17만 8천" · "2만 2천" · "6천" */
 export function man(thousands) { const n = Math.abs(Math.round(thousands)); const m = Math.floor(n / 10), r = n % 10; return `${m ? `${m}만` : ''}${m && r ? ' ' : ''}${r ? `${r}천` : ''}` || '0'; }
 const ym = (s) => `${Number(s.slice(5, 7))}월`;
@@ -201,7 +234,7 @@ export function assertSums(story) {
 
 /** 종류별 이야기. input 은 make-data-short 가 다른 출처와 맞춰 본 숫자. */
 export function buildStory(kind, input) {
-  const st = kind === 'flow' ? flowStory(input.flow, input) ?? bothSoldStory(input.flow, input) : kind === 'drawdown' ? drawdownStory(input.closes, input) : kind === 'inflation' ? inflationStory(input) : kind === 'jobs' ? jobsStory(input) : undefined;
+  const st = kind === 'flow' ? flowStory(input.flow, input) ?? bothSoldStory(input.flow, input) : kind === 'drawdown' ? drawdownStory(input.closes, input) : kind === 'bestdays' ? bestDaysStory(input.closes, input) : kind === 'inflation' ? inflationStory(input) : kind === 'jobs' ? jobsStory(input) : undefined;
   if (st !== undefined) return st && assertSums(st);
   throw new Error(`모르는 종류 ${kind}`);
 }

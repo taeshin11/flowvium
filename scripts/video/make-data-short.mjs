@@ -2,7 +2,7 @@
 /**
  * make-data-short.mjs — 우리 숫자·그래프로 만드는 쇼츠(2026-12-23). 대본·그래프는 lib/data-short, 음성·자막·합성은 make-evergreen-short 를 쓴다.
  *   올리지 않는다 — --out 폴더에 영상과 메타만 둔다. 숫자는 만들기 전에 다른 출처와 맞춰 보고, 어긋나면 만들지 않는다.
- *   node scripts/video/make-data-short.mjs --kind flow|drawdown --out <폴더>
+ *   node scripts/video/make-data-short.mjs --kind flow|drawdown|inflation|jobs|bestdays --out <폴더>
  */
 import { mkdirSync, writeFileSync, renameSync, rmSync } from 'fs';
 import ffmpegPath from 'ffmpeg-static';
@@ -13,7 +13,7 @@ import { buildStory, officialCloses } from '../lib/data-short.mjs';
 
 const arg = (n) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : null; };
 const kind = arg('--kind'), out = arg('--out') && resolve(arg('--out'));
-const KINDS = ['flow', 'drawdown', 'inflation', 'jobs'];
+const KINDS = ['flow', 'drawdown', 'inflation', 'jobs', 'bestdays'];
 if (!KINDS.includes(kind) || !out) { console.error(`--kind ${KINDS.join('|')} --out <폴더>`); process.exit(2); }
 const die = (m) => { console.error(`❌ ${m}`); process.exit(3); };
 const get = async (u) => { const r = await fetch(u, { headers: { 'user-agent': 'Mozilla/5.0' }, signal: AbortSignal.timeout(20_000) }); if (!r.ok) die(`${new URL(u).host} HTTP ${r.status}`); return r.json(); };
@@ -50,12 +50,15 @@ if (kind === 'flow') {
     const ch = (k) => Math.round(F[k].at(-1)[1] - F[k].at(-2)[1]); input = { month, prevMonth, payChg: ch('PAYEMS'), u: F.UNRATE.at(-1)[1], uPrev: F.UNRATE.at(-2)[1], unemp: ch('UNEMPLOY'), emp: ch('CE16OV'), labor: ch('CLF16OV') }; dataCheck = `노동통계국 다섯 계열 ${n}개 값 일치`;
   }
 } else {
-  const pages = await Promise.all([1, 2, 3].map((p) => get(`https://m.stock.naver.com/api/index/KOSPI/price?pageSize=60&page=${p}`)));
-  const closes = pages.flat().map((r) => [r.localTradedAt, num(r.closePrice)]).sort((a, b) => a[0].localeCompare(b[0])).slice(-130);
-  const y = (await get('https://query1.finance.yahoo.com/v8/finance/chart/%5EKS11?range=1y&interval=1d')).chart.result[0];
+  const whole = kind === 'bestdays';   // 한 해 전부: 하루라도 빠지면 이틀 치가 하루 등락으로 붙으므로 두 곳의 날짜가 똑같아야 한다
+  const pages = await Promise.all((whole ? [1, 2, 3, 4, 5] : [1, 2, 3]).map((p) => get(`https://m.stock.naver.com/api/index/KOSPI/price?pageSize=60&page=${p}`)));
+  let closes = pages.flat().map((r) => [r.localTradedAt.slice(0, 10), num(r.closePrice)]).sort((a, b) => a[0].localeCompare(b[0]));
+  if (whole) { const y0 = closes.at(-1)[0].slice(0, 4), k = closes.findIndex((c) => c[0].slice(0, 4) === y0); if (k < 1) die('지난해 마지막 종가가 없다'); closes = closes.slice(k - 1); } else closes = closes.slice(-130);
+  const y = (await get('https://query1.finance.yahoo.com/v8/finance/chart/%5EKS11?range=2y&interval=1d')).chart.result[0];
   const yc = new Map(y.timestamp.map((t, i) => [new Date(t * 1000 + 9 * 3600e3).toISOString().slice(0, 10), y.indicators.quote[0].close[i]]));
-  let n = 0; for (const [d, c] of closes) { const v = yc.get(d); if (v == null) continue; n++; if (!near(c, v, 0.002)) die(`${d} 종가가 다르다: 네이버 ${c} · 야후 ${v.toFixed(2)}`); }
+  let n = 0; for (const [d, c] of closes) { const v = yc.get(d); if (v == null) { if (whole) die(`${d} 종가가 야후에 없다`); continue; } n++; if (!near(c, v, 0.002)) die(`${d} 종가가 다르다: 네이버 ${c} · 야후 ${v.toFixed(2)}`); }
   if (n < closes.length * 0.9) die(`야후와 겹치는 날이 ${n}/${closes.length}일뿐이다`);
+  if (whole) { const have = new Set(closes.map((c) => c[0])), odd = [...yc].filter(([d, v]) => v != null && d > closes[0][0] && d < closes.at(-1)[0] && !have.has(d)); if (odd.length) die(`${odd[0][0]} 이 네이버에 없다`); }
   input = { closes }; dataCheck = `야후 종가 ${n}일 일치`;
 }
 const story = buildStory(kind, input);
